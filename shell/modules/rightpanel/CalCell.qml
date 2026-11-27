@@ -11,6 +11,8 @@ Item {
     property bool outside: false
     property bool current: false
     property bool chosen:  false
+    // A day with events: a dot below the number.
+    property bool marked:  false
     signal clicked()
 
     Rectangle {
@@ -33,6 +35,18 @@ Item {
         font.family:    Theme.widget.fontFamily
         font.pixelSize: c.round ? Theme.widget.fontSizeSmall : Theme.widget.fontSize
         font.bold:      c.current
+    }
+
+    Rectangle {
+        visible: c.marked
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: label.bottom
+        anchors.topMargin: -1
+        width: 4
+        height: 4
+        radius: 2
+        color: Theme.colors.primary
+        opacity: c.outside ? 0.35 : 0.9
     }
 
     MouseArea {

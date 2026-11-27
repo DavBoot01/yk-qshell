@@ -3,29 +3,29 @@ plugins:
     unit: hw-monitor
     source: https://github.com/yoke-project/yoke-plugin-hw-monitor
     tag: v0.4.0
-    commit: 95c6412514c7e9405c4f929b25b20b136f457aac
+    commit: 96e68710be24a8c7daf44c53f509b83a39b7d5d5
     clean: true
     arch: x86_64
     digest: sha256:a6016533782968c1e2e96526dd87e543cbe2d1a848e1dc896ded923addd4f133
-    taken: 2026-11-18T16:33:24Z
+    taken: 2026-11-27T20:43:14Z
   - id: com.yoke.power
     unit: power
     source: https://github.com/yoke-project/yoke-plugin-power
     tag: v0.2.0
-    commit: 3a3369ab448e287e4daeea81af6cdab6d0f2d9e3
+    commit: 364926f6587774db8770cc69c14aa4e526cee64e
     clean: true
     arch: x86_64
     digest: sha256:ca1fb6e96ad66ec692dde948bfc1d63b4f83bf549a9aaef2ceb39553f3fb4cce
-    taken: 2026-11-18T16:58:52Z
+    taken: 2026-11-27T20:43:50Z
   - id: com.yoke.network
     unit: network
     source: https://github.com/yoke-project/yoke-plugin-network
     tag: v0.2.0
-    commit: c8cd7260e76c000d9d54933c03033e190b93e68d
+    commit: 25459d8fa439b9e7d98acd785d7020416c9f67cf
     clean: true
     arch: x86_64
     digest: sha256:2227e4e532069f2f042aef79e9596b326d19dd5f6a03406e442fe4b14f27d71a
-    taken: 2026-11-18T17:07:56Z
+    taken: 2026-11-27T20:44:33Z
   - id: com.yoke.bluetooth
     unit: bluetooth
     source: https://github.com/yoke-project/yoke-plugin-bluetooth
@@ -62,3 +62,30 @@ plugins:
     arch: x86_64
     digest: sha256:18e076cd8e6943c7071cb04a6a61b1c802b452661197ab5c6881cd792c6d1035
     taken: 2026-11-19T21:13:03Z
+  - id: com.yoke.system-info
+    unit: system-info
+    source: https://github.com/yoke-project/yoke-plugin-system-info
+    tag: v0.2.0
+    commit: 94c189f336b1836a5962c7c6060bce41a54a29eb
+    clean: true
+    arch: x86_64
+    digest: sha256:2227724d0b009d7a34cff3a5c26c55571df7eb84b8d7e7312023770d190a1265
+    taken: 2026-11-27T20:45:44Z
+  - id: com.yoke.online-accounts
+    unit: online-accounts
+    source: https://github.com/yoke-project/yoke-plugin-online-accounts
+    tag: v0.2.0
+    commit: 4e0e8a2e481daeba6a44c834d26480e2a8d4af46
+    clean: true
+    arch: x86_64
+    digest: sha256:0db999560d8c1736b826d86b7cf7907a9904947acc2b47efdecf2549dcda1701
+    taken: 2026-11-27T20:46:15Z
+  - id: com.yoke.calendar
+    unit: calendar
+    source: https://github.com/yoke-project/yoke-plugin-calendar
+    tag: v0.2.0
+    commit: 094b49fd65268e326824fe47959ad97d5638a284
+    clean: true
+    arch: x86_64
+    digest: sha256:30db7113ef6adaaf641e34ad6fc8e7806fce163207f0ff392d95933265e7a11a
+    taken: 2026-11-27T20:46:56Z

@@ -5,6 +5,7 @@ singleton AppLauncher  1.0 AppLauncher.qml
 singleton AudioService 1.0 AudioService.qml
 singleton Battery      1.0 Battery.qml
 singleton BluetoothService 1.0 BluetoothService.qml
+singleton Calendar     1.0 Calendar.qml
 singleton DateTime     1.0 DateTime.qml
 singleton Network      1.0 Network.qml
 singleton Notifications 1.0 Notifications.qml

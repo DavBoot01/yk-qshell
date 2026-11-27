@@ -2,7 +2,7 @@ model: 1
 id: io.github.davboot01.yk-qshell
 version: 0.1.0
 arch: x86_64
-core: ">=0.16.0"
+core: ">=0.17.0"
 units:
   hw-monitor:
     kind: plugin
@@ -39,6 +39,25 @@ units:
     plugin: com.yoke.notifications
     exec: components/plugins/notifications
     digest: sha256:18e076cd8e6943c7071cb04a6a61b1c802b452661197ab5c6881cd792c6d1035
+  system-info:
+    kind: plugin
+    plugin: com.yoke.system-info
+    exec: components/plugins/system-info
+    digest: sha256:2227724d0b009d7a34cff3a5c26c55571df7eb84b8d7e7312023770d190a1265
+  online-accounts:
+    kind: plugin
+    plugin: com.yoke.online-accounts
+    exec: components/plugins/online-accounts
+    args: ["--clients", "${bind.clients}", "--tokens", "${bind.tokens}"]
+    digest: sha256:0db999560d8c1736b826d86b7cf7907a9904947acc2b47efdecf2549dcda1701
+  calendar:
+    kind: plugin
+    plugin: com.yoke.calendar
+    exec: components/plugins/calendar
+    args: ["--credentials", "${bind.credentials}", "--cache", "${bind.cache}", "--accounts", "${bind.accounts}"]
+    digest: sha256:30db7113ef6adaaf641e34ad6fc8e7806fce163207f0ff392d95933265e7a11a
+    bind:
+      accounts: online-accounts
 channels:
   shell:
     transport: local

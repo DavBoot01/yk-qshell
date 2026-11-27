@@ -20,6 +20,9 @@ import qs.modules.notifications
 // day, PgUp/PgDn a month (with Shift a year), Home today, Backspace zooms out,
 // Enter zooms in.
 //
+// The days shown are asked of Calendar, the unit calendar of the application: a day with events carries a
+// dot, and below the calendar the selected day's agenda lists them.
+//
 // Every view takes the same height, so the panel does not resize as you move.
 // Opening the page brings it back to today.
 //
@@ -51,6 +54,29 @@ Item {
     property int    shownYear:  _ty
     property int    shownMonth: _tm       // 0-based
     property var    selected:   new Date(_ty, _tm, _td)
+
+    // The Monday the month's grid starts on; its six weeks are what Calendar is asked for.
+    readonly property var _gridStart: {
+        const first = new Date(shownYear, shownMonth, 1)
+        return new Date(shownYear, shownMonth, 1 - (first.getDay() + 6) % 7)
+    }
+    on_GridStartChanged: Calendar.show(_gridStart, 42)
+    Component.onCompleted: Calendar.show(_gridStart, 42)
+
+    // The selected day's events, whole days first.
+    readonly property var _agenda: {
+        const list = Calendar.eventsOn(selected).slice()
+        list.sort((a, b) => (b.all_day - a.all_day) || (a.start - b.start))
+        return list
+    }
+
+    function _when(e: var): string {
+        if (e.all_day)
+            return Translation.tr("All day")
+        const s = new Date(e.start), t = new Date(e.end)
+        const fmt = d => Qt.formatTime(d, "HH:mm")
+        return e.end > e.start ? fmt(s) + " – " + fmt(t) : fmt(s)
+    }
 
     readonly property int _blockStart: shownYear - ((shownYear % 12) + 12) % 12
     readonly property bool _atToday: view === "days" && shownYear === _ty && shownMonth === _tm
@@ -386,6 +412,7 @@ Item {
                                     outside:  date.getMonth() !== root.shownMonth
                                     current:  root._same(date, root._ty, root._tm, root._td)
                                     chosen:   root._same(root.selected, date.getFullYear(), date.getMonth(), date.getDate())
+                                    marked:   Calendar.eventsOn(date).length > 0
                                     onClicked: root.select(date)
                                 }
                             }
@@ -419,6 +446,97 @@ Item {
                                             : year === root._ty
                             chosen:  months ? index === root.shownMonth : year === root.shownYear
                             onClicked: months ? root.pickMonth(cell.index) : root.pickYear(cell.year)
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── The selected day's agenda ────────────────────────────────────────
+        Text {
+            width: parent.width
+            visible: Calendar.ready || Calendar.error !== ""
+            text: root._cap(root.selected.toLocaleDateString(root._loc, "dddd d MMMM"))
+            color: Theme.widget.textColor
+            font.family: Theme.widget.fontFamily
+            font.pixelSize: Theme.widget.fontSize
+            font.bold: true
+        }
+
+        Text {
+            width: parent.width
+            visible: Calendar.error !== "" || (Calendar.ready && root._agenda.length === 0)
+            text: Calendar.error !== "" ? Calendar.error : Translation.tr("No events")
+            color: Theme.widget.textColorDim
+            wrapMode: Text.Wrap
+            font.family: Theme.widget.fontFamily
+            font.pixelSize: Theme.widget.fontSizeSmall
+        }
+
+        Flickable {
+            id: agenda
+            width: parent.width
+            height: Math.min(contentHeight, 168)
+            visible: root._agenda.length > 0
+            contentHeight: agendaList.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
+            // A day's agenda opens at the first event not yet over, whole days aside.
+            function _toPresent(): void {
+                const list = root._agenda
+                let i = list.findIndex(e => !e.all_day && e.end > DateTime.now)
+                const item = i > 0 ? agendaRepeater.itemAt(i) : null
+                contentY = item ? Math.max(0, Math.min(item.y, contentHeight - height)) : 0
+            }
+            onContentHeightChanged: _toPresent()
+            Connections {
+                target: root
+                function on_AgendaChanged(): void { Qt.callLater(agenda._toPresent) }
+            }
+
+            Column {
+                id: agendaList
+                width: agenda.width
+                spacing: 6
+                Repeater {
+                    id: agendaRepeater
+                    model: root._agenda
+                    Row {
+                        id: entry
+                        required property var modelData
+                        readonly property bool current: !modelData.all_day && modelData.start <= DateTime.now && DateTime.now < modelData.end
+                        width: agendaList.width
+                        spacing: 8
+
+                        Rectangle {
+                            width: 3
+                            height: entryText.implicitHeight
+                            radius: 1.5
+                            color: Theme.colors.primary
+                            opacity: entry.current ? 1 : 0.45
+                        }
+                        Column {
+                            id: entryText
+                            width: parent.width - 11
+                            Text {
+                                width: parent.width
+                                text: entry.modelData.title || Translation.tr("(no title)")
+                                elide: Text.ElideRight
+                                color: entry.current ? Theme.colors.primary : Theme.widget.textColor
+                                font.family: Theme.widget.fontFamily
+                                font.pixelSize: Theme.widget.fontSizeSmall
+                                font.bold: entry.current
+                            }
+                            Text {
+                                width: parent.width
+                                text: root._when(entry.modelData)
+                                    + (entry.modelData.location ? " · " + entry.modelData.location : "")
+                                elide: Text.ElideRight
+                                color: Theme.widget.textColorDim
+                                font.family: Theme.widget.fontFamily
+                                font.pixelSize: Theme.widget.fontSizeSmall - 1
+                            }
                         }
                     }
                 }

@@ -2,7 +2,7 @@
 
 A desktop shell for Wayland and Hyprland, written in QML with [Quickshell](https://quickshell.outfoxxed.me/),
 whose view of the system comes from a [Yoke](https://github.com/yoke-project) application: what the shell
-shows of the CPU, the memory, the temperatures, the network, the power and Bluetooth is what the application's Plugins say,
+shows of the CPU, the memory, the temperatures, the network, the power, Bluetooth and the calendar is what the application's Plugins say,
 read through the interface contract with the QML binding of `yoke-sdk-cpp`. What belongs to the compositor
 or to the shell itself — workspaces, the tray, the launcher — stays Quickshell's.
 
@@ -21,8 +21,9 @@ the application one at a time; until a service has, it reads the system as `my-q
 | `Network` | `network` 0.2.0 (streams and questions `network.status`, `network.link`) |
 | `WiFiService` | `network` 0.2.0 (stream `network.scan` while the Wi-Fi tab is open, question `network.access-points`, commands to scan, connect and disconnect) |
 | `BluetoothService` — new: a bar chip and a Bluetooth tab in the right panel | `bluetooth` 0.1.0 (stream and question `bluetooth.status`, with a pairing waiting for the person; `bluetooth.devices` and `bluetooth.scan` while the tab is open; commands to power, pair, connect, disconnect, forget and answer a pairing) |
-| `SystemInfo` | `/etc/os-release` |
+| `SystemInfo` — the operating system, its logo and addresses; the hostname and the kernel | `system-info` 0.2.0 (question `system.info`, its `os_release`); the desktop and the windowing system stay the session's, read from the environment |
 | `Sensors` — new: a bar chip with the CPU's temperature and a dot for every other one, and a centre page with every sensor, one's history, and the occurrences | `sensors` 0.1.0 (stream `sensors.readings`, questions `sensors.snapshot` and `sensors.history`, its occurrences on the standing subscription; the level of each sensor is the Plugin's) |
+| `Calendar` — new: the days with events marked on the clock page, and the selected day's agenda below it | `calendar` 0.2.0 (question `calendar.days` for the six weeks shown, asked again when the stream `calendar.upcoming` states a new revision), bound to `online-accounts` 0.2.0, which holds the accounts of a Microsoft or Google source |
 | `AudioService` — the default output's volume and mute | `audio` 0.1.0 (stream and question `audio.status`, commands `audio.volume.set` and `audio.mute.set`) |
 | `TrayService`, `Workspace`, `AppLauncher` | Quickshell: the shell's own, and they stay so |
 
@@ -32,11 +33,11 @@ the application one at a time; until a service has, it reads the system as `my-q
 | --- | --- |
 | `app/` | The Yoke application, made with `yoke-compose`: its Plugins (`plugins.yaml`, `manifests/`) and the channel `shell`, a local socket that no unit is launched for. It admits more than one client, since Quickshell reloading the shell attaches the new one before the old has let go |
 | `shell/` | The Quickshell configuration. `services/Yoke.qml` holds the one attachment to the channel; `services/StreamJoin.qml` joins a Plugin's present to what its stream brings after, by the sequence the Plugin states, and the services are built on the two |
-| `scripts/run.sh` | Runs the application on a local Core, grants its Plugins what they declare, and starts the shell beside it |
+| `scripts/run.sh` | Installs the application as the instance `yk-qshell`, with the person's calendars, starts it, grants its Plugins what they declare, and starts the shell beside it |
 
 ## Running it
 
-Yoke's programs, 0.16.0 or newer:
+Yoke's programs, 0.17.0 or newer:
 
 ```sh
 for p in yoke yoke-compose yoke-core yoke-guardian yoke-auth; do
@@ -61,6 +62,29 @@ scripts/run.sh ~/.local/lib/qt6/qml
 ```
 
 The first run builds each Plugin from the tag `app/plugins.yaml` records.
+
+The application runs as an installed instance, `yk-qshell`, not as a run: `calendar` and `online-accounts`
+need secrets, which a run's empty store cannot hold. The instance is kept between runs, with its accounts and
+what `calendar` last read of each source; a change to `app/`, or to the sources, installs a version of its own
+and moves the instance to it.
+
+### Calendars
+
+The sources are the person's and stay outside the repository, under `~/.config/yk-qshell`:
+
+| File | What it holds |
+| --- | --- |
+| `calendars` | one source a line, as `calendar` takes it: `<id>=<kind>:<location>`, with `ics`, `caldav`, `dir`, `microsoft` or `google` |
+| `credentials.json` | the sources' credentials, by source: a username and a password, or the private `url` of an `ics` source |
+| `clients.json` | `online-accounts`' clients, by provider, for a Microsoft or Google source |
+
+```text
+team=caldav:https://dav.example.org/cal/team/
+holidays=ics:https://example.org/it.ics
+```
+
+The directory `~/.local/share/yk-qshell/calendars` is always a source, `local`: any `.ics` file put there is
+read. A Microsoft or Google account is signed in once, in `online-accounts`, asking for the calendar's scope.
 
 ### Blur
 
