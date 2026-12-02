@@ -18,8 +18,11 @@ import qs.containers
 //
 // It shows the desktop's number and name, renames it (Enter applies, Escape
 // gives the old name back; it stays open), moves the focused window to it
-// (alone or following it; either closes the bubble), and picks the monitor
-// profile (automatic, or one that applies to the monitors; closes the bubble).
+// (alone or following it; either closes the bubble), adds a desktop at the end
+// or removes this one (where the number of desktops can change and hyprland-vdm
+// does not manage it with spare desktops; either closes the bubble), and picks
+// the monitor profile (automatic, or one that applies to the monitors; closes
+// the bubble).
 // Everything goes through VirtualDesktops.
 //
 // A singleton, so the bar reaches it without wiring through shell.qml; its
@@ -108,8 +111,6 @@ Singleton {
             spacing: 12
 
             // ── Header: the number and the name ───────────────────────────────
-            // Room on its right for the desktop's own actions (removing it,
-            // when desktops come and go).
             Row {
                 width: parent.width
                 spacing: 10
@@ -252,6 +253,59 @@ Singleton {
                         text: Translation.tr("Move and follow")
                         onClicked: {
                             VirtualDesktops.moveWindowTo(root._desktop, true)
+                            root.close()
+                        }
+                    }
+                }
+            }
+
+            // ── Adding and removing desktops ──────────────────────────────────
+            // Shown where the number of desktops can change. Removing this
+            // desktop sends its windows to the previous one and renumbers the
+            // following ones, so the bubble closes: its number would be another
+            // desktop's.
+            Column {
+                id: countSection
+                width: parent.width
+                spacing: 4
+                visible: VirtualDesktops.available
+                    && (VirtualDesktops.min < VirtualDesktops.max || VirtualDesktops.dynamic !== null)
+
+                readonly property string hint: {
+                    const v = VirtualDesktops
+                    if (v.dynamic !== null)
+                        return Translation.tr("Added and removed automatically")
+                    if (v.count >= v.max)
+                        return Translation.tr("At most") + " " + v.max + " " + Translation.tr("desktops")
+                    if (v.count <= v.min)
+                        return Translation.tr("At least") + " " + v.min + " " + Translation.tr("desktops")
+                    return ""
+                }
+
+                Caption {
+                    text: Translation.tr("Desktops") + ": " + VirtualDesktops.count
+                        + (countSection.hint !== "" ? " · " + countSection.hint : "")
+                }
+
+                Row {
+                    width: parent.width
+                    spacing: 6
+
+                    Action {
+                        width: (parent.width - parent.spacing) / 2
+                        enabled: VirtualDesktops.canCreate
+                        text: Translation.tr("Add a desktop")
+                        onClicked: {
+                            VirtualDesktops.createDesktop("")
+                            root.close()
+                        }
+                    }
+                    Action {
+                        width: (parent.width - parent.spacing) / 2
+                        enabled: root._usable && VirtualDesktops.canDestroy
+                        text: Translation.tr("Remove this one")
+                        onClicked: {
+                            VirtualDesktops.destroyDesktop(root._desktop)
                             root.close()
                         }
                     }
