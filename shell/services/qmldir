@@ -15,5 +15,5 @@ singleton SystemInfo   1.0 SystemInfo.qml
 singleton SystemStats  1.0 SystemStats.qml
 singleton Translation  1.0 Translation.qml
 singleton TrayService  1.0 TrayService.qml
+singleton VirtualDesktops 1.0 VirtualDesktops.qml
 singleton WiFiService  1.0 WiFiService.qml
-singleton Workspace    1.0 Workspace.qml

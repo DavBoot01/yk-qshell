@@ -75,7 +75,7 @@ ShellRoot {
         Network.initialize()
         Battery.initialize()
         TrayService.initialize()
-        Workspace.initialize()
+        VirtualDesktops.initialize()
         AudioService.initialize()
         WiFiService.initialize()
         BluetoothService.initialize()

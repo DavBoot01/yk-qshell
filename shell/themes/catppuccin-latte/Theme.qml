@@ -33,6 +33,7 @@ ThemeBase {
     centerDropdown.background: Qt.rgba(0.94, 0.95, 0.96, 0.92)
     sidePanel.background:      Qt.rgba(0.94, 0.95, 0.96, 0.95)
     sidePanel.dimColor:        "#4c4f69"
+    bubble.background:         Qt.rgba(0.94, 0.95, 0.96, 0.95)
 
     // ── Widget content — dark text on light background ────────────────────────
     widget.textColor:          "#4c4f69"

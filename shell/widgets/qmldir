@@ -9,7 +9,7 @@ NetworkWidget  1.0 NetworkWidget.qml
 RamWidget      1.0 RamWidget.qml
 TrayBar               1.0 TrayBar.qml
 TrayIcon              1.0 TrayIcon.qml
-WorkspaceIndicator    1.0 WorkspaceIndicator.qml
+DesktopIndicator      1.0 DesktopIndicator.qml
 BluetoothWidget  1.0 BluetoothWidget.qml
 SensorsWidget    1.0 SensorsWidget.qml
 CircularGauge    1.0 CircularGauge.qml
