@@ -1,10 +1,6 @@
 # yk-qshell
 
-A desktop shell for Wayland and Hyprland, written in QML with [Quickshell](https://quickshell.outfoxxed.me/),
-whose view of the system comes from a [Yoke](https://github.com/yoke-project) application: what the shell
-shows of the CPU, the memory, the temperatures, the network, the power, Bluetooth and the calendar is what the application's Plugins say,
-read through the interface contract with the QML binding of `yoke-sdk-cpp`. What belongs to the compositor
-or to the shell itself — workspaces, the tray, the launcher — stays Quickshell's.
+A desktop shell for Wayland and Hyprland, written in QML with [Quickshell](https://quickshell.outfoxxed.me/), whose view of the system comes from a [Yoke](https://github.com/yoke-project) application: what the shell shows of the CPU, the memory, the temperatures, the network, the power, Bluetooth, the calendar and the virtual desktops is what the application's Plugins say, read through the interface contract with the QML binding of `yoke-sdk-cpp`. What belongs to the shell itself — the tray, the launcher — stays Quickshell's.
 
 It is also a practical case for Yoke: where the shell needs something Yoke does not offer, the answer is
 made in Yoke, not worked around here.
@@ -25,7 +21,8 @@ the application one at a time; until a service has, it reads the system as `my-q
 | `Sensors` — new: a bar chip with the CPU's temperature and a dot for every other one, and a centre page with every sensor, one's history, and the occurrences | `sensors` 0.1.0 (stream `sensors.readings`, questions `sensors.snapshot` and `sensors.history`, its occurrences on the standing subscription; the level of each sensor is the Plugin's) |
 | `Calendar` — new: the days with events marked on the clock page, and the selected day's agenda below it | `calendar` 0.2.0 (question `calendar.days` for the six weeks shown, asked again when the stream `calendar.upcoming` states a new revision), bound to `online-accounts` 0.2.0, which holds the accounts of a Microsoft or Google source |
 | `AudioService` — the default output's volume and mute | `audio` 0.1.0 (stream and question `audio.status`, commands `audio.volume.set` and `audio.mute.set`) |
-| `TrayService`, `Workspace`, `AppLauncher` | Quickshell: the shell's own, and they stay so |
+| `VirtualDesktops` — the bar's desktop indicator: the desktops of hyprland-vdm, which is active and which hold windows, the monitor profile | `desktops`, the Plugin [`io.github.davboot01.hyprland-vdm`](https://github.com/DavBoot01/yoke-plugin-hyprland-vdm) 0.1.0 (stream and question `desktops.status`, commands `desktops.switch`, `desktops.rename`, `desktops.window.move` and `desktops.profile.set`); hyprland-vdm's notices reach the notification centre as desktop notifications |
+| `TrayService`, `AppLauncher` | Quickshell: the shell's own, and they stay so |
 
 ## Layout
 
@@ -85,6 +82,14 @@ holidays=ics:https://example.org/it.ics
 
 The directory `~/.local/share/yk-qshell/calendars` is always a source, `local`: any `.ics` file put there is
 read. A Microsoft or Google account is signed in once, in `online-accounts`, asking for the calendar's scope.
+
+### Virtual desktops
+
+The desktops are hyprland-vdm's, through the unit `desktops`; without Hyprland or hyprland-vdm, `VirtualDesktops.available` is false and `reason` says why. For hyprland-vdm's notices to reach the unit, and from it the notification centre, hyprland-vdm sends them as events, in its configuration:
+
+```lua
+vdm.defaults{ notify_via = "events" }
+```
 
 ### Blur
 

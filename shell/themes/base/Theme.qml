@@ -17,6 +17,7 @@ ThemeBase {
     bar.stripBackground:       Qt.rgba(0, 0, 0, 0.72)
     centerDropdown.background: Qt.rgba(0, 0, 0, 0.72)
     sidePanel.background:      Qt.rgba(0, 0, 0, 0.72)
+    bubble.background:         Qt.rgba(0, 0, 0, 0.72)
 
     // ── Relief — a light rim and a sheen from the top: slightly domed ─────────
     surface.rimColor: Qt.rgba(1, 1, 1, 0.14)

@@ -40,6 +40,10 @@ QtObject {
     // Right (and future left) slide-in panel.
     property ThemeSidePanel sidePanel: ThemeSidePanel {}
 
+    // ── Speech bubble ─────────────────────────────────────────────────────────
+    // A small panel whose tip points at what it edits (BubblePanel).
+    property ThemeBubble bubble: ThemeBubble {}
+
     // ── Surface relief ────────────────────────────────────────────────────────
     // Rim and sheen of the bar's tabs and the panels (flat by default).
     property ThemeSurface surface: ThemeSurface {}

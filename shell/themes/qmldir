@@ -6,6 +6,7 @@ ThemeBar 1.0 ThemeBar.qml
 ThemeBarAutoHide 1.0 ThemeBarAutoHide.qml
 ThemeBarChip 1.0 ThemeBarChip.qml
 ThemeBarPill 1.0 ThemeBarPill.qml
+ThemeBubble 1.0 ThemeBubble.qml
 ThemeCenterDropdown 1.0 ThemeCenterDropdown.qml
 ThemeColors 1.0 ThemeColors.qml
 ThemeFont 1.0 ThemeFont.qml

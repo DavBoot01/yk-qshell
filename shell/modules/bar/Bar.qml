@@ -8,6 +8,7 @@ import qs
 import qs.themes
 import qs.widgets
 import qs.services
+import qs.modules.desktops
 import qs.containers
 import qs.modules.center
 import qs.modules.rightpanel
@@ -73,7 +74,7 @@ BarContainer {
         function close(): void { PanelManager.close() }
     }
 
-    // ── Left pill: app launcher + workspaces ─────────────────────────────────────
+    // ── Left pill: app launcher + virtual desktops ───────────────────────────────
     leftContent: Component {
         Row {
             spacing: Theme.bar.itemSpacing
@@ -88,13 +89,13 @@ BarContainer {
                 }
             }
 
+            // Virtual desktops (hyprland-vdm) — hidden when the service is unavailable
             BarChip {
                 anchors.verticalCenter: parent.verticalCenter
+                visible: VirtualDesktops.available
                 content: Component {
-                    WorkspaceIndicator {
-                        workspaces:       Workspace.states
-                        onGoTo:           id => Workspace.goTo(id)
-                        onMoveWindowTo:   id => Workspace.moveWindowTo(id)
+                    DesktopIndicator {
+                        onOptionsRequested: (desktop, anchor) => DesktopOptions.open(anchor, desktop)
                     }
                 }
             }

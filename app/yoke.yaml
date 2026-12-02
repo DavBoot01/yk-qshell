@@ -58,6 +58,11 @@ units:
     digest: sha256:30db7113ef6adaaf641e34ad6fc8e7806fce163207f0ff392d95933265e7a11a
     bind:
       accounts: online-accounts
+  desktops:
+    kind: plugin
+    plugin: io.github.davboot01.hyprland-vdm
+    exec: components/plugins/desktops
+    digest: sha256:44c15afcbb184bceacb7956d9eea4ab329b146c15da9f95999c0aabcd186734a
 channels:
   shell:
     transport: local

@@ -1,0 +1,99 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+
+// The virtual desktops of hyprland-vdm, from the unit desktops of the shell's application (the Plugin
+// io.github.davboot01.hyprland-vdm): its stream desktops.status, the whole record at every change, joined to
+// its question of the same name through StreamJoin; its commands to switch, rename, move a window and force a
+// monitor profile. Every monitor shows the same desktop: the shell keeps nothing of its own, what is there and
+// which is active is hyprland-vdm's.
+//
+// ── Properties ────────────────────────────────────────────────────────────────
+//   available   — Hyprland and hyprland-vdm are there; reason says why not, "" when they are
+//   count       — how many desktops there are; 0 when not available
+//   active      — the active desktop of the group main; 0 when unknown
+//   desktops    — one entry per desktop, in index order:
+//                 { index, name, windows, occupied (windows > 0), active (index === active) }
+//   profile     — the monitor profile applied, { name, kind, forced }, or null
+//   profiles    — the profiles that exist, [{ name, applicable }]
+//
+// ── Methods ───────────────────────────────────────────────────────────────────
+//   switchTo(desktop)              — show desktop on every monitor
+//   next() / prev()                — show the next or the previous desktop
+//   rename(desktop, name)          — name a desktop, until Hyprland's config is reloaded
+//   moveWindowTo(desktop, follow)  — move the focused window there; follow switches with it
+//   setProfile(name)               — force a monitor profile; "auto" goes back to automatic selection
+//   Each does nothing while the shell is not attached or hyprland-vdm is not available.
+//
+// ── Lifecycle ─────────────────────────────────────────────────────────────────
+//   ready once a record arrived; loading until then, unless error says why none can.
+//   initialize() does nothing: the join starts with the singleton.
+//
+// ── Usage ─────────────────────────────────────────────────────────────────────
+//   Repeater { model: VirtualDesktops.desktops }  — one item per desktop
+//   VirtualDesktops.switchTo(3)                   — show desktop 3
+Singleton {
+    id: root
+
+    readonly property string unit: "desktops"
+
+    // ── Lifecycle ─────────────────────────────────────────────────────────────
+    readonly property bool ready: _record !== null
+    readonly property bool loading: !ready && error === ""
+    readonly property string error: join.error
+    readonly property bool available: _record ? _record.available === true : false
+    readonly property string reason: _record && !_record.available && _record.reason ? _record.reason : ""
+
+    function initialize(): void {}
+
+    // ── The record ────────────────────────────────────────────────────────────
+    property var _record: null
+
+    readonly property int count: available ? (_record.count || 0) : 0
+    readonly property int active: {
+        if (!available)
+            return 0;
+        const main = (_record.groups || []).find(g => g.name === "main");
+        const a = main ? main.active : _record.active;
+        return a || 0;
+    }
+    readonly property var desktops: {
+        if (!available)
+            return [];
+        const a = root.active;
+        return (_record.desktops || []).slice().sort((x, y) => x.index - y.index).map(d => ({
+            index: d.index,
+            name: d.name || "",
+            windows: d.windows || 0,
+            occupied: (d.windows || 0) > 0,
+            active: d.index === a
+        }));
+    }
+    readonly property var profile: available && _record.profile ? _record.profile : null
+    readonly property var profiles: available && _record.profiles ? _record.profiles : []
+
+    // ── Commands ──────────────────────────────────────────────────────────────
+    function _command(type: string, payload: var): void {
+        if (!Yoke.attached || !available)
+            return;
+        Yoke.link.command(unit, type, JSON.stringify(payload), null,
+                          refusal => console.warn("desktops: " + type + " refused: " + refusal.code));
+    }
+
+    function switchTo(desktop: int): void { _command("desktops.switch", { "desktop": desktop }) }
+    function next(): void { _command("desktops.switch", { "desktop": "next" }) }
+    function prev(): void { _command("desktops.switch", { "desktop": "prev" }) }
+    function rename(desktop: int, name: string): void { _command("desktops.rename", { "desktop": desktop, "name": name }) }
+    function moveWindowTo(desktop: int, follow: bool): void { _command("desktops.window.move", { "desktop": desktop, "follow": follow }) }
+    function setProfile(name: string): void { _command("desktops.profile.set", { "profile": name }) }
+
+    StreamJoin {
+        id: join
+
+        unit: root.unit
+        stream: "desktops.status"
+        onValue: v => root._record = v
+    }
+}
