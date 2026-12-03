@@ -24,6 +24,8 @@ import qs.containers
 // the monitor profile (automatic, or one that applies to the monitors; closes
 // the bubble), shows every monitor's slot and desktop (DesktopOverlay.identify), or opens the overview of
 // the desktops and their windows (Overview.open); either closes the bubble.
+// After a restart it says how many reopened windows still wait to go back to
+// their place, and can forget them (closes the bubble).
 // Everything else goes through VirtualDesktops.
 //
 // A singleton, so the bar reaches it without wiring through shell.qml; its
@@ -374,6 +376,27 @@ Singleton {
                                 root.close()
                             }
                         }
+                    }
+                }
+            }
+
+            // ── Session ───────────────────────────────────────────────────────
+            // Windows of the last session that have not opened again yet: the
+            // next window of the same application goes back to their place.
+            Column {
+                width: parent.width
+                spacing: 4
+                visible: VirtualDesktops.pending > 0
+
+                Caption {
+                    text: Translation.tr("Windows waiting for their place") + ": " + VirtualDesktops.pending
+                }
+
+                Action {
+                    text: Translation.tr("Forget them")
+                    onClicked: {
+                        VirtualDesktops.forgetPlaces()
+                        root.close()
                     }
                 }
             }

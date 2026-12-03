@@ -22,6 +22,9 @@ import Quickshell
 //   dynamic     — hyprland-vdm keeps spare empty desktops itself: { spare, shrink_delay_ms }, or null
 //   canCreate   — createDesktop() would add a desktop: the number is variable, below max, not dynamic
 //   canDestroy  — destroyDesktop() would remove one: the number is variable, above min, not dynamic
+//   session     — hyprland-vdm's session (0.7): { file, pending }, pending the windows reopened after a restart
+//                 that still wait to go back to their place; null before 0.7 or with sessions off
+//   pending     — session.pending, 0 without a session
 //   slots       — the monitors hyprland-vdm manages, in slot order:
 //                 { slot, connector, output (its declaration), group, static, desktop }; desktop is the active
 //                 desktop of the slot's group, 0 for a static slot (its own workspace, no desktop)
@@ -39,6 +42,7 @@ import Quickshell
 //   createDesktop(name)            — add a desktop at the end; name may be ""
 //   destroyDesktop(desktop)        — remove a desktop: its windows go to the previous one, and the
 //                                    following ones are renumbered
+//   forgetPlaces()                 — drop the places still waiting for their window (session.pending to 0)
 //   Each does nothing while the shell is not attached or hyprland-vdm is not available.
 //
 // ── Lifecycle ─────────────────────────────────────────────────────────────────
@@ -92,6 +96,8 @@ Singleton {
     readonly property var dynamic: available && _record.dynamic ? _record.dynamic : null
     readonly property bool canCreate: available && dynamic === null && count < max
     readonly property bool canDestroy: available && dynamic === null && count > min
+    readonly property var session: available && _record.session ? _record.session : null
+    readonly property int pending: session ? (session.pending || 0) : 0
     readonly property var slots: {
         if (!available)
             return [];
@@ -135,6 +141,7 @@ Singleton {
     function setProfile(name: string): void { _command("desktops.profile.set", { "profile": name }) }
     function createDesktop(name: string): void { _command("desktops.create", name !== "" ? { "name": name } : {}) }
     function destroyDesktop(desktop: int): void { _command("desktops.destroy", { "desktop": desktop }) }
+    function forgetPlaces(): void { _command("desktops.session", { "action": "forget" }) }
 
     StreamJoin {
         id: join
