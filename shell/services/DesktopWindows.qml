@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 
 // The windows of hyprland-vdm's desktops, from the unit desktops (the Plugin io.github.davboot01.hyprland-vdm
-// 0.3.0): its stream desktops.windows, joined to its question of the same name through StreamJoin, and its
+// 0.4.0): its stream desktops.windows, joined to its question of the same name through StreamJoin, and its
 // commands to focus a window and move one to a desktop, a slot and a position. What the overview draws its
 // miniatures from; the pictures of the windows are the shell's own (ScreencopyView, matched by address).
 //
@@ -22,7 +22,8 @@ import Quickshell
 //                      geometry: { x, y, w, h, scale } (the output's place and size, logical pixels),
 //                      reserved: { top, right, bottom, left },
 //                      windows: [{ address, class, title, x, y, w, h (relative to the output),
-//                                  floating, fullscreen, pinned, focus }] } ] }
+//                                  floating, fullscreen, pinned, focus,
+//                                  home (the monitor it goes back to when it returns, or null) }] } ] }
 //
 // ── Methods ───────────────────────────────────────────────────────────────────
 //   focus(address)                      — focus a window; its group switches to its desktop

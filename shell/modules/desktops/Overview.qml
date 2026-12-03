@@ -15,7 +15,9 @@ import qs.services
 //
 // One card per desktop. In each, the desktop's slots are where their monitors are in the layout, at scale,
 // and the windows on them where they are, each a live picture of the window (ScreencopyView, the toplevel
-// matched by the address DesktopWindows gives), or its class where there is no picture.
+// matched by the address DesktopWindows gives), or its class where there is no picture. A window hyprland-vdm
+// moved away from a monitor that went away carries a badge with that monitor's name: it goes back there
+// when the monitor returns (hyprland-vdm 0.6).
 //
 // ── Interactions ──────────────────────────────────────────────────────────────
 //   Click on a desktop          → switch to it, close
@@ -313,6 +315,28 @@ Singleton {
                                                     color: Theme.widget.textColorDim
                                                     font.family: Theme.widget.fontFamily
                                                     font.pixelSize: 9
+                                                }
+
+                                                // ── The monitor it goes back to ──
+                                                Rectangle {
+                                                    visible: !!wv.w.home && wv.width > 24 && wv.height > 16
+                                                    anchors { left: parent.left; top: parent.top; margins: 2 }
+                                                    width: Math.min(homeLabel.implicitWidth + 6, wv.width - 4)
+                                                    height: homeLabel.implicitHeight + 2
+                                                    radius: 2
+                                                    color: Theme.colors.primary
+                                                    opacity: 0.9
+
+                                                    Text {
+                                                        id: homeLabel
+                                                        anchors { fill: parent; leftMargin: 3; rightMargin: 3 }
+                                                        verticalAlignment: Text.AlignVCenter
+                                                        text: "↩ " + (wv.w.home ?? "")
+                                                        elide: Text.ElideRight
+                                                        color: Theme.colors.surface
+                                                        font.family: Theme.widget.fontFamily
+                                                        font.pixelSize: 9
+                                                    }
                                                 }
 
                                                 MouseArea {
