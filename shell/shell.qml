@@ -57,11 +57,14 @@ ShellRoot {
         // ── Desktops IPC ──────────────────────────────────────────────────────
         // A card on every monitor with its slot and its desktop, for a few seconds:
         //   qs ipc call desktops identify
+        // The desktops as miniatures, with their windows, dragged from one slot or desktop to another:
+        //   qs ipc call desktops overview
         // Hyprland example binding (hyprland.lua):
         //   hl.bind("SUPER + ALT + I", hl.dsp.exec_cmd("qs ipc -p <shell> call desktops identify"))
         IpcHandler {
             target: "desktops"
             function identify(): void { DesktopOverlay.identify() }
+            function overview(): void { Overview.toggle() }
         }
 
         // ── Super-key tracking ────────────────────────────────────────────────

@@ -17,3 +17,4 @@ singleton Translation  1.0 Translation.qml
 singleton TrayService  1.0 TrayService.qml
 singleton VirtualDesktops 1.0 VirtualDesktops.qml
 singleton WiFiService  1.0 WiFiService.qml
+singleton DesktopWindows 1.0 DesktopWindows.qml

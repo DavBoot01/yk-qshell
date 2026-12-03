@@ -22,7 +22,8 @@ import qs.containers
 // or removes this one (where the number of desktops can change and hyprland-vdm
 // does not manage it with spare desktops; either closes the bubble), and picks
 // the monitor profile (automatic, or one that applies to the monitors; closes
-// the bubble), or shows every monitor's slot and desktop (DesktopOverlay.identify; closes the bubble).
+// the bubble), shows every monitor's slot and desktop (DesktopOverlay.identify), or opens the overview of
+// the desktops and their windows (Overview.open); either closes the bubble.
 // Everything else goes through VirtualDesktops.
 //
 // A singleton, so the bar reaches it without wiring through shell.qml; its
@@ -332,6 +333,14 @@ Singleton {
                 Flow {
                     width: parent.width
                     spacing: 6
+
+                    Action {
+                        text: Translation.tr("Overview")
+                        onClicked: {
+                            root.close()
+                            Overview.open()
+                        }
+                    }
 
                     Action {
                         text: Translation.tr("Identify monitors")

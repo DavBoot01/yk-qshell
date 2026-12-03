@@ -21,7 +21,8 @@ the application one at a time; until a service has, it reads the system as `my-q
 | `Sensors` — new: a bar chip with the CPU's temperature and a dot for every other one, and a centre page with every sensor, one's history, and the occurrences | `sensors` 0.1.0 (stream `sensors.readings`, questions `sensors.snapshot` and `sensors.history`, its occurrences on the standing subscription; the level of each sensor is the Plugin's) |
 | `Calendar` — new: the days with events marked on the clock page, and the selected day's agenda below it | `calendar` 0.2.0 (question `calendar.days` for the six weeks shown, asked again when the stream `calendar.upcoming` states a new revision), bound to `online-accounts` 0.2.0, which holds the accounts of a Microsoft or Google source |
 | `AudioService` — the default output's volume and mute | `audio` 0.1.0 (stream and question `audio.status`, commands `audio.volume.set` and `audio.mute.set`) |
-| `VirtualDesktops` — the bar's desktop indicator: the desktops of hyprland-vdm, which is active and which hold windows, adding and removing desktops, the monitor profile, the slots for the cards that identify the monitors | `desktops`, the Plugin [`io.github.davboot01.hyprland-vdm`](https://github.com/DavBoot01/yoke-plugin-hyprland-vdm) 0.2.0 (stream and question `desktops.status`, commands `desktops.switch`, `desktops.rename`, `desktops.window.move`, `desktops.profile.set`, `desktops.create` and `desktops.destroy`); hyprland-vdm's notices reach the notification centre as desktop notifications |
+| `VirtualDesktops` — the bar's desktop indicator: the desktops of hyprland-vdm, which is active and which hold windows, adding and removing desktops, the monitor profile, the slots for the cards that identify the monitors | `desktops`, the Plugin [`io.github.davboot01.hyprland-vdm`](https://github.com/DavBoot01/yoke-plugin-hyprland-vdm) 0.3.0 (stream and question `desktops.status`, commands `desktops.switch`, `desktops.rename`, `desktops.window.move`, `desktops.profile.set`, `desktops.create` and `desktops.destroy`); hyprland-vdm's notices reach the notification centre as desktop notifications |
+| `DesktopWindows` — the overview: every desktop with its slots, where their monitors are, and the windows on them at their geometry; focusing a window, moving one to a desktop, a slot and a position | `desktops`, the same Plugin 0.3.0 (stream and question `desktops.windows`, which flows only while the overview is open; commands `desktops.window.focus` and `desktops.window.move`); the pictures of the windows are the shell's own, live captures of the toplevels matched by address |
 | `TrayService`, `AppLauncher` | Quickshell: the shell's own, and they stay so |
 
 ## Layout
@@ -100,6 +101,12 @@ hl.bind("SUPER + ALT + I", hl.dsp.exec_cmd("qs ipc -p /path/to/shell call deskto
 ```
 
 When the desktop changes, a smaller card shows the new desktop's number and name on every monitor that shows it (`DesktopOverlay.osdEnabled`). The cards take no clicks; their layer namespace is `myshell:desktops`.
+
+The overview shows the desktops as miniatures in a panel in the middle of the focused monitor: in each card the desktop's slots are where their monitors are, and the windows on them are live pictures, or their class where the window cannot be captured. A click on a desktop switches to it, a click on a window focuses it; dragging a window onto a slot of any desktop moves it there (a floating window lands where it is dropped, a tiled one where the layout puts it), and the panel stays open. Esc or a click outside closes it. It opens from the options bubble (*Overview*) or from a key binding:
+
+```lua
+hl.bind("SUPER + TAB", hl.dsp.exec_cmd("qs ipc -p /path/to/shell call desktops overview"))
+```
 
 ### Blur
 
