@@ -6,9 +6,9 @@ import Quickshell
 
 // The virtual desktops of hyprland-vdm, from the unit desktops of the shell's application (the Plugin
 // io.github.davboot01.hyprland-vdm): its stream desktops.status, the whole record at every change, joined to
-// its question of the same name through StreamJoin; its commands to switch, rename, move a window and force a
-// monitor profile. Every monitor shows the same desktop: the shell keeps nothing of its own, what is there and
-// which is active is hyprland-vdm's.
+// its question of the same name through StreamJoin; its commands to switch, rename, move a window, force a
+// monitor profile, and create and destroy desktops. Every monitor shows the same desktop: the shell keeps
+// nothing of its own, what is there and which is active is hyprland-vdm's.
 //
 // ── Properties ────────────────────────────────────────────────────────────────
 //   available   — Hyprland and hyprland-vdm are there; reason says why not, "" when they are
@@ -18,6 +18,17 @@ import Quickshell
 //                 { index, name, windows, occupied (windows > 0), active (index === active) }
 //   profile     — the monitor profile applied, { name, kind, forced }, or null
 //   profiles    — the profiles that exist, [{ name, applicable }]
+//   min / max   — the bounds of count; equal when the number of desktops is fixed
+//   dynamic     — hyprland-vdm keeps spare empty desktops itself: { spare, shrink_delay_ms }, or null
+//   canCreate   — createDesktop() would add a desktop: the number is variable, below max, not dynamic
+//   canDestroy  — destroyDesktop() would remove one: the number is variable, above min, not dynamic
+//   slots       — the monitors hyprland-vdm manages, in slot order:
+//                 { slot, connector, output (its declaration), group, static, desktop }; desktop is the active
+//                 desktop of the slot's group, 0 for a static slot (its own workspace, no desktop)
+//
+// ── Signals ───────────────────────────────────────────────────────────────────
+//   switched(desktop) — the active desktop of the group main changed; not for the first record, nor when
+//                       hyprland-vdm comes or goes
 //
 // ── Methods ───────────────────────────────────────────────────────────────────
 //   switchTo(desktop)              — show desktop on every monitor
@@ -25,6 +36,9 @@ import Quickshell
 //   rename(desktop, name)          — name a desktop, until Hyprland's config is reloaded
 //   moveWindowTo(desktop, follow)  — move the focused window there; follow switches with it
 //   setProfile(name)               — force a monitor profile; "auto" goes back to automatic selection
+//   createDesktop(name)            — add a desktop at the end; name may be ""
+//   destroyDesktop(desktop)        — remove a desktop: its windows go to the previous one, and the
+//                                    following ones are renumbered
 //   Each does nothing while the shell is not attached or hyprland-vdm is not available.
 //
 // ── Lifecycle ─────────────────────────────────────────────────────────────────
@@ -73,6 +87,37 @@ Singleton {
     }
     readonly property var profile: available && _record.profile ? _record.profile : null
     readonly property var profiles: available && _record.profiles ? _record.profiles : []
+    readonly property int min: available ? (_record.min ?? count) : 0
+    readonly property int max: available ? (_record.max ?? count) : 0
+    readonly property var dynamic: available && _record.dynamic ? _record.dynamic : null
+    readonly property bool canCreate: available && dynamic === null && count < max
+    readonly property bool canDestroy: available && dynamic === null && count > min
+    readonly property var slots: {
+        if (!available)
+            return [];
+        const groups = _record.groups || [];
+        return (_record.slots || []).slice().sort((x, y) => x.slot - y.slot).map(s => {
+            const g = s.static ? null : groups.find(g => g.name === s.group);
+            return {
+                slot: s.slot,
+                connector: s.connector || "",
+                output: s.output || "",
+                group: s.group || "",
+                static: s.static === true,
+                desktop: g ? (g.active || 0) : 0
+            };
+        });
+    }
+
+    // ── Desktop changes ───────────────────────────────────────────────────────
+    signal switched(int desktop)
+
+    property int _seen: 0
+    onActiveChanged: {
+        if (root._seen > 0 && root.active > 0)
+            root.switched(root.active);
+        root._seen = root.active;
+    }
 
     // ── Commands ──────────────────────────────────────────────────────────────
     function _command(type: string, payload: var): void {
@@ -88,6 +133,8 @@ Singleton {
     function rename(desktop: int, name: string): void { _command("desktops.rename", { "desktop": desktop, "name": name }) }
     function moveWindowTo(desktop: int, follow: bool): void { _command("desktops.window.move", { "desktop": desktop, "follow": follow }) }
     function setProfile(name: string): void { _command("desktops.profile.set", { "profile": name }) }
+    function createDesktop(name: string): void { _command("desktops.create", name !== "" ? { "name": name } : {}) }
+    function destroyDesktop(desktop: int): void { _command("desktops.destroy", { "desktop": desktop }) }
 
     StreamJoin {
         id: join

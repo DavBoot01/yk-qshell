@@ -73,9 +73,20 @@
   "Focused window": "Focused window",
   "Move here": "Move here",
   "Move and follow": "Move and follow",
+  "Added and removed automatically": "Added and removed automatically",
+  "At most": "At most",
+  "At least": "At least",
+  "desktops": "desktops",
+  "Desktops": "Desktops",
+  "Add a desktop": "Add a desktop",
+  "Remove this one": "Remove this one",
   "Monitor profile": "Monitor profile",
   "none": "none",
   "forced": "forced",
   "automatic": "automatic",
-  "Automatic": "Automatic"
+  "Automatic": "Automatic",
+  "Identify monitors": "Identify monitors",
+  "Not managed": "Not managed",
+  "Slot": "Slot",
+  "Static: its own workspace": "Static: its own workspace"
 }

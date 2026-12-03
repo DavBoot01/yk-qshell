@@ -12,6 +12,7 @@ import qs.services
 import qs.containers
 import qs.modules.bar
 import qs.modules.notifications
+import qs.modules.desktops
 
 ShellRoot {
     id: root
@@ -53,6 +54,16 @@ ShellRoot {
             function list(): string { return Theme.names.join("\n") }
         }
 
+        // ── Desktops IPC ──────────────────────────────────────────────────────
+        // A card on every monitor with its slot and its desktop, for a few seconds:
+        //   qs ipc call desktops identify
+        // Hyprland example binding (hyprland.lua):
+        //   hl.bind("SUPER + ALT + I", hl.dsp.exec_cmd("qs ipc -p <shell> call desktops identify"))
+        IpcHandler {
+            target: "desktops"
+            function identify(): void { DesktopOverlay.identify() }
+        }
+
         // ── Super-key tracking ────────────────────────────────────────────────
         // Set GlobalStates.superDown from Hyprland IPC when the Meta key is held.
         // Example (hyprland.conf):
@@ -76,6 +87,7 @@ ShellRoot {
         Battery.initialize()
         TrayService.initialize()
         VirtualDesktops.initialize()
+        DesktopOverlay.initialize()
         AudioService.initialize()
         WiFiService.initialize()
         BluetoothService.initialize()

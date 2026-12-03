@@ -21,7 +21,7 @@ the application one at a time; until a service has, it reads the system as `my-q
 | `Sensors` — new: a bar chip with the CPU's temperature and a dot for every other one, and a centre page with every sensor, one's history, and the occurrences | `sensors` 0.1.0 (stream `sensors.readings`, questions `sensors.snapshot` and `sensors.history`, its occurrences on the standing subscription; the level of each sensor is the Plugin's) |
 | `Calendar` — new: the days with events marked on the clock page, and the selected day's agenda below it | `calendar` 0.2.0 (question `calendar.days` for the six weeks shown, asked again when the stream `calendar.upcoming` states a new revision), bound to `online-accounts` 0.2.0, which holds the accounts of a Microsoft or Google source |
 | `AudioService` — the default output's volume and mute | `audio` 0.1.0 (stream and question `audio.status`, commands `audio.volume.set` and `audio.mute.set`) |
-| `VirtualDesktops` — the bar's desktop indicator: the desktops of hyprland-vdm, which is active and which hold windows, the monitor profile | `desktops`, the Plugin [`io.github.davboot01.hyprland-vdm`](https://github.com/DavBoot01/yoke-plugin-hyprland-vdm) 0.1.0 (stream and question `desktops.status`, commands `desktops.switch`, `desktops.rename`, `desktops.window.move` and `desktops.profile.set`); hyprland-vdm's notices reach the notification centre as desktop notifications |
+| `VirtualDesktops` — the bar's desktop indicator: the desktops of hyprland-vdm, which is active and which hold windows, adding and removing desktops, the monitor profile, the slots for the cards that identify the monitors | `desktops`, the Plugin [`io.github.davboot01.hyprland-vdm`](https://github.com/DavBoot01/yoke-plugin-hyprland-vdm) 0.2.0 (stream and question `desktops.status`, commands `desktops.switch`, `desktops.rename`, `desktops.window.move`, `desktops.profile.set`, `desktops.create` and `desktops.destroy`); hyprland-vdm's notices reach the notification centre as desktop notifications |
 | `TrayService`, `AppLauncher` | Quickshell: the shell's own, and they stay so |
 
 ## Layout
@@ -90,6 +90,16 @@ The desktops are hyprland-vdm's, through the unit `desktops`; without Hyprland o
 ```lua
 vdm.defaults{ notify_via = "events" }
 ```
+
+The options bubble of a desktop adds a desktop at the end and removes the desktop it shows when the number of desktops can change, that is with `vdm.desktops{ min, max }` (hyprland-vdm 0.5.0 or newer). With `dynamic`, hyprland-vdm adds and removes the empty desktops itself, and the bubble only says so.
+
+To tell the monitors apart, a card in the middle of every monitor shows for a few seconds its slot, its declaration and connector, the desktop it shows and the monitor profile; a monitor hyprland-vdm does not manage says so. It comes from the options bubble (*Identify monitors*) or from a key binding:
+
+```lua
+hl.bind("SUPER + ALT + I", hl.dsp.exec_cmd("qs ipc -p /path/to/shell call desktops identify"))
+```
+
+When the desktop changes, a smaller card shows the new desktop's number and name on every monitor that shows it (`DesktopOverlay.osdEnabled`). The cards take no clicks; their layer namespace is `myshell:desktops`.
 
 ### Blur
 

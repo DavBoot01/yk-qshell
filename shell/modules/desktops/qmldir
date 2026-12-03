@@ -1,2 +1,3 @@
 module qs.modules.desktops
 singleton DesktopOptions 1.0 DesktopOptions.qml
+singleton DesktopOverlay 1.0 DesktopOverlay.qml
