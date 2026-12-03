@@ -92,9 +92,9 @@ plugins:
   - id: io.github.davboot01.hyprland-vdm
     unit: desktops
     source: https://github.com/DavBoot01/yoke-plugin-hyprland-vdm
-    tag: v0.2.0
-    commit: bc97ae005bdc0fa5c7e29dcf7c046ff1fc9b6e9e
+    tag: v0.4.0
+    commit: 11dc2c0ad81eb68643681ad2d9b822a35d01eaaf
     clean: true
     arch: x86_64
-    digest: sha256:f8bd982f192fdbaa2fe5df6b1bc46aa24ee79aab8931c216e1148004c33e74d6
-    taken: 2026-12-02T22:10:49Z
+    digest: sha256:a843585ce86bce2999de98897ba71aaa02d674d42e7ac610c080ad40241900dc
+    taken: 2026-12-03T17:10:22Z
