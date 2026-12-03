@@ -84,5 +84,9 @@
   "none": "nessuno",
   "forced": "forzato",
   "automatic": "automatico",
-  "Automatic": "Automatico"
+  "Automatic": "Automatico",
+  "Identify monitors": "Identifica monitor",
+  "Not managed": "Non gestito",
+  "Slot": "Slot",
+  "Static: its own workspace": "Statico: workspace proprio"
 }

@@ -22,6 +22,13 @@ import Quickshell
 //   dynamic     — hyprland-vdm keeps spare empty desktops itself: { spare, shrink_delay_ms }, or null
 //   canCreate   — createDesktop() would add a desktop: the number is variable, below max, not dynamic
 //   canDestroy  — destroyDesktop() would remove one: the number is variable, above min, not dynamic
+//   slots       — the monitors hyprland-vdm manages, in slot order:
+//                 { slot, connector, output (its declaration), group, static, desktop }; desktop is the active
+//                 desktop of the slot's group, 0 for a static slot (its own workspace, no desktop)
+//
+// ── Signals ───────────────────────────────────────────────────────────────────
+//   switched(desktop) — the active desktop of the group main changed; not for the first record, nor when
+//                       hyprland-vdm comes or goes
 //
 // ── Methods ───────────────────────────────────────────────────────────────────
 //   switchTo(desktop)              — show desktop on every monitor
@@ -85,6 +92,32 @@ Singleton {
     readonly property var dynamic: available && _record.dynamic ? _record.dynamic : null
     readonly property bool canCreate: available && dynamic === null && count < max
     readonly property bool canDestroy: available && dynamic === null && count > min
+    readonly property var slots: {
+        if (!available)
+            return [];
+        const groups = _record.groups || [];
+        return (_record.slots || []).slice().sort((x, y) => x.slot - y.slot).map(s => {
+            const g = s.static ? null : groups.find(g => g.name === s.group);
+            return {
+                slot: s.slot,
+                connector: s.connector || "",
+                output: s.output || "",
+                group: s.group || "",
+                static: s.static === true,
+                desktop: g ? (g.active || 0) : 0
+            };
+        });
+    }
+
+    // ── Desktop changes ───────────────────────────────────────────────────────
+    signal switched(int desktop)
+
+    property int _seen: 0
+    onActiveChanged: {
+        if (root._seen > 0 && root.active > 0)
+            root.switched(root.active);
+        root._seen = root.active;
+    }
 
     // ── Commands ──────────────────────────────────────────────────────────────
     function _command(type: string, payload: var): void {

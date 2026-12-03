@@ -84,5 +84,9 @@
   "none": "none",
   "forced": "forced",
   "automatic": "automatic",
-  "Automatic": "Automatic"
+  "Automatic": "Automatic",
+  "Identify monitors": "Identify monitors",
+  "Not managed": "Not managed",
+  "Slot": "Slot",
+  "Static: its own workspace": "Static: its own workspace"
 }
