@@ -91,5 +91,14 @@
   "Static: its own workspace": "Static: its own workspace",
   "Overview": "Overview",
   "Windows waiting for their place": "Windows waiting for their place",
-  "Forget them": "Forget them"
+  "Forget them": "Forget them",
+  "Monitor layout": "Monitor layout",
+  "Arranging the monitors by hand": "Arranging the monitors by hand",
+  "Arrange monitors": "Arrange monitors",
+  "Profile name": "Profile name",
+  "Copy profile": "Copy profile",
+  "Cancel": "Cancel",
+  "Copied: paste it into hyprland.lua and reload": "Copied: paste it into hyprland.lua and reload",
+  "warning": "warning",
+  "warnings": "warnings"
 }
