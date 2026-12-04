@@ -91,5 +91,14 @@
   "Static: its own workspace": "Statico: workspace proprio",
   "Overview": "Panoramica",
   "Windows waiting for their place": "Finestre in attesa del loro posto",
-  "Forget them": "Dimenticale"
+  "Forget them": "Dimenticale",
+  "Monitor layout": "Layout dei monitor",
+  "Arranging the monitors by hand": "Monitor in sistemazione a mano",
+  "Arrange monitors": "Sistema i monitor",
+  "Profile name": "Nome del profilo",
+  "Copy profile": "Copia il profilo",
+  "Cancel": "Annulla",
+  "Copied: paste it into hyprland.lua and reload": "Copiato: incollalo in hyprland.lua e ricarica",
+  "warning": "avviso",
+  "warnings": "avvisi"
 }

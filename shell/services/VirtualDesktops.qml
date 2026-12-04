@@ -7,7 +7,8 @@ import Quickshell
 // The virtual desktops of hyprland-vdm, from the unit desktops of the shell's application (the Plugin
 // io.github.davboot01.hyprland-vdm): its stream desktops.status, the whole record at every change, joined to
 // its question of the same name through StreamJoin; its commands to switch, rename, move a window, force a
-// monitor profile, and create and destroy desktops. Every monitor shows the same desktop: the shell keeps
+// monitor profile, create and destroy desktops, and arrange the monitors by hand; its question desktops.capture,
+// the profile for the monitors as they are. Every monitor shows the same desktop. Every monitor shows the same desktop: the shell keeps
 // nothing of its own, what is there and which is active is hyprland-vdm's.
 //
 // ── Properties ────────────────────────────────────────────────────────────────
@@ -25,6 +26,8 @@ import Quickshell
 //   session     — hyprland-vdm's session (0.7): { file, pending }, pending the windows reopened after a restart
 //                 that still wait to go back to their place; null before 0.7 or with sessions off
 //   pending     — session.pending, 0 without a session
+//   editing     — the monitors are being arranged by hand (hyprland-vdm 0.8, editLayout()): hyprland-vdm applies
+//                 no profile until the configuration is reloaded or cancelLayout(); false before 0.8
 //   slots       — the monitors hyprland-vdm manages, in slot order:
 //                 { slot, connector, output (its declaration), group, static, desktop }; desktop is the active
 //                 desktop of the slot's group, 0 for a static slot (its own workspace, no desktop)
@@ -43,7 +46,10 @@ import Quickshell
 //   destroyDesktop(desktop)        — remove a desktop: its windows go to the previous one, and the
 //                                    following ones are renumbered
 //   forgetPlaces()                 — drop the places still waiting for their window (session.pending to 0)
+//   editLayout() / cancelLayout()  — start arranging the monitors by hand, or stop and go back to the profile
 //   Each does nothing while the shell is not attached or hyprland-vdm is not available.
+//   capture(name, done)            — asks the profile `name` for the monitors as they are; done(result) gets
+//                                    { text, lines, warnings }, or { error } when it cannot be had
 //
 // ── Lifecycle ─────────────────────────────────────────────────────────────────
 //   ready once a record arrived; loading until then, unless error says why none can.
@@ -98,6 +104,7 @@ Singleton {
     readonly property bool canDestroy: available && dynamic === null && count > min
     readonly property var session: available && _record.session ? _record.session : null
     readonly property int pending: session ? (session.pending || 0) : 0
+    readonly property bool editing: available && _record.editing === true
     readonly property var slots: {
         if (!available)
             return [];
@@ -142,6 +149,20 @@ Singleton {
     function createDesktop(name: string): void { _command("desktops.create", name !== "" ? { "name": name } : {}) }
     function destroyDesktop(desktop: int): void { _command("desktops.destroy", { "desktop": desktop }) }
     function forgetPlaces(): void { _command("desktops.session", { "action": "forget" }) }
+    function editLayout(): void { _command("desktops.layout", { "action": "edit" }) }
+    function cancelLayout(): void { _command("desktops.layout", { "action": "cancel" }) }
+
+    function capture(name: string, done: var): void {
+        if (!Yoke.attached || !available) {
+            done({ "error": Translation.tr("Virtual desktops unavailable") });
+            return;
+        }
+        Yoke.link.ask(unit, "desktops.capture", JSON.stringify({ "name": name }), answer => {
+            const a = Yoke.json(answer);
+            done(a && typeof a.text === "string" ? { "text": a.text, "lines": a.lines || [], "warnings": a.warnings || [] }
+                                                 : { "error": "desktops.capture: an answer this shell does not read" });
+        }, refusal => done({ "error": refusal.message || refusal.code }));
+    }
 
     StreamJoin {
         id: join

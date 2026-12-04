@@ -24,6 +24,10 @@ import qs.containers
 // the monitor profile (automatic, or one that applies to the monitors; closes
 // the bubble), shows every monitor's slot and desktop (DesktopOverlay.identify), or opens the overview of
 // the desktops and their windows (Overview.open); either closes the bubble.
+// It arranges the monitors by hand (hyprland-vdm 0.8): *Arrange monitors* stops
+// hyprland-vdm's profiles and opens wdisplays; then *Copy profile* puts the
+// profile for the monitors as they are on the clipboard, to paste into
+// hyprland.lua, and *Cancel* puts the monitors back. The bubble stays open.
 // After a restart it says how many reopened windows still wait to go back to
 // their place, and can forget them (closes the bubble).
 // Everything else goes through VirtualDesktops.
@@ -377,6 +381,119 @@ Singleton {
                             }
                         }
                     }
+                }
+            }
+
+            // ── Arranging the monitors by hand ────────────────────────────────
+            // hyprland-vdm applies no profile while the monitors are arranged
+            // with another tool; the profile for them is copied, to be pasted
+            // into hyprland.lua. Reloading the configuration ends the editing.
+            Column {
+                id: layoutSection
+                width: parent.width
+                spacing: 4
+                visible: VirtualDesktops.available && VirtualDesktops.profile !== null
+
+                property string result: ""
+                property bool   failed: false
+
+                Connections {
+                    target: VirtualDesktops
+                    function onEditingChanged(): void {
+                        layoutSection.result = ""
+                        if (VirtualDesktops.editing)
+                            profileName.text = VirtualDesktops.profile?.name ?? ""
+                    }
+                }
+
+                Caption {
+                    text: VirtualDesktops.editing ? Translation.tr("Arranging the monitors by hand")
+                                                  : Translation.tr("Monitor layout")
+                    color: VirtualDesktops.editing ? Theme.colors.primary : Theme.widget.textColorDim
+                }
+
+                Action {
+                    visible: !VirtualDesktops.editing
+                    text: Translation.tr("Arrange monitors")
+                    onClicked: {
+                        VirtualDesktops.editLayout()
+                        Quickshell.execDetached(["wdisplays"])
+                    }
+                }
+
+                Rectangle {
+                    visible: VirtualDesktops.editing
+                    width: parent.width; height: 30
+                    radius: Theme.rounding.button
+                    color: Theme.widget.subtleBackground
+                    border.width: 1
+                    border.color: profileName.activeFocus ? Theme.colors.primary : "transparent"
+
+                    TextInput {
+                        id: profileName
+                        anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                        verticalAlignment: TextInput.AlignVCenter
+                        clip: true
+                        color: Theme.widget.textColor
+                        selectionColor: Theme.widget.activeBackground
+                        selectedTextColor: Theme.widget.textColor
+                        font.family:    Theme.widget.fontFamily
+                        font.pixelSize: Theme.widget.fontSize
+                        maximumLength: 64
+                        onAccepted: layoutSection.copy()
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: profileName.text === ""
+                            text: Translation.tr("Profile name")
+                            color: Theme.widget.textColorDim
+                            font: profileName.font
+                        }
+                    }
+                }
+
+                Row {
+                    visible: VirtualDesktops.editing
+                    width: parent.width
+                    spacing: 6
+
+                    Action {
+                        width: (parent.width - parent.spacing) / 2
+                        enabled: profileName.text.trim() !== ""
+                        text: Translation.tr("Copy profile")
+                        onClicked: layoutSection.copy()
+                    }
+                    Action {
+                        width: (parent.width - parent.spacing) / 2
+                        text: Translation.tr("Cancel")
+                        onClicked: VirtualDesktops.cancelLayout()
+                    }
+                }
+
+                Caption {
+                    visible: layoutSection.result !== ""
+                    text: layoutSection.result
+                    wrapMode: Text.Wrap
+                    elide: Text.ElideNone
+                    color: layoutSection.failed ? Theme.colors.critical : Theme.widget.textColorDim
+                }
+
+                function copy(): void {
+                    const name = profileName.text.trim()
+                    if (name === "")
+                        return
+                    VirtualDesktops.capture(name, r => {
+                        layoutSection.failed = r.error !== undefined
+                        if (layoutSection.failed) {
+                            layoutSection.result = r.error
+                            return
+                        }
+                        Quickshell.clipboardText = r.text
+                        const w = r.warnings.length
+                        layoutSection.result = Translation.tr("Copied: paste it into hyprland.lua and reload")
+                            + (w > 0 ? " · " + w + " " + Translation.tr(w === 1 ? "warning" : "warnings")
+                                       + ": " + r.warnings[0] : "")
+                    })
                 }
             }
 
