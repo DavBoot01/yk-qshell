@@ -100,5 +100,12 @@
   "Cancel": "Annulla",
   "Copied: paste it into hyprland.lua and reload": "Copiato: incollalo in hyprland.lua e ricarica",
   "warning": "avviso",
-  "warnings": "avvisi"
+  "warnings": "avvisi",
+  "Layout": "Layout",
+  "Hyprland's": "di Hyprland",
+  "until the next reload": "fino al prossimo reload",
+  "As configured": "Come da configurazione",
+  "Only on its desktop": "Solo sul suo desktop",
+  "On every desktop": "Su tutti i desktop",
+  "Into the scratchpad": "Nello scratchpad"
 }

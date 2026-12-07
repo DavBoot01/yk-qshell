@@ -16,7 +16,11 @@ import Quickshell
 //   count       — how many desktops there are; 0 when not available
 //   active      — the active desktop of the group main; 0 when unknown
 //   desktops    — one entry per desktop, in index order:
-//                 { index, name, windows, occupied (windows > 0), active (index === active) }
+//                 { index, name, windows, occupied (windows > 0), active (index === active),
+//                   properties (hyprland-vdm 0.9: { layout, layout_opts, gaps_in, gaps_out, border_size,
+//                   no_rounding, no_shadow, decorate, wallpaper }, the fields set), runtime (the fields of them
+//                   set at runtime), scratchpads (hyprland-vdm 0.10: [{ name, windows }], those holding windows) }
+//   current     — the entry of the active desktop, or null
 //   profile     — the monitor profile applied, { name, kind, forced }, or null
 //   profiles    — the profiles that exist, [{ name, applicable }]
 //   min / max   — the bounds of count; equal when the number of desktops is fixed
@@ -29,8 +33,14 @@ import Quickshell
 //   editing     — the monitors are being arranged by hand (hyprland-vdm 0.8, editLayout()): hyprland-vdm applies
 //                 no profile until the configuration is reloaded or cancelLayout(); false before 0.8
 //   slots       — the monitors hyprland-vdm manages, in slot order:
-//                 { slot, connector, output (its declaration), group, static, desktop }; desktop is the active
-//                 desktop of the slot's group, 0 for a static slot (its own workspace, no desktop)
+//                 { slot, connector, output (its declaration), group, static, desktop, wallpaper, scratchpad };
+//                 desktop is the active desktop of the slot's group, 0 for a static slot (its own workspace,
+//                 no desktop); wallpaper the image of the desktop it shows, or null (hyprland-vdm 0.9);
+//                 scratchpad the scratchpad open on it, { desktop, name }, or null (hyprland-vdm 0.10)
+//   scratchpads — the scratchpads declared with vdm.scratchpad (hyprland-vdm 0.10): [{ name, exec }], every
+//                 desktop has each of them
+//   sticky      — the sticky windows (hyprland-vdm 0.11): [{ address, connector }], on every desktop of the
+//                 output they follow
 //
 // ── Signals ───────────────────────────────────────────────────────────────────
 //   switched(desktop) — the active desktop of the group main changed; not for the first record, nor when
@@ -47,6 +57,15 @@ import Quickshell
 //                                    following ones are renumbered
 //   forgetPlaces()                 — drop the places still waiting for their window (session.pending to 0)
 //   editLayout() / cancelLayout()  — start arranging the monitors by hand, or stop and go back to the profile
+//   setProperties(desktop, props)  — set properties of a desktop until the next reload (hyprland-vdm 0.9), as
+//                                    vdm.desktop takes them, e.g. { layout: "master" }
+//   resetProperties(desktop, fields) — drop the fields set at runtime; all of them with []
+//   toggleScratchpad(name)         — summon the current desktop's scratchpad on the focused monitor, or
+//                                    dismiss it (hyprland-vdm 0.10)
+//   moveToScratchpad(name, address) — put a window into the current desktop's scratchpad, or take it back
+//                                    out; address "" is the focused window
+//   setSticky(address, on)         — put a window on every desktop of its monitor, or not (hyprland-vdm 0.11);
+//                                    address "" is the focused window
 //   Each does nothing while the shell is not attached or hyprland-vdm is not available.
 //   capture(name, done)            — asks the profile `name` for the monitors as they are; done(result) gets
 //                                    { text, lines, warnings }, or { error } when it cannot be had
@@ -92,9 +111,13 @@ Singleton {
             name: d.name || "",
             windows: d.windows || 0,
             occupied: (d.windows || 0) > 0,
-            active: d.index === a
+            active: d.index === a,
+            properties: d.properties || {},
+            runtime: d.runtime || [],
+            scratchpads: d.scratchpads || []
         }));
     }
+    readonly property var current: desktops.find(d => d.active) ?? null
     readonly property var profile: available && _record.profile ? _record.profile : null
     readonly property var profiles: available && _record.profiles ? _record.profiles : []
     readonly property int min: available ? (_record.min ?? count) : 0
@@ -117,10 +140,14 @@ Singleton {
                 output: s.output || "",
                 group: s.group || "",
                 static: s.static === true,
-                desktop: g ? (g.active || 0) : 0
+                desktop: g ? (g.active || 0) : 0,
+                wallpaper: s.wallpaper || null,
+                scratchpad: s.scratchpad || null
             };
         });
     }
+    readonly property var scratchpads: available && _record.scratchpads ? _record.scratchpads : []
+    readonly property var sticky: available && _record.sticky ? _record.sticky : []
 
     // ── Desktop changes ───────────────────────────────────────────────────────
     signal switched(int desktop)
@@ -151,6 +178,21 @@ Singleton {
     function forgetPlaces(): void { _command("desktops.session", { "action": "forget" }) }
     function editLayout(): void { _command("desktops.layout", { "action": "edit" }) }
     function cancelLayout(): void { _command("desktops.layout", { "action": "cancel" }) }
+    function setProperties(desktop: int, props: var): void {
+        _command("desktops.properties.set", { "desktop": desktop, "properties": props })
+    }
+    function resetProperties(desktop: int, fields: var): void {
+        _command("desktops.properties.reset", fields.length > 0 ? { "desktop": desktop, "fields": fields } : { "desktop": desktop })
+    }
+    function toggleScratchpad(name: string): void { _command("desktops.scratchpad", { "action": "toggle", "name": name }) }
+    function moveToScratchpad(name: string, address: string): void {
+        _command("desktops.scratchpad", address !== "" ? { "action": "move", "name": name, "window": address }
+                                                       : { "action": "move", "name": name })
+    }
+    function setSticky(address: string, on: bool): void {
+        const action = on ? "on" : "off"
+        _command("desktops.sticky", address !== "" ? { "action": action, "window": address } : { "action": action })
+    }
 
     function capture(name: string, done: var): void {
         if (!Yoke.attached || !available) {

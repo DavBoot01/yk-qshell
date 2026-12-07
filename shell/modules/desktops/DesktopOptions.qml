@@ -30,6 +30,8 @@ import qs.containers
 // hyprland.lua, and *Cancel* puts the monitors back. The bubble stays open.
 // After a restart it says how many reopened windows still wait to go back to
 // their place, and can forget them (closes the bubble).
+// It picks the desktop's layout until the next reload (hyprland-vdm 0.9), and
+// puts back what the configuration says; the bubble stays open.
 // Everything else goes through VirtualDesktops.
 //
 // A singleton, so the bar reaches it without wiring through shell.qml; its
@@ -262,6 +264,46 @@ Singleton {
                             VirtualDesktops.moveWindowTo(root._desktop, true)
                             root.close()
                         }
+                    }
+                }
+            }
+
+            // ── Layout ────────────────────────────────────────────────────────
+            // The desktop's layout, until Hyprland's configuration is reloaded.
+            // None selected: the desktop has none of its own, Hyprland's applies.
+            Column {
+                id: layoutPick
+                width: parent.width
+                spacing: 4
+                visible: root._usable && root._entry.properties !== undefined
+
+                readonly property string layout: root._entry?.properties?.layout ?? ""
+                readonly property var runtime: root._entry?.runtime ?? []
+
+                Caption {
+                    text: Translation.tr("Layout") + ": "
+                        + (layoutPick.layout !== "" ? layoutPick.layout : Translation.tr("Hyprland's"))
+                        + (layoutPick.runtime.length > 0 ? " · " + Translation.tr("until the next reload") : "")
+                }
+
+                Flow {
+                    width: parent.width
+                    spacing: 6
+
+                    Repeater {
+                        model: ["dwindle", "master", "scrolling", "monocle"]
+                        delegate: Action {
+                            required property string modelData
+                            text: modelData
+                            selected: layoutPick.layout === modelData
+                            onClicked: VirtualDesktops.setProperties(root._desktop, { "layout": modelData })
+                        }
+                    }
+
+                    Action {
+                        visible: layoutPick.runtime.length > 0
+                        text: Translation.tr("As configured")
+                        onClicked: VirtualDesktops.resetProperties(root._desktop, [])
                     }
                 }
             }
