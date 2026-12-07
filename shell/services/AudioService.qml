@@ -7,9 +7,9 @@ import Quickshell
 // AudioService — the shell's audio, from the unit audio of the shell's application.
 //
 // The default output and input come from its stream and question audio.status, every change and none lost,
-// so a volume or a mute changed anywhere — a key, another mixer — shows at once. Every output and input,
-// and every application playing or recording, come from audio.devices and audio.streams, which flow only
-// while the audio page of the right panel is open.
+// so a volume or a mute changed anywhere — a key, another mixer — shows at once. Every card, output and
+// input, and every application playing or recording, come from audio.devices and audio.streams, which flow
+// only while the audio page of the right panel or the mixer is open.
 //
 // A slider dragged asks for many volumes in a row: for each device or application, the one asked shows at
 // once, one command is in flight at a time, and only the last volume asked while it was is sent after it.
@@ -22,7 +22,9 @@ import Quickshell
 //   outputForm — what the default output is: "headphones", "headset", "speaker", "hdmi", …; "" when
 //              audio does not say (before 0.2.0, or nothing states it)
 //   hasInput / inputId / input / inputVolume / inputMuted / inputForm — the default input (microphone)
-//   outputs / inputs — [{id, name, description, bus, form, volume_pct, mute, default}], while the page is open
+//   outputs / inputs — [{id, name, description, bus, form, volume_pct, mute, default, card, ports, port}],
+//              while the page or the mixer is open; a port is {index, name, description, available, priority}
+//   cards    — [{id, name, description, bus, profiles, profile}], idem; a profile is as a port
 //   playing / recording — [{id, application, binary, media, volume_pct, mute, output|input}], idem
 //   lastError — the last command's failure; "" when none
 //
@@ -35,6 +37,8 @@ import Quickshell
 //   setVolumeOf(id, vol), setMuteOf(id, mute) — any output, input or application
 //   setDefault(id)  — make an output or an input the default
 //   moveStream(id, to) — play an application on another output, or record it from another input
+//   setProfile(card, index) — run a card under one of its profiles
+//   setPort(id, index) — put an output or an input on one of its ports
 Singleton {
     id: root
 
@@ -58,6 +62,7 @@ Singleton {
 
     property var outputs: []
     property var inputs: []
+    property var cards: []
     property var playing: []
     property var recording: []
 
@@ -126,6 +131,14 @@ Singleton {
         root._command("audio.stream.move", { "id": id, "to": to }, null);
     }
 
+    function setProfile(card: int, index: int): void {
+        root._command("audio.profile.set", { "card": card, "profile": index }, null);
+    }
+
+    function setPort(id: int, index: int): void {
+        root._command("audio.port.set", { "id": id, "port": index }, null);
+    }
+
     // ── Internals ─────────────────────────────────────────────────────────────
 
     // By id, the volume last asked and not yet seen reported; and the one in flight.
@@ -179,8 +192,9 @@ Singleton {
             root._asked = asked;
     }
 
-    // The audio page is open: every device and application flows.
-    readonly property bool _wanted: PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "audio"
+    // The audio page or the mixer is open: every card, device and application flows.
+    readonly property bool _wanted: (PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "audio")
+        || (PanelManager.activePanelId === "center-overlay" && PanelManager.activeContentId === "mixer")
 
     StreamJoin {
         id: status
@@ -201,6 +215,7 @@ Singleton {
         onValue: v => {
             root.outputs = v.outputs ?? [];
             root.inputs = v.inputs ?? [];
+            root.cards = v.cards ?? [];
             root._seen(root.outputs.concat(root.inputs));
         }
     }

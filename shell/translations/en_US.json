@@ -126,5 +126,15 @@
   "Not connected": "Not connected",
   "No output": "No output",
   "No input": "No input",
-  "No application is playing or recording": "No application is playing or recording"
+  "No application is playing or recording": "No application is playing or recording",
+  "Playback": "Playback",
+  "Output devices": "Output devices",
+  "Input devices": "Input devices",
+  "Configuration": "Configuration",
+  "Port": "Port",
+  "Profile": "Profile",
+  "unavailable": "unavailable",
+  "No application is playing": "No application is playing",
+  "No application is recording": "No application is recording",
+  "No card": "No card"
 }

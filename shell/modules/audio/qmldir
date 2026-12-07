@@ -1,0 +1,10 @@
+module qs.modules.audio
+singleton Mixer       1.0 Mixer.qml
+singleton AudioGlyphs 1.0 AudioGlyphs.qml
+MixerPanel      1.0 MixerPanel.qml
+AudioDeviceItem 1.0 AudioDeviceItem.qml
+AudioStreamItem 1.0 AudioStreamItem.qml
+AudioCardItem   1.0 AudioCardItem.qml
+ChoiceList      1.0 ChoiceList.qml
+VolumeSlider    1.0 VolumeSlider.qml
+MuteButton      1.0 MuteButton.qml

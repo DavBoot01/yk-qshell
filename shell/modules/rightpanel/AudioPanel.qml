@@ -2,10 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls.Basic as QC
-import Quickshell
 
 import qs.themes
 import qs.services
+import qs.modules.audio
 
 // AudioPanel — the audio page of the right panel, as a mixer: three views, picked at the top.
 //
@@ -15,7 +15,7 @@ import qs.services
 //                 output (input) it is on, which it may be moved from
 //
 // Everything comes from AudioService; the devices and the applications flow while this page is open.
-// What audio does not offer yet — a card's profile, a device's port — is pavucontrol's, a button away.
+// The whole of it — ports, the cards' profiles — is the mixer's, a button away, on the view that matches.
 Item {
     id: root
 
@@ -108,10 +108,8 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                Quickshell.execDetached(["pavucontrol"])
-                PanelManager.close()
-            }
+            onClicked: Mixer.open(Mixer.focusedScreen(),
+                                  root.view === "input" ? "inputs" : root.view === "apps" ? "playback" : "outputs")
         }
     }
 

@@ -25,6 +25,15 @@ QtObject {
         return input ? "󰍬" : "󰓃"
     }
 
+    function card(c: var): string {
+        const name = (c?.description ?? "").toLowerCase()
+        if (name.includes("hdmi") || name.includes("displayport")) return "󰡁"
+        if (name.includes("webcam")) return "󰖠"
+        if (c?.bus === "bluetooth") return "󰋋"
+        if (c?.bus === "usb") return "󰕓"
+        return "󰓃"
+    }
+
     function busName(bus: var): string {
         switch (bus ?? "") {
         case "bluetooth": return "Bluetooth"
