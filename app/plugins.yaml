@@ -38,12 +38,12 @@ plugins:
   - id: com.yoke.audio
     unit: audio
     source: https://github.com/yoke-project/yoke-plugin-audio
-    tag: v0.1.0
-    commit: c84d0ab71742d96a895a88f832eafa46dfced0a8
+    tag: v0.2.0
+    commit: 6ae1cc43dab9860e51b3a473cf658d9564b73b7e
     clean: true
     arch: x86_64
-    digest: sha256:dd17a0d3860696cd211ece961e3fb506c1c9f134862c2553b7215915bdc6ded8
-    taken: 2026-11-18T18:59:28Z
+    digest: sha256:b3396eeabb9f426b19447aba9719c6aba6468ec60e95dc4bae274223e5619684
+    taken: 2026-12-07T21:41:00Z
   - id: com.yoke.sensors
     unit: sensors
     source: https://github.com/yoke-project/yoke-plugin-sensors
