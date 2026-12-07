@@ -87,6 +87,12 @@ Singleton {
             root._start();
             root._ask();
         }
+        function onUnitRestarted(unit: string): void {
+            if (unit !== root.unit)
+                return;
+            root._start();
+            root._ask();
+        }
     }
 
     // The stream states its present when it starts, and again at every change.

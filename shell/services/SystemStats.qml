@@ -134,6 +134,12 @@ Singleton {
             root._joining = false;
             root._join();
         }
+        function onUnitRestarted(unit: string): void {
+            if (unit !== root.unit)
+                return;
+            root._joining = false;
+            root._join();
+        }
     }
 
     Delivery {
