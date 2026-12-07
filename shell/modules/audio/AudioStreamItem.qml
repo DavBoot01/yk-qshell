@@ -21,8 +21,6 @@ Item {
 
     readonly property int  _volume: AudioService.volumeOf(root.stream.id, root.stream.volume_pct)
     readonly property int  _on: (root.input ? root.stream.input : root.stream.output) ?? -1
-    readonly property var  _device: root.devices.find(d => d.id === root._on) ?? null
-    property bool _choosing: false
 
     readonly property string _icon: {
         for (const name of [root.stream.binary, (root.stream.application ?? "").toLowerCase()]) {
@@ -127,75 +125,12 @@ Item {
         }
 
         // Where it plays, or records from: a click opens the others to move it.
-        Rectangle {
-            width:  parent.width
-            height: 26
-            radius: Theme.rounding.button
-            color: chooser.containsMouse || root._choosing ? Theme.widget.hoverBackground : "transparent"
-
-            Text {
-                anchors { left: parent.left; leftMargin: 6; right: chevron.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                text: (root._device ? AudioGlyphs.device(root._device, root.input) + "  " + root._device.description
-                                    : Translation.tr("Not connected"))
-                color: Theme.widget.textColorDim
-                font.family:    Theme.widget.fontFamily
-                font.pixelSize: Theme.widget.fontSizeSmall
-                elide: Text.ElideRight
-            }
-            Text {
-                id: chevron
-                anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                visible: root.devices.length > 1
-                text: root._choosing ? "󰅃" : "󰅀"
-                color: Theme.widget.textColorDim
-                font.family:    Theme.widget.fontFamily
-                font.pixelSize: Theme.widget.fontSizeSmall
-            }
-            MouseArea {
-                id: chooser
-                anchors.fill: parent
-                hoverEnabled: true
-                enabled: root.devices.length > 1
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root._choosing = !root._choosing
-            }
-        }
-
-        Column {
-            visible: root._choosing
-            width: parent.width
-            spacing: 2
-
-            Repeater {
-                model: root._choosing ? root.devices.filter(d => d.id !== root._on) : []
-                delegate: Rectangle {
-                    id: option
-                    required property var modelData
-                    width:  parent ? parent.width : 0
-                    height: 26
-                    radius: Theme.rounding.button
-                    color: optionHover.containsMouse ? Theme.widget.activeBackground : "transparent"
-
-                    Text {
-                        anchors { left: parent.left; leftMargin: 18; right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                        text: AudioGlyphs.device(option.modelData, root.input) + "  " + option.modelData.description
-                        color: Theme.widget.textColor
-                        font.family:    Theme.widget.fontFamily
-                        font.pixelSize: Theme.widget.fontSizeSmall
-                        elide: Text.ElideRight
-                    }
-                    MouseArea {
-                        id: optionHover
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            AudioService.moveStream(root.stream.id, option.modelData.id)
-                            root._choosing = false
-                        }
-                    }
-                }
-            }
+        ChoiceList {
+            width:   parent.width
+            options: root.devices.map(d => ({ "key": d.id, "text": AudioGlyphs.device(d, root.input) + "  " + d.description }))
+            current: root._on
+            empty:   Translation.tr("Not connected")
+            onChosen: key => AudioService.moveStream(root.stream.id, key)
         }
     }
 }

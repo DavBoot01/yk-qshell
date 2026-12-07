@@ -13,6 +13,7 @@ import qs.containers
 import qs.modules.bar
 import qs.modules.notifications
 import qs.modules.desktops
+import qs.modules.audio
 
 ShellRoot {
     id: root
@@ -68,6 +69,17 @@ ShellRoot {
             target: "desktops"
             function identify(): void { DesktopOverlay.identify() }
             function overview(): void { Overview.toggle() }
+        }
+
+        // ── Mixer IPC ─────────────────────────────────────────────────────────
+        // The audio mixer in the middle of the screen, on the monitor Hyprland has focused:
+        //   qs ipc call mixer toggle
+        //   qs ipc call mixer open <playback|recording|outputs|inputs|cards>
+        IpcHandler {
+            target: "mixer"
+            function toggle(): void { Mixer.toggle(Mixer.focusedScreen()) }
+            function open(view: string): void { Mixer.open(Mixer.focusedScreen(), view) }
+            function close(): void { if (Mixer.opened) PanelManager.close() }
         }
 
         // ── Super-key tracking ────────────────────────────────────────────────

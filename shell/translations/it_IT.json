@@ -126,5 +126,15 @@
   "Not connected": "Non collegato",
   "No output": "Nessuna uscita",
   "No input": "Nessun ingresso",
-  "No application is playing or recording": "Nessuna applicazione sta riproducendo o registrando"
+  "No application is playing or recording": "Nessuna applicazione sta riproducendo o registrando",
+  "Playback": "Riproduzione",
+  "Output devices": "Dispositivi di uscita",
+  "Input devices": "Dispositivi di ingresso",
+  "Configuration": "Configurazione",
+  "Port": "Porta",
+  "Profile": "Profilo",
+  "unavailable": "non disponibile",
+  "No application is playing": "Nessuna applicazione in riproduzione",
+  "No application is recording": "Nessuna applicazione in registrazione",
+  "No card": "Nessuna scheda audio"
 }

@@ -5,15 +5,18 @@ import QtQuick
 import qs.themes
 import qs.services
 
-// AudioDeviceItem — one output or input of the audio page: what it is, its name, whether it is the
-// default, its mute and its volume. A click on the name makes it the default.
+// AudioDeviceItem — one output or input: what it is, its name, whether it is the default, its mute and
+// its volume; with `showPorts`, the port it is on, which a click opens to the others. A click on the name
+// makes it the default.
 //
-// Props: device ({id, description, bus, form, volume_pct, mute, default}), input (false for an output)
+// Props: device ({id, description, bus, form, volume_pct, mute, default, ports, port}), input (false for an
+//        output), showPorts
 Item {
     id: root
 
     required property var device
     property bool input: false
+    property bool showPorts: false
 
     readonly property bool _default: root.device.default === true
     readonly property int  _volume:  AudioService.volumeOf(root.device.id, root.device.volume_pct)
@@ -125,6 +128,15 @@ Item {
             max:   AudioService.maxVolume
             step:  AudioService.volumeStep
             onMoved: v => AudioService.setVolumeOf(root.device.id, v)
+        }
+
+        ChoiceList {
+            visible: root.showPorts && (root.device.ports ?? []).length > 0
+            width:   parent.width
+            label:   "Port"
+            options: (root.device.ports ?? []).map(p => ({ "key": p.index, "text": p.description, "available": p.available }))
+            current: root.device.port ?? null
+            onChosen: key => AudioService.setPort(root.device.id, key)
         }
     }
 }
