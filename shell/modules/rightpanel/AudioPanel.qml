@@ -1,210 +1,222 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
+import QtQuick.Controls.Basic as QC
+import Quickshell
 
 import qs.themes
 import qs.services
 
-// AudioPanel — volume slider and mute toggle.
+// AudioPanel — the audio page of the right panel, as a mixer: three views, picked at the top.
 //
-// Reads from and writes to AudioService (PipeWire). While no sink is available
-// (AudioService.ready == false) the controls are dimmed and a notice is shown.
-// Custom press-and-drag slider: no QtQuick.Controls dependency.
+//   Output        every output, with its volume and mute; a click on one makes it the default
+//   Input         every input, the same
+//   Applications  every application playing, then every one recording: its volume, its mute, and the
+//                 output (input) it is on, which it may be moved from
+//
+// Everything comes from AudioService; the devices and the applications flow while this page is open.
+// What audio does not offer yet — a card's profile, a device's port — is pavucontrol's, a button away.
 Item {
     id: root
 
     implicitWidth:  parent ? parent.width  : 0
     implicitHeight: parent ? parent.height : 0
 
-    // The height the page needs, for the panel to fit it.
-    readonly property real preferredHeight: content.y + content.implicitHeight
+    // The height the page needs, for the panel to fit it: the list whole.
+    readonly property real preferredHeight: scroll.y + list.implicitHeight
 
-    Text {
-        visible: !AudioService.ready
+    // "output" | "input" | "apps"
+    property string view: "output"
+
+    readonly property int _apps: AudioService.playing.length + AudioService.recording.length
+
+    // ── Header: the views, and pavucontrol ────────────────────────────────────
+    Row {
+        id: header
         anchors { top: parent.top; left: parent.left; right: parent.right }
-        horizontalAlignment: Text.AlignHCenter
-        text:           Translation.tr("No audio device")
-        color:          Theme.widget.colorWarn
-        font.family:    Theme.widget.fontFamily
-        font.pixelSize: Theme.widget.fontSize
-    }
+        height: 30
+        spacing: 4
 
-    Column {
-        id: content
-        anchors { top: parent.top; left: parent.left; right: parent.right }
-        anchors.topMargin: AudioService.ready ? 0 : 28
-        spacing: 18
-        enabled: AudioService.ready
-        opacity: AudioService.ready ? 1.0 : 0.4
+        Repeater {
+            model: [
+                { "id": "output", "icon": "󰓃", "label": "Output" },
+                { "id": "input",  "icon": "󰍬", "label": "Input" },
+                { "id": "apps",   "icon": "󰎆", "label": "Applications" }
+            ]
+            delegate: Rectangle {
+                id: tab
+                required property var modelData
+                readonly property bool _active: root.view === modelData.id
 
-        // ── Volume row ────────────────────────────────────────────────────────
-        Column {
-            width: parent.width
-            spacing: 10
+                height: header.height
+                width:  tabRow.implicitWidth + 18
+                radius: Theme.rounding.button
+                color: _active ? Theme.widget.activeBackground
+                     : tabHover.containsMouse ? Theme.widget.hoverBackground : "transparent"
 
-            // Label row: icon + "Volume" + percentage
-            Row {
-                width: parent.width
-                spacing: 6
+                Behavior on width { NumberAnimation { duration: Theme.animation.duration; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation  { duration: Theme.animation.duration } }
 
-                Text {
-                    text:           AudioService.muted ? "󰖁" : _volIcon
-                    color:          AudioService.muted
-                        ? Theme.widget.colorWarn
-                        : Theme.widget.textColor
-                    font.family:    Theme.widget.fontFamily
-                    font.pixelSize: Theme.widget.fontSizeLarge
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    readonly property string _volIcon:
-                        AudioService.volume === 0 ? "󰕿" :
-                        AudioService.volume < 50  ? "󰖀" :
-                                                    "󰕾"
-
-                    Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
+                Row {
+                    id: tabRow
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: tab.modelData.icon
+                        color: tab._active ? Theme.colors.primary : Theme.widget.textColorDim
+                        font.family:    Theme.widget.fontFamily
+                        font.pixelSize: Theme.widget.fontSize
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: tab._active
+                        text: Translation.tr(tab.modelData.label)
+                              + (tab.modelData.id === "apps" && root._apps > 0 ? " · " + root._apps : "")
+                        color: Theme.widget.textColor
+                        font.family:    Theme.widget.fontFamily
+                        font.pixelSize: Theme.widget.fontSizeSmall
+                        font.bold: true
+                    }
                 }
 
-                Text {
-                    text:           Translation.tr("Volume")
-                    color:          Theme.widget.textColor
-                    font.family:    Theme.widget.fontFamily
-                    font.pixelSize: Theme.widget.fontSize
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-
-                Item { Layout.fillWidth: true; width: 1; height: 1 }
-
-                Text {
-                    text:           AudioService.volume + "%"
-                    color:          AudioService.muted
-                        ? Theme.widget.colorWarn
-                        : Theme.widget.textColorDim
-                    font.family:    Theme.widget.fontFamily
-                    font.pixelSize: Theme.widget.fontSize
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
-                }
-            }
-
-            // Drag slider track
-            Item {
-                id: sliderTrack
-                width:  parent.width
-                height: 6
-
-                // Track background
-                Rectangle {
-                    anchors.fill: parent
-                    radius:       height / 2
-                    color:        Theme.colors.outline
-                }
-
-                // Fill up to current volume (capped visually at 100%)
-                Rectangle {
-                    width:  Math.min(AudioService.volume / 100, 1.0) * parent.width
-                    height: parent.height
-                    radius: height / 2
-                    color:  AudioService.muted
-                        ? Theme.widget.colorWarn
-                        : Theme.colors.primary
-
-                    Behavior on width { NumberAnimation { duration: 80 } }
-                    Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
-                }
-
-                // Overdrive zone indicator (100–150%)
-                Rectangle {
-                    visible: AudioService.volume > 100
-                    x:       parent.width * (100 / 150)
-                    width:   1
-                    height:  parent.height + 4
-                    anchors.verticalCenter: parent.verticalCenter
-                    color:   Theme.widget.colorWarn
-                    opacity: 0.7
-                }
-
-                // Drag handle
-                Rectangle {
-                    x:      Math.min(AudioService.volume / 150, 1.0) * (parent.width - width)
-                    y:      (parent.height - height) / 2
-                    width:  14
-                    height: 14
-                    radius: 7
-                    color:  AudioService.muted ? Theme.widget.colorWarn : Theme.colors.primary
-
-                    Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
-                }
-
-                // Drag handler — maps x position [0, width] to volume [0, 150]
                 MouseArea {
+                    id: tabHover
                     anchors.fill: parent
-                    anchors.margins: -8
                     hoverEnabled: true
-                    cursorShape:  Qt.SizeHorCursor
-
-                    function _setFromX(mx) {
-                        var ratio = Math.max(0, Math.min(1, mx / sliderTrack.width))
-                        AudioService.setVolume(Math.round(ratio * 150))
-                    }
-
-                    onPressed:      mouse => _setFromX(mouse.x)
-                    onPositionChanged: mouse => {
-                        if (pressed) _setFromX(mouse.x)
-                    }
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.view = tab.modelData.id
                 }
             }
         }
+    }
 
-        // ── Mute toggle button ────────────────────────────────────────────────
-        Rectangle {
-            width:  parent.width
-            height: 38
-            radius: Theme.rounding.button
-            color:  AudioService.muted
-                ? Qt.rgba(249 / 255, 226 / 255, 175 / 255, 0.15)
-                : muteHover.containsMouse
-                    ? Theme.widget.hoverBackground
-                    : Theme.widget.subtleBackground
+    Rectangle {
+        anchors { top: parent.top; right: parent.right }
+        width: 30; height: header.height
+        radius: Theme.rounding.button
+        color: moreHover.containsMouse ? Theme.widget.hoverBackground : "transparent"
+        Text {
+            anchors.centerIn: parent
+            text: "󰒓"
+            color: Theme.widget.textColorDim
+            font.family:    Theme.widget.fontFamily
+            font.pixelSize: Theme.widget.fontSize
+        }
+        MouseArea {
+            id: moreHover
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                Quickshell.execDetached(["pavucontrol"])
+                PanelManager.close()
+            }
+        }
+    }
 
-            Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
+    // ── Error banner ──────────────────────────────────────────────────────────
+    Rectangle {
+        id: errorBanner
+        anchors { top: header.bottom; left: parent.left; right: parent.right }
+        anchors.topMargin: visible ? 8 : 0
+        readonly property string message: !AudioService.ready && !AudioService.loading
+            ? Translation.tr("No audio device") : AudioService.lastError
+        visible: message !== ""
+        height: visible ? 30 : 0
+        radius: Theme.rounding.button
+        color: Qt.rgba(Theme.widget.colorCritical.r, Theme.widget.colorCritical.g, Theme.widget.colorCritical.b, 0.15)
+        Text {
+            anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+            width: parent.width - 16
+            text: "󰀨  " + errorBanner.message
+            color: Theme.widget.colorCritical
+            font.family:    Theme.widget.fontFamily
+            font.pixelSize: Theme.widget.fontSizeSmall
+            elide: Text.ElideRight
+        }
+    }
 
-            Row {
-                anchors.centerIn: parent
-                spacing: 8
+    // ── The view ──────────────────────────────────────────────────────────────
+    QC.ScrollView {
+        id: scroll
+        anchors { top: errorBanner.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
+        anchors.topMargin: 8
+        clip: true
+        QC.ScrollBar.vertical.policy: QC.ScrollBar.AsNeeded
+        QC.ScrollBar.horizontal.policy: QC.ScrollBar.AlwaysOff
 
-                Text {
-                    text:           AudioService.muted ? "󰖁" : "󰕾"
-                    color:          AudioService.muted
-                        ? Theme.widget.colorWarn
-                        : Theme.widget.textColorDim
-                    font.family:    Theme.widget.fontFamily
-                    font.pixelSize: Theme.widget.fontSize
-                    anchors.verticalCenter: parent.verticalCenter
+        Column {
+            id: list
+            width: scroll.availableWidth
+            spacing: 6
 
-                    Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
-                }
-
-                Text {
-                    text:           AudioService.muted ? "Unmute" : "Mute"
-                    color:          AudioService.muted
-                        ? Theme.widget.colorWarn
-                        : Theme.widget.textColor
-                    font.family:    Theme.widget.fontFamily
-                    font.pixelSize: Theme.widget.fontSize
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
+            // Outputs, or inputs
+            Repeater {
+                model: root.view === "output" ? AudioService.outputs
+                     : root.view === "input"  ? AudioService.inputs : []
+                delegate: AudioDeviceItem {
+                    required property var modelData
+                    width:  list.width
+                    device: modelData
+                    input:  root.view === "input"
                 }
             }
 
-            MouseArea {
-                id: muteHover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape:  Qt.PointingHandCursor
-                onClicked:    AudioService.toggleMute()
+            Text {
+                visible: root.view === "apps" && AudioService.playing.length > 0
+                width: list.width
+                text: Translation.tr("Playing")
+                color: Theme.widget.textColorDim
+                font.family:    Theme.widget.fontFamily
+                font.pixelSize: Theme.widget.fontSizeSmall
+                topPadding: 4
+            }
+            Repeater {
+                model: root.view === "apps" ? AudioService.playing : []
+                delegate: AudioStreamItem {
+                    required property var modelData
+                    width:   list.width
+                    stream:  modelData
+                    devices: AudioService.outputs
+                }
+            }
+
+            Text {
+                visible: root.view === "apps" && AudioService.recording.length > 0
+                width: list.width
+                text: Translation.tr("Recording")
+                color: Theme.widget.textColorDim
+                font.family:    Theme.widget.fontFamily
+                font.pixelSize: Theme.widget.fontSizeSmall
+                topPadding: 4
+            }
+            Repeater {
+                model: root.view === "apps" ? AudioService.recording : []
+                delegate: AudioStreamItem {
+                    required property var modelData
+                    width:   list.width
+                    stream:  modelData
+                    input:   true
+                    devices: AudioService.inputs
+                }
+            }
+
+            Text {
+                visible: root.view === "output" ? AudioService.outputs.length === 0
+                       : root.view === "input"  ? AudioService.inputs.length === 0
+                       : root._apps === 0
+                width: list.width
+                horizontalAlignment: Text.AlignHCenter
+                text: root.view === "output" ? Translation.tr("No output")
+                    : root.view === "input"  ? Translation.tr("No input")
+                    : Translation.tr("No application is playing or recording")
+                color: Theme.widget.textColorDim
+                font.family:    Theme.widget.fontFamily
+                font.pixelSize: Theme.widget.fontSize
+                wrapMode: Text.WordWrap
+                topPadding: 16
+                bottomPadding: 16
             }
         }
     }

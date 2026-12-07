@@ -114,5 +114,17 @@
   "Pin to favorites": "Pin to favorites",
   "Unpin from favorites": "Unpin from favorites",
   "All applications": "All applications",
-  "Nothing here yet: type to search every application, and pin one with a right click": "Nothing here yet: type to search every application, and pin one with a right click"
+  "Nothing here yet: type to search every application, and pin one with a right click": "Nothing here yet: type to search every application, and pin one with a right click",
+  "Output": "Output",
+  "Input": "Input",
+  "Applications": "Applications",
+  "Default": "Default",
+  "Set as default": "Set as default",
+  "Built-in": "Built-in",
+  "Playing": "Playing",
+  "Recording": "Recording",
+  "Not connected": "Not connected",
+  "No output": "No output",
+  "No input": "No input",
+  "No application is playing or recording": "No application is playing or recording"
 }

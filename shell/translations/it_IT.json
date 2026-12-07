@@ -114,5 +114,17 @@
   "Pin to favorites": "Fissa nei preferiti",
   "Unpin from favorites": "Togli dai preferiti",
   "All applications": "Tutte le applicazioni",
-  "Nothing here yet: type to search every application, and pin one with a right click": "Ancora niente: scrivi per cercare tra tutte le applicazioni, e fissane una con il tasto destro"
+  "Nothing here yet: type to search every application, and pin one with a right click": "Ancora niente: scrivi per cercare tra tutte le applicazioni, e fissane una con il tasto destro",
+  "Output": "Uscita",
+  "Input": "Ingresso",
+  "Applications": "Applicazioni",
+  "Default": "Predefinito",
+  "Set as default": "Imposta come predefinito",
+  "Built-in": "Integrato",
+  "Playing": "In riproduzione",
+  "Recording": "In registrazione",
+  "Not connected": "Non collegato",
+  "No output": "Nessuna uscita",
+  "No input": "Nessun ingresso",
+  "No application is playing or recording": "Nessuna applicazione sta riproducendo o registrando"
 }

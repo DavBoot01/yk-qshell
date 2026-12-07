@@ -8,3 +8,8 @@ BluetoothListItem 1.0 BluetoothListItem.qml
 ClockPage         1.0 ClockPage.qml
 CalCell           1.0 CalCell.qml
 CalButton         1.0 CalButton.qml
+AudioDeviceItem   1.0 AudioDeviceItem.qml
+AudioStreamItem   1.0 AudioStreamItem.qml
+VolumeSlider      1.0 VolumeSlider.qml
+MuteButton        1.0 MuteButton.qml
+singleton AudioGlyphs 1.0 AudioGlyphs.qml
