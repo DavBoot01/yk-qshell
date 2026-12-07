@@ -26,6 +26,7 @@ import Quickshell
 //              while the page or the mixer is open; a port is {index, name, description, available, priority}
 //   cards    — [{id, name, description, bus, profiles, profile}], idem; a profile is as a port
 //   playing / recording — [{id, application, binary, media, volume_pct, mute, output|input}], idem
+//   metering — the levels flow: while the mixer is open
 //   lastError — the last command's failure; "" when none
 //
 // ── API ───────────────────────────────────────────────────────────────────────
@@ -39,6 +40,7 @@ import Quickshell
 //   moveStream(id, to) — play an application on another output, or record it from another input
 //   setProfile(card, index) — run a card under one of its profiles
 //   setPort(id, index) — put an output or an input on one of its ports
+//   levelOf(id) — a node's peak since the last sample, linear [0–1]; -1 when it is not measured
 Singleton {
     id: root
 
@@ -63,6 +65,8 @@ Singleton {
     property var outputs: []
     property var inputs: []
     property var cards: []
+    property var _levels: ({})
+    readonly property bool metering: root._mixer
     property var playing: []
     property var recording: []
 
@@ -135,6 +139,11 @@ Singleton {
         root._command("audio.profile.set", { "card": card, "profile": index }, null);
     }
 
+    function levelOf(id: int): real {
+        const level = root._levels[id];
+        return level === undefined ? -1 : level;
+    }
+
     function setPort(id: int, index: int): void {
         root._command("audio.port.set", { "id": id, "port": index }, null);
     }
@@ -193,8 +202,9 @@ Singleton {
     }
 
     // The audio page or the mixer is open: every card, device and application flows.
-    readonly property bool _wanted: (PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "audio")
-        || (PanelManager.activePanelId === "center-overlay" && PanelManager.activeContentId === "mixer")
+    readonly property bool _mixer: PanelManager.activePanelId === "center-overlay" && PanelManager.activeContentId === "mixer"
+    readonly property bool _wanted: root._mixer
+        || (PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "audio")
 
     StreamJoin {
         id: status
@@ -230,6 +240,15 @@ Singleton {
             root._seen(root.playing.concat(root.recording));
         }
     }
+
+    // The levels flow only while the mixer is open: measuring an input records from it.
+    StreamJoin {
+        unit: root.unit
+        stream: "audio.levels"
+        wanted: root._mixer
+        onValue: v => root._levels = v.levels ?? {}
+    }
+    onMeteringChanged: if (!root.metering) root._levels = {}
 
     // Should a node never come back to what was asked — another mixer moved it meanwhile — what it
     // reports speaks again once nothing is in flight for it.
