@@ -4,25 +4,37 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-// AudioService — the default output, from the unit audio of the shell's application: its stream and
-// question audio.status, every change and none lost, so a volume or a mute changed anywhere — a key,
-// another mixer — shows at once; and its commands to set them.
+// AudioService — the shell's audio, from the unit audio of the shell's application.
 //
-// A slider dragged asks for many volumes in a row: the one asked shows at once, one command is in flight
-// at a time, and only the last volume asked while it was is sent after it.
+// The default output and input come from its stream and question audio.status, every change and none lost,
+// so a volume or a mute changed anywhere — a key, another mixer — shows at once. Every output and input,
+// and every application playing or recording, come from audio.devices and audio.streams, which flow only
+// while the audio page of the right panel is open.
+//
+// A slider dragged asks for many volumes in a row: for each device or application, the one asked shows at
+// once, one command is in flight at a time, and only the last volume asked while it was is sent after it.
 //
 // ── Properties ────────────────────────────────────────────────────────────────
-//   volume   — current volume level [0–150], as a person reads it; above 100 = overdrive
+//   volume   — the default output's volume [0–150], as a person reads it; above 100 = overdrive
 //   muted    — true when the default output is muted
 //   output   — the default output's name for a person; "" when there is none
+//   outputId — the default output's id; -1 when there is none
 //   outputForm — what the default output is: "headphones", "headset", "speaker", "hdmi", …; "" when
 //              audio does not say (before 0.2.0, or nothing states it)
-//   hasInput / inputMuted / inputForm — the default input (microphone), if there is one
+//   hasInput / inputId / input / inputVolume / inputMuted / inputForm — the default input (microphone)
+//   outputs / inputs — [{id, name, description, bus, form, volume_pct, mute, default}], while the page is open
+//   playing / recording — [{id, application, binary, media, volume_pct, mute, output|input}], idem
+//   lastError — the last command's failure; "" when none
 //
 // ── API ───────────────────────────────────────────────────────────────────────
-//   setVolume(vol)  — set volume (clamped to [0, 150])
+//   setVolume(vol)  — the default output's volume (clamped to [0, 150])
 //   stepVolume(n)   — n steps of volumeStep up (n > 0) or down, never past 100 by stepping
-//   toggleMute()    — toggle mute state
+//   toggleMute()    — toggle the default output's mute
+//   toggleInputMute() — toggle the default input's mute
+//   volumeOf(id, reported) — the volume to show for a node: the one asked, else the one reported
+//   setVolumeOf(id, vol), setMuteOf(id, mute) — any output, input or application
+//   setDefault(id)  — make an output or an input the default
+//   moveStream(id, to) — play an application on another output, or record it from another input
 Singleton {
     id: root
 
@@ -30,18 +42,30 @@ Singleton {
 
     property var _output: null
 
-    readonly property int volume: _asked >= 0 ? _asked : (_output ? _output.volume_pct : 0)
+    readonly property int outputId: ready ? _output.id : -1
+    readonly property int volume: ready ? volumeOf(_output.id, _output.volume_pct) : 0
     readonly property bool muted: _output ? _output.mute : false
     readonly property string output: _output ? _output.description : ""
     readonly property string outputForm: _output && _output.form ? _output.form : ""
 
     property var _input: null
     readonly property bool hasInput: _input !== null && _input !== undefined
+    readonly property int inputId: hasInput ? _input.id : -1
+    readonly property string input: hasInput ? _input.description : ""
+    readonly property int inputVolume: hasInput ? volumeOf(_input.id, _input.volume_pct) : 0
     readonly property bool inputMuted: hasInput ? _input.mute : false
     readonly property string inputForm: hasInput && _input.form ? _input.form : ""
 
+    property var outputs: []
+    property var inputs: []
+    property var playing: []
+    property var recording: []
+
+    property string lastError: ""
+
     // Percent per wheel notch.
     readonly property int volumeStep: 5
+    readonly property int maxVolume: 150
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
     readonly property bool ready: _output !== null && _output !== undefined
@@ -53,11 +77,8 @@ Singleton {
     // ── Public API ────────────────────────────────────────────────────────────
 
     function setVolume(vol: int): void {
-        if (!root.ready)
-            return;
-        root._asked = Math.max(0, Math.min(150, vol));
-        if (!root._sending)
-            root._send();
+        if (root.ready)
+            root.setVolumeOf(root._output.id, vol);
     }
 
     // Stepping stops at 100: past it is overdrive, which the slider reaches on purpose, never a wheel.
@@ -69,34 +90,97 @@ Singleton {
     }
 
     function toggleMute(): void {
-        if (!root.ready)
+        if (root.ready)
+            root.setMuteOf(root._output.id, !root._output.mute);
+    }
+
+    function toggleInputMute(): void {
+        if (root.hasInput)
+            root.setMuteOf(root._input.id, !root._input.mute);
+    }
+
+    function volumeOf(id: int, reported: int): int {
+        const asked = root._asked[id];
+        return asked !== undefined ? asked : reported;
+    }
+
+    function setVolumeOf(id: int, vol: int): void {
+        if (id < 0)
             return;
-        Yoke.link.command(unit, "audio.mute.set", JSON.stringify({ "id": _output.id, "mute": !_output.mute }), null,
-                          refusal => console.warn("audio: mute refused: " + refusal.code));
+        const asked = Object.assign({}, root._asked);
+        asked[id] = Math.max(0, Math.min(root.maxVolume, Math.round(vol)));
+        root._asked = asked;
+        if (root._sending[id] === undefined)
+            root._send(id);
+    }
+
+    function setMuteOf(id: int, mute: bool): void {
+        root._command("audio.mute.set", { "id": id, "mute": mute }, null);
+    }
+
+    function setDefault(id: int): void {
+        root._command("audio.default.set", { "id": id }, null);
+    }
+
+    function moveStream(id: int, to: int): void {
+        root._command("audio.stream.move", { "id": id, "to": to }, null);
     }
 
     // ── Internals ─────────────────────────────────────────────────────────────
 
-    // The volume last asked and not yet seen in the status, or -1.
-    property int _asked: -1
-    property bool _sending: false
-    property int _sent: -1
+    // By id, the volume last asked and not yet seen reported; and the one in flight.
+    property var _asked: ({})
+    property var _sending: ({})
 
-    function _send(): void {
-        root._sending = true;
-        root._sent = root._asked;
-        Yoke.link.command(unit, "audio.volume.set", JSON.stringify({ "id": _output.id, "volume_pct": root._sent }),
-                          ack => root._settled(), refusal => {
-            console.warn("audio: volume refused: " + refusal.code);
-            root._settled();
+    function _command(type: string, payload: var, settled: var): void {
+        root.lastError = "";
+        Yoke.link.command(unit, type, JSON.stringify(payload), ack => {
+            if (ack.outcome === "OUTCOME_FAILED")
+                root.lastError = ack.line;
+            if (settled)
+                settled();
+        }, refusal => {
+            console.warn("audio: " + type + " refused: " + refusal.code);
+            root.lastError = refusal.message || refusal.code;
+            if (settled)
+                settled();
         });
     }
 
-    function _settled(): void {
-        root._sending = false;
-        if (root._asked >= 0 && root._asked !== root._sent)
-            root._send();
+    function _send(id: int): void {
+        const sending = Object.assign({}, root._sending);
+        sending[id] = root._asked[id];
+        root._sending = sending;
+        root._command("audio.volume.set", { "id": id, "volume_pct": sending[id] }, () => root._settled(id));
     }
+
+    function _settled(id: int): void {
+        const sent = root._sending[id];
+        const sending = Object.assign({}, root._sending);
+        delete sending[id];
+        root._sending = sending;
+        const asked = root._asked[id];
+        if (asked !== undefined && asked !== sent)
+            root._send(id);
+    }
+
+    // What was asked of a node is now what is: what it reports speaks for it again.
+    function _seen(nodes: var): void {
+        let asked = null;
+        for (const n of nodes) {
+            if (!n || root._asked[n.id] === undefined || root._sending[n.id] !== undefined)
+                continue;
+            if (n.volume_pct === root._asked[n.id]) {
+                asked = asked ?? Object.assign({}, root._asked);
+                delete asked[n.id];
+            }
+        }
+        if (asked)
+            root._asked = asked;
+    }
+
+    // The audio page is open: every device and application flows.
+    readonly property bool _wanted: PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "audio"
 
     StreamJoin {
         id: status
@@ -106,17 +190,43 @@ Singleton {
         onValue: v => {
             root._output = v.output;
             root._input = v.input;
-            // What was asked is now what is: the status speaks for it again.
-            if (!root._sending && v.output && v.output.volume_pct === root._asked)
-                root._asked = -1;
+            root._seen([v.output, v.input]);
         }
     }
 
-    // Should the status never come back to what was asked — another mixer moved it meanwhile — the status
-    // speaks again once nothing is in flight.
+    StreamJoin {
+        unit: root.unit
+        stream: "audio.devices"
+        wanted: root._wanted
+        onValue: v => {
+            root.outputs = v.outputs ?? [];
+            root.inputs = v.inputs ?? [];
+            root._seen(root.outputs.concat(root.inputs));
+        }
+    }
+
+    StreamJoin {
+        unit: root.unit
+        stream: "audio.streams"
+        wanted: root._wanted
+        onValue: v => {
+            root.playing = v.playing ?? [];
+            root.recording = v.recording ?? [];
+            root._seen(root.playing.concat(root.recording));
+        }
+    }
+
+    // Should a node never come back to what was asked — another mixer moved it meanwhile — what it
+    // reports speaks again once nothing is in flight for it.
     Timer {
         interval: 600
-        running: root._asked >= 0 && !root._sending
-        onTriggered: root._asked = -1
+        running: Object.keys(root._asked).some(id => root._sending[id] === undefined)
+        onTriggered: {
+            const asked = {};
+            for (const id of Object.keys(root._asked))
+                if (root._sending[id] !== undefined)
+                    asked[id] = root._asked[id];
+            root._asked = asked;
+        }
     }
 }
