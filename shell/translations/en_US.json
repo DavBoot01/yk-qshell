@@ -109,5 +109,10 @@
   "On every desktop": "On every desktop",
   "Into the scratchpad": "Into the scratchpad",
   "Search applications": "Search applications",
-  "No application matches": "No application matches"
+  "No application matches": "No application matches",
+  "Favorites": "Favorites",
+  "Pin to favorites": "Pin to favorites",
+  "Unpin from favorites": "Unpin from favorites",
+  "All applications": "All applications",
+  "Nothing here yet: type to search every application, and pin one with a right click": "Nothing here yet: type to search every application, and pin one with a right click"
 }

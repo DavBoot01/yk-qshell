@@ -1,2 +1,6 @@
 module qs.modules.launcher
+singleton Launcher 1.0 Launcher.qml
 AppLauncherPanel 1.0 AppLauncherPanel.qml
+FavoritesPanel   1.0 FavoritesPanel.qml
+AppTile          1.0 AppTile.qml
+AppMenu          1.0 AppMenu.qml

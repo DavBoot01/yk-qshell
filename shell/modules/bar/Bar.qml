@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 
 import qs
 import qs.themes
@@ -35,7 +34,8 @@ import qs.functions
 //   qs ipc call panels toggle <clock|system|sensors|network|audio|wifi|bluetooth>
 //   qs ipc call panels close
 // The launcher, in the middle of the screen (Hyprland: bind = SUPER, SPACE, exec, …):
-//   qs ipc call launcher toggle
+//   qs ipc call launcher toggle     the favourites, typing goes on in every application
+//   qs ipc call launcher all        every application at once
 BarContainer {
     id: bar
     position: "top"
@@ -53,24 +53,14 @@ BarContainer {
     // Shared right-panel Component — the audio, Wi-Fi, Bluetooth and clock chips open it.
     property Component _rightPanelContent: Component { RightPanel {} }
 
-    // The launcher's content — the launcher chip and the IPC open it in CenterOverlay.
-    property Component _launcherContent: Component { AppLauncherPanel {} }
-
+    // The launcher (modules/launcher): the favourites first, every application
+    // once something is typed; on the monitor Hyprland has focused.
     IpcHandler {
         target: "launcher"
 
-        // On the monitor Hyprland has focused, where a key binding was pressed,
-        // as the notifications show; the first screen without one.
-        function _screen(): var {
-            return Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
-                ?? (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
-        }
-        function toggle(): void {
-            PanelManager.toggle("center-overlay", "apps", bar._launcherContent, _screen())
-        }
-        function open(): void {
-            PanelManager.open("center-overlay", "apps", bar._launcherContent, _screen())
-        }
+        function toggle(): void { Launcher.toggle(Launcher.focusedScreen()) }
+        function open(): void { Launcher.showFavorites(Launcher.focusedScreen()) }
+        function all(): void { Launcher.toggleAll(Launcher.focusedScreen()) }
         function close(): void { PanelManager.close() }
     }
 
@@ -104,15 +94,15 @@ BarContainer {
         Row {
             spacing: Theme.bar.itemSpacing
 
-            // Launcher — opens the applications in the middle of the screen
+            // Launcher — the favourites in the middle of the screen, every
+            // application once something is typed; a click again closes it
             BarChip {
+                id: launcherChip
                 anchors.verticalCenter: parent.verticalCenter
-                panelId:        "center-overlay"
-                panelContentId: "apps"
-                panelContent:   bar._launcherContent
                 content: Component {
                     LauncherButton {
-                        iconSource: AssetUtils.pathDistroLogo(SystemInfo.distroId)
+                        iconSource:  AssetUtils.pathDistroLogo(SystemInfo.distroId)
+                        onActivated: Launcher.toggle(launcherChip._resolvedScreen)
                     }
                 }
             }

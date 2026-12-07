@@ -125,6 +125,9 @@ PanelWindow {
     // ── Content ───────────────────────────────────────────────────────────────
     property Component _content: null
 
+    // What the panel shows, once loaded: a concrete panel may size itself on it.
+    readonly property Item loadedContent: contentLoader.item
+
     Binding {
         target:      win
         property:    "_content"
@@ -266,6 +269,7 @@ PanelWindow {
         }
 
         Loader {
+            id: contentLoader
             anchors.fill:    parent
             anchors.margins: win.contentMargin
             clip:            true
