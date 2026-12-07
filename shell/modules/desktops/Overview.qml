@@ -17,14 +17,20 @@ import qs.services
 // and the windows on them where they are, each a live picture of the window (ScreencopyView, the toplevel
 // matched by the address DesktopWindows gives), or its class where there is no picture. A window hyprland-vdm
 // moved away from a monitor that went away carries a badge with that monitor's name: it goes back there
-// when the monitor returns (hyprland-vdm 0.6).
+// when the monitor returns (hyprland-vdm 0.6). A sticky window, on every desktop of its monitor, carries a
+// pin (hyprland-vdm 0.11). Under the miniature, a desktop's scratchpads that hold windows, with the windows
+// in them; the desktop shown has every scratchpad declared there, empty ones too (hyprland-vdm 0.10).
 //
 // ── Interactions ──────────────────────────────────────────────────────────────
 //   Click on a desktop          → switch to it, close
 //   Click on a window           → focus it (its desktop shows), close
 //   Drag a window onto a slot   → move it there, on that card's desktop; a floating window lands where it
 //                                 was dropped, a tiled one where the layout puts it. The panel stays open.
-//   Esc, or a click outside     → close
+//   Drag a window onto a scratchpad of the desktop shown → put it into that scratchpad
+//   Drag a scratchpad's window onto a slot → take it out, onto that desktop and slot, where it is dropped
+//   Click on a scratchpad of the desktop shown → summon or dismiss it, close
+//   Right click on a window     → a menu: sticky or not, into a scratchpad of the desktop shown
+//   Esc, or a click outside     → close (a menu first)
 //
 // The windows record flows only while the panel is open (DesktopWindows.wanted). The delegates are nested
 // rather than inline components, which would not see this document's ids.
@@ -42,6 +48,7 @@ Singleton {
     }
     function close(): void {
         root._dragging = null
+        root._menu = null
         root._open = false
     }
     function toggle(): void { root._open ? root.close() : root.open() }
@@ -72,8 +79,12 @@ Singleton {
         return byAddress
     }
 
-    // The window being dragged: { address, desktop, slot, floating, w, h } (size in the miniature), or null.
+    // The window being dragged: { address, desktop, slot, floating, w, h, scratchpad } (size in the
+    // miniature; scratchpad: the one it is in, or ""), or null.
     property var _dragging: null
+
+    // The window whose menu is open: { address, sticky, x, y } (where, in the panel window), or null.
+    property var _menu: null
 
     PanelWindow {
         id: win
@@ -105,7 +116,12 @@ Singleton {
         Item {
             anchors.fill: parent
             focus: root._open
-            Keys.onEscapePressed: root.close()
+            Keys.onEscapePressed: {
+                if (root._menu !== null)
+                    root._menu = null
+                else
+                    root.close()
+            }
         }
 
         // ── The panel ─────────────────────────────────────────────────────────
@@ -179,6 +195,7 @@ Singleton {
 
                             width: panel.cardWidth
                             height: header.height + miniature.height + 24
+                                + (pads.visible ? pads.height + 8 : 0)
                             radius: Theme.rounding.card
                             color: cardMouse.containsMouse ? Theme.widget.hoverBackground : Theme.widget.subtleBackground
                             border.width: card.desktop.active ? 2 : 1
@@ -339,10 +356,31 @@ Singleton {
                                                     }
                                                 }
 
+                                                // ── On every desktop of its monitor ──
+                                                Rectangle {
+                                                    visible: wv.w.sticky === true && wv.width > 16 && wv.height > 16
+                                                    anchors { right: parent.right; top: parent.top; margins: 2 }
+                                                    width: pinLabel.implicitWidth + 6
+                                                    height: pinLabel.implicitHeight + 2
+                                                    radius: 2
+                                                    color: Theme.colors.primary
+                                                    opacity: 0.9
+
+                                                    Text {
+                                                        id: pinLabel
+                                                        anchors.centerIn: parent
+                                                        text: "󰐃"
+                                                        color: Theme.colors.surface
+                                                        font.family: Theme.widget.fontFamily
+                                                        font.pixelSize: 10
+                                                    }
+                                                }
+
                                                 MouseArea {
                                                     id: wMouse
                                                     anchors.fill: parent
                                                     hoverEnabled: true
+                                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                                                     cursorShape: wv.dragged ? Qt.ClosedHandCursor : Qt.PointingHandCursor
                                                     drag.target: ghost
                                                     drag.threshold: 6
@@ -351,6 +389,11 @@ Singleton {
 
                                                     onPressed: m => {
                                                         wMouse.moved = false
+                                                        if (m.button === Qt.RightButton) {
+                                                            wMouse.drag.target = null
+                                                            return
+                                                        }
+                                                        wMouse.drag.target = ghost
                                                         const p = wv.mapToItem(ghost.parent, 0, 0)
                                                         ghost.x = p.x
                                                         ghost.y = p.y
@@ -363,7 +406,7 @@ Singleton {
                                                             root._dragging = {
                                                                 address: wv.w.address, desktop: card.desktop.index,
                                                                 slot: slotView.slot.slot, floating: wv.w.floating === true,
-                                                                w: wv.width, h: wv.height
+                                                                w: wv.width, h: wv.height, scratchpad: ""
                                                             }
                                                         }
                                                     }
@@ -372,9 +415,15 @@ Singleton {
                                                             ghost.Drag.drop()
                                                         root._dragging = null
                                                     }
-                                                    onClicked: {
+                                                    onClicked: m => {
                                                         if (wMouse.moved)
                                                             return
+                                                        if (m.button === Qt.RightButton) {
+                                                            const p = wv.mapToItem(menu.parent, m.x, m.y)
+                                                            root._menu = { address: wv.w.address, sticky: wv.w.sticky === true,
+                                                                           x: p.x, y: p.y }
+                                                            return
+                                                        }
                                                         DesktopWindows.focus(wv.w.address)
                                                         root.close()
                                                     }
@@ -383,6 +432,255 @@ Singleton {
                                         }
                                     }
                                 }
+                            }
+
+                            // ── Its scratchpads ───────────────────────────────
+                            Flow {
+                                id: pads
+                                x: 8
+                                anchors { top: miniature.bottom; topMargin: 8 }
+                                width: card.width - 16
+                                spacing: 6
+
+                                // Those holding windows; on the desktop shown, every one declared.
+                                readonly property var tiles: {
+                                    const held = card.desktop.scratchpads || []
+                                    const names = card.desktop.active
+                                        ? VirtualDesktops.scratchpads.map(p => p.name)
+                                        : held.map(p => p.name)
+                                    return names.map(n => {
+                                        const h = held.find(p => p.name === n)
+                                        return { name: n, open: h ? h.open : null, windows: h ? h.windows : [] }
+                                    })
+                                }
+                                visible: pads.tiles.length > 0
+
+                                Repeater {
+                                    model: pads.tiles
+
+                                    delegate: Rectangle {
+                                        id: tile
+
+                                        required property var modelData
+                                        readonly property var pad: modelData
+                                        readonly property bool here: card.desktop.active
+
+                                        width: padRow.implicitWidth + 12
+                                        height: 40
+                                        radius: Theme.rounding.button
+                                        color: padDrop.containsDrag ? Theme.widget.activeBackground
+                                             : tileMouse.containsMouse && tile.here ? Theme.widget.hoverBackground
+                                             : Qt.rgba(0, 0, 0, 0.25)
+                                        border.width: padDrop.containsDrag || tile.pad.open ? 2 : 1
+                                        border.color: padDrop.containsDrag || tile.pad.open ? Theme.colors.primary : Theme.colors.outline
+
+                                        MouseArea {
+                                            id: tileMouse
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            enabled: tile.here
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                VirtualDesktops.toggleScratchpad(tile.pad.name)
+                                                root.close()
+                                            }
+                                        }
+
+                                        DropArea {
+                                            id: padDrop
+                                            anchors.fill: parent
+                                            enabled: tile.here
+                                            keys: ["vdm-window"]
+                                            onDropped: d => {
+                                                const w = root._dragging
+                                                if (!w || w.scratchpad === tile.pad.name)
+                                                    return
+                                                VirtualDesktops.moveToScratchpad(tile.pad.name, w.address)
+                                                d.accept()
+                                            }
+                                        }
+
+                                        Row {
+                                            id: padRow
+                                            anchors.centerIn: parent
+                                            spacing: 6
+
+                                            Text {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                text: tile.pad.name
+                                                color: tile.pad.open ? Theme.colors.primary : Theme.widget.textColor
+                                                font.family: Theme.widget.fontFamily
+                                                font.pixelSize: Theme.widget.fontSizeSmall
+                                                font.bold: tile.pad.open !== null
+                                            }
+
+                                            // ── One of its windows ────────────────
+                                            Repeater {
+                                                model: tile.pad.windows
+
+                                                delegate: Rectangle {
+                                                    id: pv
+
+                                                    required property var modelData
+                                                    readonly property var w: modelData
+                                                    readonly property var toplevel: root._toplevels[w.address] ?? null
+                                                    readonly property bool dragged: root._dragging !== null
+                                                        && root._dragging.address === w.address
+
+                                                    height: 28
+                                                    width: Math.max(16, Math.min(64, 28 * (w.w || 1) / Math.max(1, w.h || 1)))
+                                                    radius: 2
+                                                    color: Theme.colors.surface
+                                                    border.width: pvMouse.containsMouse ? 2 : 1
+                                                    border.color: pvMouse.containsMouse ? Theme.colors.primary : Theme.colors.outline
+                                                    opacity: pv.dragged ? 0.35 : 1
+
+                                                    ScreencopyView {
+                                                        id: pvPicture
+                                                        anchors { fill: parent; margins: 1 }
+                                                        captureSource: root._open ? pv.toplevel : null
+                                                        live: true
+                                                        visible: pvPicture.hasContent
+                                                    }
+
+                                                    Text {
+                                                        anchors.centerIn: parent
+                                                        width: parent.width - 2
+                                                        visible: !pvPicture.hasContent
+                                                        text: pv.w.class || "?"
+                                                        horizontalAlignment: Text.AlignHCenter
+                                                        elide: Text.ElideRight
+                                                        color: Theme.widget.textColorDim
+                                                        font.family: Theme.widget.fontFamily
+                                                        font.pixelSize: 8
+                                                    }
+
+                                                    MouseArea {
+                                                        id: pvMouse
+                                                        anchors.fill: parent
+                                                        hoverEnabled: true
+                                                        cursorShape: pv.dragged ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+                                                        drag.target: ghost
+                                                        drag.threshold: 6
+
+                                                        property bool moved: false
+
+                                                        onPressed: m => {
+                                                            pvMouse.moved = false
+                                                            const p = pv.mapToItem(ghost.parent, 0, 0)
+                                                            ghost.x = p.x
+                                                            ghost.y = p.y
+                                                            ghost.Drag.hotSpot.x = m.x
+                                                            ghost.Drag.hotSpot.y = m.y
+                                                        }
+                                                        onPositionChanged: {
+                                                            if (pvMouse.drag.active && !pvMouse.moved) {
+                                                                pvMouse.moved = true
+                                                                // Its size on the miniature of the monitor, as a window's.
+                                                                root._dragging = {
+                                                                    address: pv.w.address, desktop: card.desktop.index, slot: -1,
+                                                                    floating: true, w: Math.max(6, pv.w.w * card.k),
+                                                                    h: Math.max(6, pv.w.h * card.k), scratchpad: tile.pad.name
+                                                                }
+                                                            }
+                                                        }
+                                                        onReleased: {
+                                                            if (pvMouse.moved)
+                                                                ghost.Drag.drop()
+                                                            root._dragging = null
+                                                        }
+                                                        onClicked: {
+                                                            if (pvMouse.moved)
+                                                                return
+                                                            DesktopWindows.focus(pv.w.address)
+                                                            root.close()
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── A window's menu ───────────────────────────────────────────────────
+        MouseArea {
+            anchors.fill: parent
+            z: 90
+            visible: root._menu !== null
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: root._menu = null
+        }
+
+        Rectangle {
+            id: menu
+
+            readonly property var entries: {
+                const m = root._menu
+                if (!m)
+                    return []
+                const e = [{ text: Translation.tr(m.sticky ? "Only on its desktop" : "On every desktop"),
+                             act: () => VirtualDesktops.setSticky(m.address, !m.sticky) }]
+                for (const p of VirtualDesktops.scratchpads)
+                    e.push({ text: Translation.tr("Into the scratchpad") + " " + p.name,
+                             act: () => VirtualDesktops.moveToScratchpad(p.name, m.address) })
+                return e
+            }
+
+            visible: root._menu !== null
+            z: 91
+            x: root._menu ? Math.min(root._menu.x, win.width - width - 8) : 0
+            y: root._menu ? Math.min(root._menu.y, win.height - height - 8) : 0
+            width: Math.max(180, menuColumn.implicitWidth + 12)
+            height: menuColumn.implicitHeight + 12
+            radius: Theme.rounding.card
+            color: Theme.bubble.background
+            border.width: 1
+            border.color: Theme.colors.outline
+
+            Column {
+                id: menuColumn
+                x: 6
+                y: 6
+                width: menu.width - 12
+
+                Repeater {
+                    model: menu.entries
+
+                    delegate: Rectangle {
+                        id: entry
+
+                        required property var modelData
+
+                        width: menuColumn.width
+                        implicitWidth: entryLabel.implicitWidth + 16
+                        height: 28
+                        radius: Theme.rounding.button
+                        color: entryMouse.containsMouse ? Theme.widget.hoverBackground : "transparent"
+
+                        Text {
+                            id: entryLabel
+                            anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                            verticalAlignment: Text.AlignVCenter
+                            text: entry.modelData.text
+                            color: Theme.widget.textColor
+                            font.family: Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                        }
+
+                        MouseArea {
+                            id: entryMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                entry.modelData.act()
+                                root._menu = null
                             }
                         }
                     }

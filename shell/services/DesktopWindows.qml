@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 
 // The windows of hyprland-vdm's desktops, from the unit desktops (the Plugin io.github.davboot01.hyprland-vdm
-// 0.4.0): its stream desktops.windows, joined to its question of the same name through StreamJoin, and its
+// 0.8.0): its stream desktops.windows, joined to its question of the same name through StreamJoin, and its
 // commands to focus a window and move one to a desktop, a slot and a position. What the overview draws its
 // miniatures from; the pictures of the windows are the shell's own (ScreencopyView, matched by address).
 //
@@ -23,12 +23,17 @@ import Quickshell
 //                      reserved: { top, right, bottom, left },
 //                      windows: [{ address, class, title, x, y, w, h (relative to the output),
 //                                  floating, fullscreen, pinned, focus,
-//                                  home (the monitor it goes back to when it returns, or null) }] } ] }
+//                                  home (the monitor it goes back to when it returns, or null),
+//                                  sticky (on every desktop of its monitor, hyprland-vdm 0.11) }] } ],
+//                  scratchpads (hyprland-vdm 0.10, those holding windows): [
+//                    { name, open (the connector it is open on, or null), windows: [as above, relative to the
+//                      monitor they are on] } ] }
 //
 // ── Methods ───────────────────────────────────────────────────────────────────
 //   focus(address)                      — focus a window; its group switches to its desktop
 //   move(address, desktop, slot, x, y)  — move a window to a desktop, onto a slot; a floating window at
 //                                         x, y relative to the output (both < 0: where hyprland-vdm puts it)
+//   Putting a window into a scratchpad, and making it sticky, are VirtualDesktops'.
 //   Each does nothing while the shell is not attached or hyprland-vdm is not available.
 Singleton {
     id: root

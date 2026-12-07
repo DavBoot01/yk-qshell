@@ -74,7 +74,7 @@ BarContainer {
         function close(): void { PanelManager.close() }
     }
 
-    // ── Left pill: app launcher + virtual desktops ───────────────────────────────
+    // ── Left pill: app launcher + virtual desktops + scratchpads────────────────────────────
     leftContent: Component {
         Row {
             spacing: Theme.bar.itemSpacing
@@ -97,6 +97,15 @@ BarContainer {
                     DesktopIndicator {
                         onOptionsRequested: (desktop, anchor) => DesktopOptions.open(anchor, desktop)
                     }
+                }
+            }
+
+            // Scratchpads of the current desktop (hyprland-vdm 0.10) — hidden when none is declared
+            BarChip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: VirtualDesktops.available && VirtualDesktops.scratchpads.length > 0
+                content: Component {
+                    ScratchpadIndicator {}
                 }
             }
         }
