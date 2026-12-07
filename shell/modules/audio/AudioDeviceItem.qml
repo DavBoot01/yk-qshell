@@ -130,6 +130,13 @@ Item {
             onMoved: v => AudioService.setVolumeOf(root.device.id, v)
         }
 
+        LevelMeter {
+            visible: AudioService.metering
+            width:   parent.width
+            level:   AudioService.levelOf(root.device.id)
+            muted:   root.device.mute
+        }
+
         ChoiceList {
             visible: root.showPorts && (root.device.ports ?? []).length > 0
             width:   parent.width

@@ -124,6 +124,13 @@ Item {
             onMoved: v => AudioService.setVolumeOf(root.stream.id, v)
         }
 
+        LevelMeter {
+            visible: AudioService.metering
+            width:   parent.width
+            level:   AudioService.levelOf(root.stream.id)
+            muted:   root.stream.mute
+        }
+
         // Where it plays, or records from: a click opens the others to move it.
         ChoiceList {
             width:   parent.width
