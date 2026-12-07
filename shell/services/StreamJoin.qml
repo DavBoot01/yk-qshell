@@ -11,6 +11,10 @@ import Yoke.Interface
 // opens the delivery again, every second until the unit takes it, and joins again. When the unit
 // restarts, the Core stops its streams: it joins again then.
 //
+// `wanted` is followed once it settles: a flip and back in one turn of the event loop — a panel handing
+// over to another — changes nothing, and a stream stopped is started again only once the Core has said it
+// stopped, so a stop and a start never cross on the way.
+//
 // A stream whose values carry no sequence is not joined: each frame is handed on as it comes.
 //
 //   StreamJoin { unit: "power"; stream: "power.status"; onValue: v => … }
@@ -34,11 +38,15 @@ Item {
     property var _held: []
     property var _at: undefined
     property bool _joining: false
+    // The stream was started by this join and not stopped since; a stop is on its way.
+    property bool _started: false
+    property bool _stopping: false
 
     function _join(): void {
-        if (_joining || !wanted || !Yoke.attached || !delivery.open)
+        if (_joining || _stopping || !wanted || !Yoke.attached || !delivery.open)
             return;
         _joining = true;
+        _started = true;
         _held = [];
         _at = undefined;
         Yoke.link.startStream(unit, stream, null, refusal => {
@@ -69,14 +77,25 @@ Item {
         join.value(v);
     }
 
-    onWantedChanged: {
-        if (wanted) {
+    onWantedChanged: Qt.callLater(join._settle)
+
+    // Brings the stream to what is wanted, as it stands now.
+    function _settle(): void {
+        if (_stopping)
+            return;
+        if (wanted && !_started) {
             _joining = false;
             _join();
-        } else {
+        } else if (!wanted && _started) {
             _joining = false;
+            _started = false;
+            _stopping = true;
             _held = [];
-            Yoke.link.stopStream(unit, stream);
+            const stopped = () => {
+                join._stopping = false;
+                join._settle();
+            };
+            Yoke.link.stopStream(unit, stream, stopped, stopped);
         }
     }
 
@@ -84,12 +103,15 @@ Item {
         target: Yoke
         function onAttachedChanged(): void {
             join._joining = false;
+            join._started = false;
+            join._stopping = false;
             join._join();
         }
         function onUnitRestarted(unit: string): void {
             if (unit !== join.unit)
                 return;
             join._joining = false;
+            join._started = false;
             join._join();
         }
     }
