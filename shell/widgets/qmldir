@@ -13,3 +13,4 @@ DesktopIndicator      1.0 DesktopIndicator.qml
 BluetoothWidget  1.0 BluetoothWidget.qml
 SensorsWidget    1.0 SensorsWidget.qml
 CircularGauge    1.0 CircularGauge.qml
+ScratchpadIndicator   1.0 ScratchpadIndicator.qml
