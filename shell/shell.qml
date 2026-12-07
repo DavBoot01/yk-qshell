@@ -91,6 +91,7 @@ ShellRoot {
         TrayService.initialize()
         VirtualDesktops.initialize()
         DesktopOverlay.initialize()
+        Wallpapers.initialize()
         AudioService.initialize()
         WiFiService.initialize()
         BluetoothService.initialize()
