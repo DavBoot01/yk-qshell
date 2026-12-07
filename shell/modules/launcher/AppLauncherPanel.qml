@@ -5,15 +5,19 @@ import QtQuick
 import qs.themes
 import qs.services
 
-// AppLauncherPanel — the launcher's content, shown by CenterOverlay.
+// AppLauncherPanel — every application, the launcher's second face (Launcher,
+// contentId "apps"), shown by CenterOverlay. Typing in the favourites opens it,
+// its field holding what was typed (Launcher.handOver).
 //
 // A search field over a grid of the session's applications (AppLauncher).
 // The field has the keyboard as soon as the panel opens:
 //   typing         filters the grid, best match first
 //   ← → ↑ ↓        move the selection through the grid
 //   Enter          starts the selected application
+//   Backspace      in the empty field, back to the favourites
 //   Esc            closes the panel
 // A click on an application starts it. Starting one closes the panel.
+// A right click opens its menu, which pins it to the favourites or unpins it.
 FocusScope {
     id: root
     focus: true
@@ -61,6 +65,13 @@ FocusScope {
 
             onTextChanged: grid.currentIndex = 0
 
+            // What was typed in the favourites, to go on from.
+            Component.onCompleted: {
+                search.text = Launcher.handOver
+                search.cursorPosition = search.text.length
+                Launcher.handOver = ""
+            }
+
             Keys.onPressed: event => {
                 switch (event.key) {
                 case Qt.Key_Left:
@@ -83,8 +94,16 @@ FocusScope {
                     if (grid.currentIndex >= 0 && grid.currentIndex < root.results.length)
                         root._start(root.results[grid.currentIndex])
                     break
+                case Qt.Key_Backspace:
+                    if (search.text !== "") return
+                    menu.close()
+                    Launcher.showFavorites()
+                    break
                 case Qt.Key_Escape:
-                    PanelManager.close(); break
+                    // An open menu closes first.
+                    if (menu.opened) menu.close()
+                    else PanelManager.close()
+                    break
                 default:
                     return
                 }
@@ -123,83 +142,18 @@ FocusScope {
             color:  Theme.widget.activeBackground
         }
 
-        delegate: Item {
-            id: cell
+        delegate: AppTile {
+            id: tile
             required property var modelData
             required property int index
 
-            width:  grid.cellWidth
-            height: grid.cellHeight
+            entry:    tile.modelData
+            selected: grid.currentIndex === tile.index
+            width:    grid.cellWidth
+            height:   grid.cellHeight
 
-            Rectangle {
-                anchors.fill:    parent
-                anchors.margins: 4
-                radius:  Theme.rounding.button * 2
-                color:   Theme.widget.hoverBackground
-                visible: hover.containsMouse && grid.currentIndex !== cell.index
-            }
-
-            Column {
-                anchors.centerIn: parent
-                width:   parent.width - 16
-                spacing: 8
-
-                Item {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width:  Theme.launcher.iconSize
-                    height: Theme.launcher.iconSize
-
-                    readonly property string _source: AppLauncher.iconOf(cell.modelData)
-
-                    Image {
-                        id: icon
-                        anchors.fill: parent
-                        visible:  parent._source !== "" && status === Image.Ready
-                        sourceSize.width:  Theme.launcher.iconSize * 2
-                        sourceSize.height: Theme.launcher.iconSize * 2
-                        source:   parent._source
-                        fillMode: Image.PreserveAspectFit
-                        asynchronous: true
-                        smooth: true
-                    }
-
-                    // No icon to show: the name's initial on a tile.
-                    Rectangle {
-                        anchors.fill: parent
-                        visible: !icon.visible
-                        radius:  Theme.rounding.button * 2
-                        color:   Theme.widget.activeBackground
-                        Text {
-                            anchors.centerIn: parent
-                            text:  cell.modelData.name.charAt(0).toUpperCase()
-                            color: Theme.widget.textColor
-                            font.family:    Theme.widget.fontFamily
-                            font.pixelSize: Theme.launcher.iconSize / 2
-                            font.bold:      true
-                        }
-                    }
-                }
-
-                Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text:  cell.modelData.name
-                    color: Theme.widget.textColor
-                    font.family:    Theme.widget.fontFamily
-                    font.pixelSize: Theme.widget.fontSizeSmall
-                    wrapMode:       Text.Wrap
-                    maximumLineCount: 2
-                    elide:          Text.ElideRight
-                }
-            }
-
-            MouseArea {
-                id: hover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape:  Qt.PointingHandCursor
-                onClicked:    root._start(cell.modelData)
-            }
+            onActivated: root._start(tile.modelData)
+            onMenuRequested: (x, y) => menu.openAt(tile.modelData, tile.mapToItem(menu, x, y))
         }
     }
 
@@ -210,5 +164,10 @@ FocusScope {
         color:   Theme.widget.textColorDim
         font.family:    Theme.widget.fontFamily
         font.pixelSize: Theme.widget.fontSize
+    }
+
+    AppMenu {
+        id: menu
+        anchors.fill: parent
     }
 }

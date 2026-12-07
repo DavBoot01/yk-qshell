@@ -122,12 +122,19 @@ A sticky window (hyprland-vdm 0.11), on every desktop of its monitor, carries a 
 
 ### The launcher
 
-The logo at the left of the bar opens the session's applications in the middle of the screen: typing
-filters them, the arrows move through them, Enter or a click starts one, Esc closes it. Bound to a key in
-Hyprland, `qs ipc call launcher toggle` opens it on the focused monitor. The applications are the desktop
-entries Quickshell reads, not a Plugin's.
+The logo at the left of the bar opens the launcher in the middle of the screen, and a click again closes
+it. It opens on the favourites: the applications pinned, in the order they were pinned, then the most used,
+up to two rows. Typing goes on in every application, with what was typed, as do Tab and *All applications*;
+there typing filters them, and Backspace in the empty field goes back to the favourites. The arrows move
+through them, Enter or a click starts one, Esc closes the launcher. The applications are the desktop entries
+Quickshell reads, not a Plugin's.
 
-On the Super key alone, released with no other key pressed meanwhile, so every `SUPER + <key>` stays free:
+A right click on an application, in either face, pins it or unpins it; a pin marks it. What is pinned and
+how often each application was started stay in `$XDG_STATE_HOME/yk-qshell/launcher.json`.
+
+Bound to a key in Hyprland, `qs ipc call launcher toggle` opens it on the focused monitor, and
+`qs ipc call launcher all` opens every application at once. On the Super key alone, released with no other
+key pressed meanwhile, so every `SUPER + <key>` stays free:
 
 ```lua
 hl.bind("SUPER + SUPER_L",

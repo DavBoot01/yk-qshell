@@ -4,7 +4,8 @@ import QtQuick
 // Override single values from a theme with grouped syntax, e.g. `launcher.columns: 5`.
 //
 // The application launcher: a panel in the middle of the screen (CenterOverlay),
-// a search field over a grid of the session's applications.
+// a search field over a grid of the session's applications; and the favourites
+// panel, in the same place, with the applications pinned and the most used.
 QtObject {
     // ── Panel ─────────────────────────────────────────────────────────────────
     property color background:   Qt.rgba(0.09, 0.09, 0.14, 0.95)
@@ -37,4 +38,13 @@ QtObject {
     property int   columns:    6
     property real  cellHeight: 112
     property real  iconSize:   48
+    // The pin on a pinned application's icon.
+    property real  pinSize:    18
+
+    // ── Favourites ────────────────────────────────────────────────────────────
+    // The favourites panel (FavoritesPanel): at most columns × rows
+    // applications, each cell this wide; the panel is as large as they are.
+    property int   favoritesColumns:   6
+    property int   favoritesRows:      2
+    property real  favoritesCellWidth: 112
 }
