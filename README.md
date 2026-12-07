@@ -120,6 +120,21 @@ The scratchpads declared with `vdm.scratchpad` (hyprland-vdm 0.10) are pills in 
 
 A sticky window (hyprland-vdm 0.11), on every desktop of its monitor, carries a pin in the overview. A right click on a window in the overview opens a menu: *On every desktop* or *Only on its desktop*, and *Into the scratchpad …* of the desktop shown.
 
+### The launcher
+
+The logo at the left of the bar opens the session's applications in the middle of the screen: typing
+filters them, the arrows move through them, Enter or a click starts one, Esc closes it. Bound to a key in
+Hyprland, `qs ipc call launcher toggle` opens it on the focused monitor. The applications are the desktop
+entries Quickshell reads, not a Plugin's.
+
+On the Super key alone, released with no other key pressed meanwhile, so every `SUPER + <key>` stays free:
+
+```lua
+hl.bind("SUPER + SUPER_L",
+    hl.dsp.exec_cmd("qs ipc -p /path/to/yk-qshell/shell call launcher toggle"),
+    { release = true })
+```
+
 ### Blur
 
 The bar and the panels are translucent black; the blur behind them is Hyprland's, asked for by a layer rule

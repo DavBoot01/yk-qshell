@@ -20,6 +20,9 @@ import qs.services
 //             centered, resting `topInset` below the screen edge.
 //   "left" / "right" — full-screen window (for the dim layer); panel is
 //             `panelWidth` wide and full height.
+//   "center" — full-screen window (for the dim layer); panel is
+//             `panelWidth × panelHeight` in the middle of the screen, and
+//             fades in growing from `scaleFrom` instead of sliding.
 //
 // ── Screen ────────────────────────────────────────────────────────────────────
 //   Always PanelManager.activeScreen, so the panel appears only where the
@@ -27,10 +30,11 @@ import qs.services
 //
 // ── Dismiss ───────────────────────────────────────────────────────────────────
 //   Click outside the panel → PanelManager.close(); Esc closes too (once the
-//   panel has keyboard focus, i.e. after a click inside it).
+//   panel has keyboard focus: after a click inside it, or at once when
+//   `keyboardFocus` is Exclusive).
 //   Input mask while visible: "top" panels exclude the bar area, so bar chips
-//   stay clickable (switching/toggling pages works); left/right panels mask the
-//   whole window because their dim layer covers the bar.
+//   stay clickable (switching/toggling pages works); left/right/center panels
+//   mask the whole window because their dim layer covers the bar.
 //
 // Concrete panels only set geometry + style; see CenterDropdown / SidePanelLeft /
 // SidePanelRight.
@@ -39,11 +43,12 @@ PanelWindow {
 
     required property string panelId
 
-    // "top" | "left" | "right"
+    // "top" | "left" | "right" | "center"
     property string edge: "top"
 
     property real panelWidth:  0
     property real panelHeight: 0     // ignored for left/right (full height)
+    property real scaleFrom:   1     // edge === "center": the panel's scale when hidden
     property real topInset:    0     // edge === "top": gap between screen edge and panel
 
     // ── Style ─────────────────────────────────────────────────────────────────
@@ -68,19 +73,26 @@ PanelWindow {
     property real  dimOpacity: 0
     property color dimColor:   "#000000"
 
+    // OnDemand: the panel takes the keyboard once clicked. Exclusive: at once,
+    // for a panel that is typed into as soon as it opens (the launcher).
+    property int   keyboardFocus: WlrKeyboardFocus.OnDemand
+
     // ── Window ────────────────────────────────────────────────────────────────
     screen: PanelManager.activeScreen
 
     WlrLayershell.namespace:     "myshell:" + win.panelId
     WlrLayershell.layer:         WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    WlrLayershell.keyboardFocus: win.keyboardFocus
 
     color:         "transparent"
     exclusiveZone: 0
     exclusionMode: ExclusionMode.Ignore
     visible:       false
 
-    readonly property bool _isTop: win.edge === "top"
+    readonly property bool _isTop:    win.edge === "top"
+    readonly property bool _isCenter: win.edge === "center"
+    // A panel of its own size, not stretched along an edge.
+    readonly property bool _isSized:  win._isTop || win._isCenter
 
     anchors {
         top:    true
@@ -198,11 +210,17 @@ PanelWindow {
         id: panel
 
         width:  win.panelWidth
-        height: win._isTop ? win.panelHeight : win.height
+        height: win._isSized ? win.panelHeight : win.height
         readonly property real _pos: win._hiddenPos + (win._shownPos - win._hiddenPos) * win._progress
 
-        x:      win._isTop ? Math.round((win.width - width) / 2) : panel._pos
-        y:      win._isTop ? panel._pos : 0
+        x:      win._isSized ? Math.round((win.width - width) / 2) : panel._pos
+        y:      win._isTop    ? panel._pos
+              : win._isCenter ? Math.round((win.height - height) / 2)
+              : 0
+
+        // "center" fades and grows in place; the edges slide.
+        opacity: win._isCenter ? win._progress : 1
+        scale:   win._isCenter ? win.scaleFrom + (1 - win.scaleFrom) * win._progress : 1
 
         color: win.panelColor
 
@@ -251,6 +269,8 @@ PanelWindow {
             anchors.fill:    parent
             anchors.margins: win.contentMargin
             clip:            true
+            // Hands the window's focus on to a content that asks for it.
+            focus:           true
             sourceComponent: win._content
         }
     }

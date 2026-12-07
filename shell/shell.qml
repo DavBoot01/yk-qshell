@@ -27,6 +27,9 @@ ShellRoot {
         // Right side panel (audio / wifi) — content comes from PanelManager
         SidePanelRight {}
 
+        // Middle-of-the-screen panel (the launcher) — content comes from PanelManager
+        CenterOverlay {}
+
         // Notifications over the screen as they come, from the Plugin that is the session's server
         NotificationPopups {}
 
@@ -96,6 +99,7 @@ ShellRoot {
         WiFiService.initialize()
         BluetoothService.initialize()
         Notifications.initialize()
+        AppLauncher.initialize()
     }
 
 }

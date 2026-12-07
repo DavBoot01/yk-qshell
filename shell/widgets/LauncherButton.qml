@@ -5,7 +5,8 @@ import qs.themes
 
 // Generic launcher trigger button.
 // Emit `activated` when clicked; the parent is responsible for wiring
-// this signal to the appropriate service (e.g. AppLauncher.launch()).
+// this signal, or wraps the button in a BarChip that opens a panel (the bar's
+// launcher chip opens the applications in CenterOverlay).
 // Set `iconSource` to an image URL; if empty the icon area is hidden.
 // Set `iconColor` to tint the SVG; defaults to Theme.widget.iconColor.
 // Set `iconColor: "transparent"` to preserve the original SVG colors.

@@ -36,7 +36,7 @@ import Quickshell
 //   // so the content survives the close animation even if another panel opens.
 //
 // ── Panel ids ─────────────────────────────────────────────────────────────────
-//   "center-dropdown", "side-right", "side-left"
+//   "center-dropdown", "side-right", "side-left", "center-overlay"
 //   Only one panel is open at a time: opening one closes the others.
 Singleton {
     id: root

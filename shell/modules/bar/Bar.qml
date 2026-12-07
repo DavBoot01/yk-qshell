@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 import qs
 import qs.themes
@@ -11,6 +12,7 @@ import qs.services
 import qs.modules.desktops
 import qs.containers
 import qs.modules.center
+import qs.modules.launcher
 import qs.modules.rightpanel
 import qs.functions
 
@@ -32,6 +34,8 @@ import qs.functions
 // Panels can be toggled from the compositor (opens on the first screen):
 //   qs ipc call panels toggle <clock|system|sensors|network|audio|wifi|bluetooth>
 //   qs ipc call panels close
+// The launcher, in the middle of the screen (Hyprland: bind = SUPER, SPACE, exec, …):
+//   qs ipc call launcher toggle
 BarContainer {
     id: bar
     position: "top"
@@ -48,6 +52,27 @@ BarContainer {
 
     // Shared right-panel Component — the audio, Wi-Fi, Bluetooth and clock chips open it.
     property Component _rightPanelContent: Component { RightPanel {} }
+
+    // The launcher's content — the launcher chip and the IPC open it in CenterOverlay.
+    property Component _launcherContent: Component { AppLauncherPanel {} }
+
+    IpcHandler {
+        target: "launcher"
+
+        // On the monitor Hyprland has focused, where a key binding was pressed,
+        // as the notifications show; the first screen without one.
+        function _screen(): var {
+            return Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
+                ?? (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
+        }
+        function toggle(): void {
+            PanelManager.toggle("center-overlay", "apps", bar._launcherContent, _screen())
+        }
+        function open(): void {
+            PanelManager.open("center-overlay", "apps", bar._launcherContent, _screen())
+        }
+        function close(): void { PanelManager.close() }
+    }
 
     IpcHandler {
         target: "panels"
@@ -79,12 +104,15 @@ BarContainer {
         Row {
             spacing: Theme.bar.itemSpacing
 
+            // Launcher — opens the applications in the middle of the screen
             BarChip {
                 anchors.verticalCenter: parent.verticalCenter
+                panelId:        "center-overlay"
+                panelContentId: "apps"
+                panelContent:   bar._launcherContent
                 content: Component {
                     LauncherButton {
-                        iconSource:  AssetUtils.pathDistroLogo(SystemInfo.distroId)
-                        onActivated: AppLauncher.launch()
+                        iconSource: AssetUtils.pathDistroLogo(SystemInfo.distroId)
                     }
                 }
             }
