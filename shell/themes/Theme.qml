@@ -52,6 +52,7 @@ Singleton {
     readonly property ThemeCenterDropdown centerDropdown: activeTheme.centerDropdown
     readonly property ThemeSidePanel      sidePanel:      activeTheme.sidePanel
     readonly property ThemeBubble         bubble:         activeTheme.bubble
+    readonly property ThemeLauncher       launcher:       activeTheme.launcher
     readonly property ThemeSurface        surface:        activeTheme.surface
     readonly property ThemeSizes          sizes:          activeTheme.sizes
     readonly property ThemeAnimation      animation:      activeTheme.animation

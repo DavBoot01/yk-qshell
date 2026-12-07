@@ -34,6 +34,9 @@ ThemeBase {
     sidePanel.background:      Qt.rgba(0.94, 0.95, 0.96, 0.95)
     sidePanel.dimColor:        "#4c4f69"
     bubble.background:         Qt.rgba(0.94, 0.95, 0.96, 0.95)
+    launcher.background:       Qt.rgba(0.94, 0.95, 0.96, 0.95)
+    launcher.dimColor:         "#4c4f69"
+    launcher.searchBackground: Qt.rgba(0, 0, 0, 0.05)
 
     // ── Widget content — dark text on light background ────────────────────────
     widget.textColor:          "#4c4f69"

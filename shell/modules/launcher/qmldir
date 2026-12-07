@@ -1,0 +1,2 @@
+module qs.modules.launcher
+AppLauncherPanel 1.0 AppLauncherPanel.qml

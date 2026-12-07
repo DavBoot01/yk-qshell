@@ -107,5 +107,7 @@
   "As configured": "As configured",
   "Only on its desktop": "Only on its desktop",
   "On every desktop": "On every desktop",
-  "Into the scratchpad": "Into the scratchpad"
+  "Into the scratchpad": "Into the scratchpad",
+  "Search applications": "Search applications",
+  "No application matches": "No application matches"
 }

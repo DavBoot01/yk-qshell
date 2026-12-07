@@ -5,6 +5,7 @@ BarPill            1.0 BarPill.qml
 BarTab             1.0 BarTab.qml
 OverlayPanel       1.0 OverlayPanel.qml
 CenterDropdown     1.0 CenterDropdown.qml
+CenterOverlay      1.0 CenterOverlay.qml
 SidePanelLeft      1.0 SidePanelLeft.qml
 SidePanelRight     1.0 SidePanelRight.qml
 TabDrawer          1.0 TabDrawer.qml
