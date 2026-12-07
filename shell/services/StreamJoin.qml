@@ -7,7 +7,9 @@ import Yoke.Interface
 // only then asks the question that states the present with its sequence; frames arriving meanwhile are
 // held, and those at or below that sequence dropped. Every value it lets through, the present first, is
 // handed to `value`, in the order the unit counted them. On every attachment, the first or one after the
-// Core came back, it joins again.
+// Core came back, it joins again; and when the unit's delivery ends — the unit restarted, or crashed — it
+// opens the delivery again, every second until the unit takes it, and joins again. When the unit
+// restarts, the Core stops its streams: it joins again then.
 //
 // A stream whose values carry no sequence is not joined: each frame is handed on as it comes.
 //
@@ -84,6 +86,24 @@ Item {
             join._joining = false;
             join._join();
         }
+        function onUnitRestarted(unit: string): void {
+            if (unit !== join.unit)
+                return;
+            join._joining = false;
+            join._join();
+        }
+    }
+
+    // A delivery that ended is not opened again by itself: it is, while the attachment holds.
+    Timer {
+        id: reopen
+        interval: 1000
+        onTriggered: {
+            if (!Yoke.attached || delivery.open)
+                return;
+            delivery.active = false;
+            delivery.active = true;
+        }
     }
 
     Delivery {
@@ -93,6 +113,10 @@ Item {
         unit: join.unit
         stream: join.stream
         onOpenChanged: join._join()
+        onEnded: {
+            join._joining = false;
+            reopen.restart();
+        }
         onFrame: frame => {
             const v = Yoke.json(frame.payload);
             if (!v)
