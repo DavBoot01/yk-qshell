@@ -28,7 +28,7 @@ units:
     kind: plugin
     plugin: com.yoke.audio
     exec: components/plugins/audio
-    digest: sha256:dd17a0d3860696cd211ece961e3fb506c1c9f134862c2553b7215915bdc6ded8
+    digest: sha256:b3396eeabb9f426b19447aba9719c6aba6468ec60e95dc4bae274223e5619684
   sensors:
     kind: plugin
     plugin: com.yoke.sensors
