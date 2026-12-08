@@ -85,6 +85,41 @@ units:
     plugin: com.yoke.clipboard
     exec: components/plugins/clipboard
     digest: sha256:ebf8df61e18728106c76390b3051c369606ace1bf23aa7f4cfd4aac62ddedf57
+  storage:
+    kind: plugin
+    plugin: com.yoke.storage
+    exec: components/plugins/storage
+    digest: sha256:fb485200b962bcaaf6e939edaf971d726960eaa232dcc4d1307b59173885edf1
+  processes:
+    kind: plugin
+    plugin: com.yoke.processes
+    exec: components/plugins/processes
+    args: ["--command-lines", "--top", "30"]
+    digest: sha256:7a1c9c66abe4abb0b79cb964b284394d7b9f8df2f252d6af480838abd16f9b78
+  services:
+    kind: plugin
+    plugin: com.yoke.services
+    exec: components/plugins/services
+    args: ["--interactive"]
+    digest: sha256:982e92e19f998ea2104988f001b1978e100ee847509c5916eb95c426e478defb
+  logs:
+    kind: plugin
+    plugin: com.yoke.logs
+    exec: components/plugins/logs
+    digest: sha256:5eb22dd3695eb90ab2b7f490fad92d633c1f0cdae91ff60a2ea60003ad20ce94
+  containers:
+    kind: plugin
+    plugin: com.yoke.containers
+    exec: components/plugins/containers
+    digest: sha256:2676e3df73093f2e2ea2f4ec61de3685943e1d3a090f7a409a23bb9cc8cf14f4
+  camera:
+    kind: plugin
+    plugin: com.yoke.video-simple
+    exec: components/plugins/camera
+    digest: sha256:8dd80bca9847ccc05136e8da8ec456b44d5263dca8cfd2314e9300925ddd2b17
+    bind:
+      camera: /dev/video0
+    args: ["--device", "${bind.camera}", "--format", "mjpeg", "--size", "640x480", "--fps", "15"]
 channels:
   shell:
     transport: local

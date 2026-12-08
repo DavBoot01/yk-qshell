@@ -134,3 +134,57 @@ plugins:
     arch: x86_64
     digest: sha256:ebf8df61e18728106c76390b3051c369606ace1bf23aa7f4cfd4aac62ddedf57
     taken: 2026-12-08T12:20:20Z
+  - id: com.yoke.storage
+    unit: storage
+    source: https://github.com/yoke-project/yoke-plugin-storage
+    tag: v0.1.0
+    commit: 2bc9d39037a4cbf02d2a7003f254376b3ce2da6f
+    clean: true
+    arch: x86_64
+    digest: sha256:fb485200b962bcaaf6e939edaf971d726960eaa232dcc4d1307b59173885edf1
+    taken: 2026-12-08T14:41:00Z
+  - id: com.yoke.processes
+    unit: processes
+    source: https://github.com/yoke-project/yoke-plugin-processes
+    tag: v0.1.0
+    commit: 57b3fcc15e7d13953b21293116a5a481e7556151
+    clean: true
+    arch: x86_64
+    digest: sha256:7a1c9c66abe4abb0b79cb964b284394d7b9f8df2f252d6af480838abd16f9b78
+    taken: 2026-12-08T14:41:28Z
+  - id: com.yoke.services
+    unit: services
+    source: https://github.com/yoke-project/yoke-plugin-services
+    tag: v0.3.0
+    commit: 2e998f5369a23372ef7d3ed20ccf33b08ff6ebcb
+    clean: true
+    arch: x86_64
+    digest: sha256:982e92e19f998ea2104988f001b1978e100ee847509c5916eb95c426e478defb
+    taken: 2026-12-08T15:32:47Z
+  - id: com.yoke.logs
+    unit: logs
+    source: https://github.com/yoke-project/yoke-plugin-logs
+    tag: v0.1.0
+    commit: 285b7d1c01db38b6e0086c23a15d0d1c37eb1c94
+    clean: true
+    arch: x86_64
+    digest: sha256:5eb22dd3695eb90ab2b7f490fad92d633c1f0cdae91ff60a2ea60003ad20ce94
+    taken: 2026-12-08T14:42:38Z
+  - id: com.yoke.containers
+    unit: containers
+    source: https://github.com/yoke-project/yoke-plugin-containers
+    tag: v0.1.0
+    commit: 4fbc17d2a5639fc4dfa6b78946f323d3da5ea3e3
+    clean: true
+    arch: x86_64
+    digest: sha256:2676e3df73093f2e2ea2f4ec61de3685943e1d3a090f7a409a23bb9cc8cf14f4
+    taken: 2026-12-08T14:43:06Z
+  - id: com.yoke.video-simple
+    unit: camera
+    source: https://github.com/yoke-project/yoke-plugin-video-simple
+    tag: v0.1.0
+    commit: 2a2417d6e86dab0c1cbfa1e861e7748df95c93dc
+    clean: true
+    arch: x86_64
+    digest: sha256:8dd80bca9847ccc05136e8da8ec456b44d5263dca8cfd2314e9300925ddd2b17
+    taken: 2026-12-08T15:06:27Z
