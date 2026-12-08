@@ -181,10 +181,10 @@ plugins:
     taken: 2026-12-08T14:43:06Z
   - id: com.yoke.camera
     unit: camera
-    source: /code/yoke-ws/yoke-plugin-camera
-    tag: null
-    commit: 9b7c6d0cc00fb58ad5c3ee52069e79a47323261e
-    clean: false
+    source: https://github.com/yoke-project/yoke-plugin-camera
+    tag: v0.2.0
+    commit: 77cbb8d1f398245ccf0815f52c1d05250dc4fa5e
+    clean: true
     arch: x86_64
     digest: sha256:de173423b9deaca29e20bd49c2a42764aba2b03c824cbc7cd6bf7fcf39036525
-    taken: 2026-12-08T16:39:45Z
+    taken: 2026-12-08T16:52:28Z
