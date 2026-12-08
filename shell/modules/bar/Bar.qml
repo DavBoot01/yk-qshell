@@ -241,6 +241,7 @@ BarContainer {
                 panelContent:   bar._carouselContent
                 content: Component {
                     CpuWidget {
+                        opacity: SystemStats.stale ? 0.4 : 1
                         totalPercent: SystemStats.cpuTotal
                         corePercents: SystemStats.cpuCores
                     }
@@ -255,6 +256,7 @@ BarContainer {
                 panelContent:   bar._carouselContent
                 content: Component {
                     RamWidget {
+                        opacity: SystemStats.stale ? 0.4 : 1
                         usedPercent: SystemStats.ramUsedPercent
                         usedMiB:     SystemStats.ramUsedMiB
                         totalMiB:    SystemStats.ramTotalMiB

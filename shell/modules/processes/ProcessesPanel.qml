@@ -146,11 +146,22 @@ FocusScope {
                 clip: true
                 HistoryGraph {
                     anchors { fill: parent; margins: 2 }
+                    opacity: SystemStats.stale ? 0.3 : 1
                     values: SystemStats.cpuHistory
                     span: root.span
                     revision: root._rev
                 }
                 DimText { anchors { top: parent.top; left: parent.left; margins: 4 } text: "100"; opacity: 0.6 }
+                // The readings stopped: the graphs stand still, and say so.
+                Text {
+                    anchors.centerIn: parent
+                    visible: SystemStats.stale
+                    text: Translation.tr("No readings for %1").arg(Format.span(SystemStats.staleSeconds))
+                    color: Theme.widget.colorWarn
+                    font.family: Theme.widget.fontFamily
+                    font.pixelSize: Theme.widget.fontSizeSmall
+                    font.bold: true
+                }
                 DimText { anchors { bottom: parent.bottom; right: parent.right; margins: 4 } text: "−" + (root.span >= 120 ? root.span / 60 + "m" : root.span + "s"); opacity: 0.6 }
             }
 
@@ -197,6 +208,7 @@ FocusScope {
                             clip: true
                             HistoryGraph {
                                 anchors { fill: parent; margins: 2 }
+                                opacity: SystemStats.stale ? 0.3 : 1
                                 values: mem.modelData.h === "ram" ? SystemStats.ramHistory : SystemStats.swapHistory
                                 span: root.span
                                 revision: root._rev
@@ -245,6 +257,7 @@ FocusScope {
 
             Grid {
                 id: cores
+                opacity: SystemStats.stale ? 0.4 : 1
                 anchors { top: coresHead.bottom; topMargin: 6; left: parent.left; right: parent.right; bottom: parent.bottom }
                 readonly property int n: SystemStats.coreCount
                 columns: n > 24 ? 3 : n > 8 ? 2 : 1

@@ -40,6 +40,7 @@ Item {
         Column {
             width: parent.width
             spacing: 6
+            opacity: SystemStats.stale ? 0.4 : 1
 
             // Label + total percentage
             Row {

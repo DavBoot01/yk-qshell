@@ -20,6 +20,9 @@ import Yoke.Interface
 //   ramCachedMiB (Cached + Buffers, as my-qshell counted it), ramBuffersMiB,
 //   swapTotalMiB, swapUsedMiB, swapFreeMiB                          MiB
 //   ready                                                           both figures arrived at least once
+//   stale, staleSeconds                                             no reading for staleAfter seconds, or
+//                                                                   none since the shell started: what is
+//                                                                   shown is old; the seconds it is
 //   cpuFrequencies [MHz a core], cpuFrequencyMHz (their mean)       0 where the kernel has no cpufreq
 //
 // ── History ───────────────────────────────────────────────────────────────────
@@ -72,6 +75,22 @@ Singleton {
     property string error: ""
 
     function initialize(): void {}
+
+    // Readings come once a second: past a few seconds without one, what is shown has stopped. Counted from
+    // the last reading, or from the shell's start while none came.
+    readonly property int staleAfter: 5
+    readonly property bool stale: staleSeconds >= staleAfter
+    readonly property int staleSeconds: Math.max(0, Math.floor((_now - (_lastAt > 0 ? _lastAt : _since)) / 1000))
+    property real _since: Date.now()
+    property real _lastAt: 0
+    property real _now: Date.now()
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: true
+        onTriggered: root._now = Date.now()
+    }
 
     property bool _cpuSeen: false
     property bool _memorySeen: false
@@ -130,6 +149,8 @@ Singleton {
 
     function _show(stream: string, v: var): void {
         const mib = bytes => Math.round(bytes / 1048576);
+        _lastAt = Date.now();
+        _now = _lastAt;
         if (stream === "hw.cpu") {
             cpuTotal = Math.round(v.aggregate_usage_percent);
             const cores = v.cores.slice().sort((a, b) => a.core_index - b.core_index).map(c => Math.round(c.usage_percent));
