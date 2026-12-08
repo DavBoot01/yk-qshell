@@ -169,11 +169,38 @@ Singleton {
             root._joining = false;
             root._join();
         }
+        // The deliveries opened on the incarnation before are not ended by the Core, and nothing more
+        // comes through them: they are opened again, and each, once open, joins again.
         function onUnitRestarted(unit: string): void {
             if (unit !== root.unit)
                 return;
             root._joining = false;
-            root._join();
+            for (const d of [cpu, memory]) {
+                d.active = false;
+                d.active = true;
+            }
+        }
+    }
+
+    // A delivery that ended — the unit restarted, or crashed — is not opened again by itself: it is, every
+    // second while the attachment holds, until the unit takes it; opened, it joins again.
+    function _ended(): void {
+        _joining = false;
+        reopen.restart();
+    }
+
+    Timer {
+        id: reopen
+        interval: 1000
+        onTriggered: {
+            if (!Yoke.attached)
+                return;
+            for (const d of [cpu, memory]) {
+                if (d.open)
+                    continue;
+                d.active = false;
+                d.active = true;
+            }
         }
     }
 
@@ -184,6 +211,7 @@ Singleton {
         unit: root.unit
         stream: "hw.cpu"
         onOpenChanged: root._join()
+        onEnded: root._ended()
         onFrame: frame => root._arrived("hw.cpu", frame)
     }
 
@@ -194,6 +222,7 @@ Singleton {
         unit: root.unit
         stream: "hw.memory"
         onOpenChanged: root._join()
+        onEnded: root._ended()
         onFrame: frame => root._arrived("hw.memory", frame)
     }
 }
