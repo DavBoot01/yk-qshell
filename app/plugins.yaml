@@ -10,22 +10,22 @@ plugins:
     taken: 2026-11-27T20:43:14Z
   - id: com.yoke.power
     unit: power
-    source: /code/yoke-ws/yoke-plugin-power
-    tag: null
-    commit: ce14672741544997beed6ac2a980787272b8c7e4
-    clean: false
+    source: https://github.com/yoke-project/yoke-plugin-power
+    tag: v0.4.0
+    commit: 3fe177d749d3056bd4aed72270af702b87ae6548
+    clean: true
     arch: x86_64
     digest: sha256:0c2d4907483e8d1e97438719139bed046405eabf96a078ac41e0b1fcec4feade
-    taken: 2026-12-08T03:55:37Z
+    taken: 2026-12-08T12:18:02Z
   - id: com.yoke.network
     unit: network
-    source: /code/yoke-ws/yoke-plugin-network
-    tag: null
-    commit: c123e82b44d159e3fd700b9155a7d49376ffd972
-    clean: false
+    source: https://github.com/yoke-project/yoke-plugin-network
+    tag: v0.4.0
+    commit: d05747bb33443a69abc508e9edc10fd9f131e8d8
+    clean: true
     arch: x86_64
     digest: sha256:4c63cba989a1b4715cd89adc01534b2a7161c2472618115849991f687464584b
-    taken: 2026-12-08T04:11:37Z
+    taken: 2026-12-08T12:18:42Z
   - id: com.yoke.bluetooth
     unit: bluetooth
     source: https://github.com/yoke-project/yoke-plugin-bluetooth
@@ -109,22 +109,28 @@ plugins:
     taken: 2026-12-08T02:55:34Z
   - id: com.yoke.brightness
     unit: brightness
-    source: /code/yoke-ws/yoke-plugin-brightness
-    tag: null
+    source: https://github.com/yoke-project/yoke-plugin-brightness
+    tag: v0.1.0
+    commit: cdf2b61a1433314cd17dc5894d9a379ea3ee9719
+    clean: true
     arch: x86_64
     digest: sha256:79dfcc426576245995234f92b7942dc758036f3b4890364ad3a410867570edbe
-    taken: 2026-12-08T03:33:44Z
+    taken: 2026-12-08T12:19:18Z
   - id: com.yoke.session
     unit: session
-    source: /code/yoke-ws/yoke-plugin-session
-    tag: null
+    source: https://github.com/yoke-project/yoke-plugin-session
+    tag: v0.1.0
+    commit: dd277e0958576d3972edc0f110facc2acfd2ed12
+    clean: true
     arch: x86_64
     digest: sha256:9a9fc7f25df98a84ef471bfb15b9a1c870bb06448c6270fbb9f598362e557ff1
-    taken: 2026-12-08T03:44:53Z
+    taken: 2026-12-08T12:19:54Z
   - id: com.yoke.clipboard
     unit: clipboard
-    source: /code/yoke-ws/yoke-plugin-clipboard
-    tag: null
+    source: https://github.com/yoke-project/yoke-plugin-clipboard
+    tag: v0.2.0
+    commit: 3bea1294787300e64e944c40ad87b00b17d85b6b
+    clean: true
     arch: x86_64
-    digest: sha256:52de9b70849a79c0d6e93278af751d8427cc8900ac4ab149755415d12c9d7c07
-    taken: 2026-12-08T04:01:21Z
+    digest: sha256:ebf8df61e18728106c76390b3051c369606ace1bf23aa7f4cfd4aac62ddedf57
+    taken: 2026-12-08T12:20:20Z

@@ -84,7 +84,7 @@ units:
     kind: plugin
     plugin: com.yoke.clipboard
     exec: components/plugins/clipboard
-    digest: sha256:52de9b70849a79c0d6e93278af751d8427cc8900ac4ab149755415d12c9d7c07
+    digest: sha256:ebf8df61e18728106c76390b3051c369606ace1bf23aa7f4cfd4aac62ddedf57
 channels:
   shell:
     transport: local
