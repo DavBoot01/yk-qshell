@@ -23,7 +23,7 @@ units:
     kind: plugin
     plugin: com.yoke.bluetooth
     exec: components/plugins/bluetooth
-    digest: sha256:8a4da2dac26bd1cc249b7372978786e238fdca10a1f742b38d828f1f277cf328
+    digest: sha256:4b99f193a604f5b18c010c6e8979c6872494c87eb67ccc80a18ebb071b0e82d9
   audio:
     kind: plugin
     plugin: com.yoke.audio

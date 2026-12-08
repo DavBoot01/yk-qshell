@@ -1,0 +1,10 @@
+module qs.modules.bluetooth
+singleton BluetoothManager 1.0 BluetoothManager.qml
+singleton BluetoothGlyphs  1.0 BluetoothGlyphs.qml
+ManagerPanel      1.0 ManagerPanel.qml
+DeviceCard        1.0 DeviceCard.qml
+AdapterView       1.0 AdapterView.qml
+BluetoothListItem 1.0 BluetoothListItem.qml
+PairingCard       1.0 PairingCard.qml
+SignalBars        1.0 SignalBars.qml
+PillButton        1.0 PillButton.qml

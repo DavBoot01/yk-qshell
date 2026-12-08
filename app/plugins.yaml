@@ -29,12 +29,12 @@ plugins:
   - id: com.yoke.bluetooth
     unit: bluetooth
     source: https://github.com/yoke-project/yoke-plugin-bluetooth
-    tag: v0.1.0
-    commit: 3ee303e9b325a478f5e65b382eb2fbd1337260a0
+    tag: v0.3.0
+    commit: 7cca091746ab56cca13b1680a2b0b6de849f307c
     clean: true
     arch: x86_64
-    digest: sha256:8a4da2dac26bd1cc249b7372978786e238fdca10a1f742b38d828f1f277cf328
-    taken: 2026-11-18T17:11:18Z
+    digest: sha256:4b99f193a604f5b18c010c6e8979c6872494c87eb67ccc80a18ebb071b0e82d9
+    taken: 2026-12-08T01:29:28Z
   - id: com.yoke.audio
     unit: audio
     source: https://github.com/yoke-project/yoke-plugin-audio

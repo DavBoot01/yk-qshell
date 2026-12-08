@@ -14,6 +14,7 @@ import qs.modules.bar
 import qs.modules.notifications
 import qs.modules.desktops
 import qs.modules.audio
+import qs.modules.bluetooth
 
 ShellRoot {
     id: root
@@ -80,6 +81,17 @@ ShellRoot {
             function toggle(): void { Mixer.toggle(Mixer.focusedScreen()) }
             function open(view: string): void { Mixer.open(Mixer.focusedScreen(), view) }
             function close(): void { if (Mixer.opened) PanelManager.close() }
+        }
+
+        // ── Bluetooth manager IPC ─────────────────────────────────────────────
+        // The Bluetooth manager in the middle of the screen, on the monitor Hyprland has focused:
+        //   qs ipc call bluetooth toggle
+        //   qs ipc call bluetooth open <devices|nearby|adapter>
+        IpcHandler {
+            target: "bluetooth"
+            function toggle(): void { BluetoothManager.toggle(BluetoothManager.focusedScreen()) }
+            function open(view: string): void { BluetoothManager.open(BluetoothManager.focusedScreen(), view) }
+            function close(): void { if (BluetoothManager.opened) PanelManager.close() }
         }
 
         // ── Super-key tracking ────────────────────────────────────────────────

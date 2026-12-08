@@ -7,7 +7,8 @@ import Quickshell
 // Bluetooth, from the unit bluetooth of the shell's application: the adapter, the devices connected and a
 // pairing waiting for the person from its stream and question bluetooth.status, every change and none
 // lost; the devices known and those in range, from bluetooth.devices and bluetooth.scan, flowing only
-// while the Bluetooth tab of the right panel is open — the adapter discovers only while the scan flows.
+// while the Bluetooth tab of the right panel or the Bluetooth manager is open — the adapter discovers only
+// while the scan flows.
 //
 // Pairing asks the person: when BlueZ needs a PIN, a passkey or a confirmation, the status carries
 // `pairing` until it is answered with answerPairing(), or rejected by the Plugin after 60 s.
@@ -15,15 +16,26 @@ import Quickshell
 // ── Properties ────────────────────────────────────────────────────────────────
 //   available      — an adapter is there
 //   powered        — the adapter is on
+//   adapter        — {id, address, alias, powered, discovering, pairable, discoverable,
+//                    discoverable_timeout} or null; the last two from the Plugin 0.3.0
+//   adapterName    — the name the system gave the adapter, from bluetooth.adapters; "" until read
 //   connected      — [{address, alias, icon, battery}] the devices connected
-//   devices        — [{address, alias, icon, paired, trusted, connected, battery}] the paired devices
-//   discovered     — [{address, alias, icon, rssi}] devices in range not paired, strongest first
+//   devices        — the paired devices, connected first: each {address, alias, icon, paired, trusted,
+//                    blocked, connected, rssi, battery} and, from the Plugin 0.3.0, {name, class,
+//                    address_type, legacy_pairing, tx_power, modalias, services: [{uuid, name}]}
+//   discovered     — devices in range not paired, strongest first, as a device of `devices`
 //   pairing        — {request_id, address, alias, kind, passkey?, pin?, answers} or null
 //   busy           — the address a command is being carried out on; "" when idle
 //   lastError      — the last command's failure; "" when none
 //
 // ── API ───────────────────────────────────────────────────────────────────────
 //   setPowered(on), connect(address), disconnect(address), pair(address), forget(address)
+//   cancelPairing(address)        — give up a pairing in flight
+//   connectService(address, name), disconnectService(address, name) — one service alone: "a2dp-sink", …
+//   rename(address, alias)        — "" gives back the name the device states
+//   setTrusted(address, on), setBlocked(address, on)
+//   setAdapter(change)            — {alias?, discoverable?, discoverable_timeout?, pairable?}
+//   device(address)               — the device of that address, paired or in range; null when unknown
 //   answerPairing(accept, code)   — code is the PIN or the passkey where the kind asks for one
 Singleton {
     id: root
@@ -36,6 +48,8 @@ Singleton {
 
     readonly property bool available: _status !== null && _status.adapter !== null && _status.adapter !== undefined
     readonly property bool powered: available && _status.adapter.powered
+    readonly property var adapter: available ? _status.adapter : null
+    property string adapterName: ""
     readonly property var connected: _status ? (_status.connected ?? []) : []
     readonly property var pairing: _status ? (_status.pairing ?? null) : null
     readonly property var devices: _devices.filter(d => d.paired)
@@ -69,6 +83,31 @@ Singleton {
     function forget(address: string): void {
         _command("bluetooth.forget", { "address": address }, address);
     }
+    function cancelPairing(address: string): void {
+        _command("bluetooth.pair.cancel", { "address": address }, "");
+    }
+    function connectService(address: string, name: string): void {
+        _command("bluetooth.connect", { "address": address, "profile": name }, address);
+    }
+    function disconnectService(address: string, name: string): void {
+        _command("bluetooth.disconnect", { "address": address, "profile": name }, address);
+    }
+    function rename(address: string, alias: string): void {
+        _command("bluetooth.device.set", { "address": address, "alias": alias }, "");
+    }
+    function setTrusted(address: string, on: bool): void {
+        _command("bluetooth.device.set", { "address": address, "trusted": on }, "");
+    }
+    function setBlocked(address: string, on: bool): void {
+        _command("bluetooth.device.set", { "address": address, "blocked": on }, "");
+    }
+    function setAdapter(change: var): void {
+        _command("bluetooth.adapter.set", change, "");
+    }
+    function device(address: string): var {
+        return root._devices.find(d => d.address === address)
+            ?? root._inRange.find(d => d.address === address) ?? null;
+    }
     // The code goes back in the command's payload and is kept nowhere here.
     function answerPairing(accept: bool, code: string): void {
         const p = root.pairing;
@@ -97,8 +136,17 @@ Singleton {
         });
     }
 
-    // The panel is open: the known devices flow, and the adapter discovers.
-    readonly property bool _wanted: PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "bluetooth"
+    // The page or the manager is open: the known devices flow, and the adapter discovers.
+    readonly property bool _manager: PanelManager.activePanelId === "center-overlay" && PanelManager.activeContentId === "bluetooth"
+    readonly property bool _wanted: root._manager
+        || (PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "bluetooth")
+
+    // The adapter's own name, which its alias stands for: read once the manager opens, where it is shown.
+    on_ManagerChanged: if (root._manager && root.adapterName === "")
+        Yoke.link.ask(unit, "bluetooth.adapters", "{}", answer => {
+            const a = (Yoke.json(answer)?.adapters ?? [])[0];
+            root.adapterName = a && a.name ? a.name : "";
+        }, () => {});
 
     StreamJoin {
         id: status

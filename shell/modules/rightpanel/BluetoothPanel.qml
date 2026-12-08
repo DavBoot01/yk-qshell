@@ -5,10 +5,13 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
+import qs.modules.bluetooth
 
 // BluetoothPanel — the adapter, a pairing waiting for the person, the paired devices and those in range.
 //
-// Everything comes from BluetoothService; while this tab is open the adapter discovers.
+// Everything comes from BluetoothService; while this tab is open the adapter discovers. The whole of it —
+// a device's services, trust and block, its name, the adapter's visibility — is the manager's, a button
+// away.
 Item {
     id: root
 
@@ -18,16 +21,19 @@ Item {
     // The height the page needs, for the panel to fit it: the list whole.
     readonly property real preferredHeight: devices.y + deviceList.implicitHeight
 
-    // ── Header: the adapter and its power ─────────────────────────────────────
+    // In range: those with no name of their own are the manager's, as they are Blueman's on demand.
+    readonly property var _inRange: BluetoothService.discovered.filter(d => !!d.name || !("name" in d))
+
+    // ── Header: the adapter, its power, and the manager ───────────────────────
     Row {
         id: header
         anchors { top: parent.top; left: parent.left; right: parent.right }
         height: 32
-        spacing: 8
+        spacing: 6
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - power.width - parent.spacing
+            width: parent.width - (power.visible ? power.width + parent.spacing : 0) - more.width - parent.spacing
             text: !BluetoothService.available ? "󰂲  " + Translation.tr("No adapter")
                 : BluetoothService.powered ? "󰂯  " + Translation.tr("Bluetooth on")
                 : "󰂲  " + Translation.tr("Bluetooth off")
@@ -37,109 +43,45 @@ Item {
             elide: Text.ElideRight
         }
 
-        Rectangle {
+        PillButton {
             id: power
-            visible: BluetoothService.available
-            width: 70; height: 28
             anchors.verticalCenter: parent.verticalCenter
+            visible: BluetoothService.available
+            width: 70
+            text: BluetoothService.powered ? "Turn off" : "Turn on"
+            onClicked: BluetoothService.setPowered(!BluetoothService.powered)
+        }
+
+        Rectangle {
+            id: more
+            anchors.verticalCenter: parent.verticalCenter
+            width: 30; height: 30
             radius: Theme.rounding.button
-            color: powerHover.containsMouse ? Theme.widget.activeBackground : Theme.widget.hoverBackground
+            color: moreHover.containsMouse ? Theme.widget.hoverBackground : "transparent"
             Text {
                 anchors.centerIn: parent
-                text: BluetoothService.powered ? Translation.tr("Turn off") : Translation.tr("Turn on")
-                color: Theme.widget.textColor
+                text: "󰒓"
+                color: Theme.widget.textColorDim
                 font.family:    Theme.widget.fontFamily
-                font.pixelSize: Theme.widget.fontSizeSmall
+                font.pixelSize: Theme.widget.fontSize
             }
             MouseArea {
-                id: powerHover
+                id: moreHover
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: BluetoothService.setPowered(!BluetoothService.powered)
+                onClicked: BluetoothManager.open(BluetoothManager.focusedScreen(),
+                                                 BluetoothService.powered ? "devices" : "adapter")
             }
         }
     }
 
     // ── A pairing waiting for the person ──────────────────────────────────────
-    Rectangle {
+    PairingCard {
         id: pairingCard
-        readonly property var p: BluetoothService.pairing
-        readonly property bool needsCode: p !== null && (p.kind === "pin" || p.kind === "passkey")
         anchors { top: header.bottom; left: parent.left; right: parent.right }
-        anchors.topMargin: 6
-        visible: p !== null
-        height: visible ? pairingColumn.implicitHeight + 16 : 0
-        radius: Theme.rounding.button
-        color: Qt.rgba(Theme.widget.colorWarn.r, Theme.widget.colorWarn.g, Theme.widget.colorWarn.b, 0.15)
-
-        Column {
-            id: pairingColumn
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
-            spacing: 6
-
-            Text {
-                width: parent.width
-                wrapMode: Text.WordWrap
-                readonly property var p: pairingCard.p
-                text: !p ? ""
-                    : (p.alias || p.address) + ": "
-                      + (p.kind === "confirm" ? Translation.tr("does the code match?") + " " + p.passkey
-                       : p.kind === "pin" ? Translation.tr("enter the PIN")
-                       : p.kind === "passkey" ? Translation.tr("enter the passkey")
-                       : p.kind === "display-passkey" || p.kind === "display-pin"
-                         ? Translation.tr("type this code on the device:") + " " + (p.passkey ?? p.pin)
-                       : Translation.tr("allow the connection?"))
-                color: Theme.widget.textColor
-                font.family:    Theme.widget.fontFamily
-                font.pixelSize: Theme.widget.fontSize
-            }
-
-            Rectangle {
-                visible: pairingCard.needsCode
-                width: parent.width; height: 28
-                radius: Theme.rounding.button
-                color: Theme.widget.subtleBackground
-                TextInput {
-                    id: code
-                    anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                    verticalAlignment: TextInput.AlignVCenter
-                    color: Theme.widget.textColor
-                    font.family:    Theme.widget.fontFamily
-                    font.pixelSize: Theme.widget.fontSize
-                    inputMethodHints: pairingCard.p && pairingCard.p.kind === "passkey" ? Qt.ImhDigitsOnly : Qt.ImhNone
-                    onAccepted: { BluetoothService.answerPairing(true, text); text = ""; }
-                }
-            }
-
-            Row {
-                visible: pairingCard.p !== null && pairingCard.p.answers
-                spacing: 6
-                Repeater {
-                    model: [ { "label": "Accept", "accept": true }, { "label": "Reject", "accept": false } ]
-                    delegate: Rectangle {
-                        required property var modelData
-                        width: 86; height: 26
-                        radius: Theme.rounding.button
-                        color: answerHover.containsMouse ? Theme.widget.activeBackground : Theme.widget.hoverBackground
-                        Text {
-                            anchors.centerIn: parent
-                            text: Translation.tr(parent.modelData.label)
-                            color: Theme.widget.textColor
-                            font.family:    Theme.widget.fontFamily
-                            font.pixelSize: Theme.widget.fontSizeSmall
-                        }
-                        MouseArea {
-                            id: answerHover
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: { BluetoothService.answerPairing(parent.modelData.accept, code.text); code.text = ""; }
-                        }
-                    }
-                }
-            }
-        }
+        anchors.topMargin: visible ? 6 : 0
+        height: implicitHeight
     }
 
     // ── Error banner ──────────────────────────────────────────────────────────
@@ -180,13 +122,9 @@ Item {
                 model: BluetoothService.powered ? BluetoothService.devices : []
                 delegate: BluetoothListItem {
                     required property var modelData
-                    width:     parent ? parent.width : 0
-                    alias:     modelData.alias
-                    icon:      modelData.icon ?? ""
-                    connected: modelData.connected
-                    paired:    true
-                    battery:   modelData.battery ?? -1
-                    busy:      BluetoothService.busy === modelData.address
+                    width:  parent ? parent.width : 0
+                    device: modelData
+                    busy:   BluetoothService.busy === modelData.address
                     onActivated: modelData.connected ? BluetoothService.disconnect(modelData.address)
                                                      : BluetoothService.connect(modelData.address)
                     onForgetRequested: BluetoothService.forget(modelData.address)
@@ -194,7 +132,7 @@ Item {
             }
 
             Text {
-                visible: BluetoothService.powered && BluetoothService.discovered.length > 0
+                visible: BluetoothService.powered && root._inRange.length > 0
                 width: parent.width
                 text: Translation.tr("In range")
                 color: Theme.widget.textColorDim
@@ -205,21 +143,20 @@ Item {
             }
 
             Repeater {
-                model: BluetoothService.powered ? BluetoothService.discovered : []
+                model: BluetoothService.powered ? root._inRange : []
                 delegate: BluetoothListItem {
                     required property var modelData
-                    width:   parent ? parent.width : 0
-                    alias:   modelData.alias
-                    icon:    modelData.icon ?? ""
-                    paired:  false
-                    busy:    BluetoothService.busy === modelData.address
-                    onActivated: BluetoothService.pair(modelData.address)
+                    width:  parent ? parent.width : 0
+                    device: modelData
+                    busy:   BluetoothService.busy === modelData.address
+                    onActivated:       BluetoothService.pair(modelData.address)
+                    onCancelRequested: BluetoothService.cancelPairing(modelData.address)
                 }
             }
 
             Text {
                 visible: BluetoothService.powered && BluetoothService.devices.length === 0
-                         && BluetoothService.discovered.length === 0
+                         && root._inRange.length === 0
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: Translation.tr("Looking for devices…")
