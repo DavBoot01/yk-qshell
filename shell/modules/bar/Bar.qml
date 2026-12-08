@@ -14,6 +14,7 @@ import qs.modules.center
 import qs.modules.launcher
 import qs.modules.rightpanel
 import qs.modules.session
+import qs.modules.clipboard
 import qs.functions
 
 // Bar — three floating pill islands, content only.
@@ -201,7 +202,7 @@ BarContainer {
         }
     }
 
-    // ── Right pill: audio · wifi · bluetooth · battery · clock · tray ────────────
+    // ── Right pill: audio · wifi · bluetooth · clipboard · brightness · battery · clock · tray · power ─
     rightContent: Component {
         Row {
             id: rightRow
@@ -255,6 +256,21 @@ BarContainer {
                         connected: BluetoothService.connected.length
                         asking:    BluetoothService.pairing !== null || BluetoothService.offers.length > 0
                         progress:  BluetoothService.progress
+                    }
+                }
+            }
+
+            // Clipboard — the history in the middle of the screen; struck through while paused
+            BarChip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible:        ClipboardService.available
+                panelId:        "center-overlay"
+                panelContentId: "clipboard"
+                panelContent:   ClipboardMenu.content
+                content: Component {
+                    ClipboardWidget {
+                        available: ClipboardService.available
+                        paused:    ClipboardService.paused
                     }
                 }
             }

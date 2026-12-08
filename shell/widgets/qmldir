@@ -15,3 +15,4 @@ SensorsWidget    1.0 SensorsWidget.qml
 CircularGauge    1.0 CircularGauge.qml
 ScratchpadIndicator   1.0 ScratchpadIndicator.qml
 BrightnessWidget 1.0 BrightnessWidget.qml
+ClipboardWidget  1.0 ClipboardWidget.qml
