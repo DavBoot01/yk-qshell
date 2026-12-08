@@ -57,11 +57,14 @@ Rectangle {
                 onClicked: root.toggled()
             }
 
+            // In the tree, a child sits under its parent; a process shown only for what runs under it is dim.
+            readonly property int depth: root.proc.depth ?? 0
             Text {
                 id: name
-                anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                width: parent.width - 330
-                text: (root._stopped ? "󰏤 " : "") + root.proc.name
+                anchors { left: parent.left; leftMargin: Math.min(parent.depth, 12) * 14; verticalCenter: parent.verticalCenter }
+                width: parent.width - 330 - anchors.leftMargin
+                text: (parent.depth > 0 ? "└ " : "") + (root._stopped ? "󰏤 " : "") + root.proc.name
+                opacity: root.proc.context ? 0.45 : 1
                 color: root.proc.kernel_thread ? Theme.widget.textColorDim : Theme.widget.textColor
                 font.family: Theme.widget.fontFamily
                 font.pixelSize: Theme.widget.fontSizeSmall

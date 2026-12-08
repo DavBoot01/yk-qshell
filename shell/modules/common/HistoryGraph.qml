@@ -20,6 +20,7 @@ Canvas {
 
     onRevisionChanged: requestPaint()
     onSpanChanged: requestPaint()
+    onMaxChanged: requestPaint()
     onValuesChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()

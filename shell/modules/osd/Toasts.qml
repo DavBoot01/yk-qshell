@@ -19,6 +19,7 @@ import qs.modules.camera
 //   the power   plugged in, on battery, the battery full, low, critical; the profile changed
 //               (the occurrences of the Plugin power)
 //   the session the host woke (the Plugin session)
+//   the load    the CPU saturated, the memory low, for long enough (the occurrences of the Plugin hw-monitor)
 //   a level     the screen's light changed from a key, as a bar (Brightness.announced)
 //
 // A toast leaves after `timeout`, and stays while the pointer is on it; the battery critical stays until
@@ -151,6 +152,16 @@ PanelWindow {
         case "logs.entry.critical":
             win.offer("critical-" + (d ? d.cursor : ""), "󰀨", Translation.tr("A critical message in the journal"),
                       (d && d.unit ? d.unit + ": " : "") + ((d && d.line) || e.line || ""), 2, false, "health:logs")
+            break
+        case "hw.cpu.saturated":
+            win.offer("cpu-saturated", "󰻠", Translation.tr("The CPU is saturated"),
+                      Translation.tr("CPU at %1 for a while").arg(SystemStats.cpuTotal + "%")
+                      + " · " + Translation.tr("click to see it"), 1, false, "processes:cpu")
+            break
+        case "hw.memory.low":
+            win.offer("memory-low", "󰍛", Translation.tr("Memory is running low"),
+                      Translation.tr("%1 available").arg(Format.bytes(SystemStats.ramAvailableMiB * 1048576))
+                      + " · " + Translation.tr("click to see it"), 2, false, "processes:memory")
             break
         case "processes.cpu.hog":
         case "processes.memory.hog":

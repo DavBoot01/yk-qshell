@@ -20,6 +20,11 @@ import Quickshell.Io
 //   filesystems  — [{device, mountpoint, mountpoints, fstype, total, used, free, free_percent, read_only}],
 //                  while `usageWanted`
 //   busy         — the device a command is on, "" while none is
+//   disksIo      — [{device, read_bps, write_bps, read_iops, write_iops, busy_percent, in_flight}], each
+//                  whole disk — no partition, no device-mapper over one —, a reading every 2 s
+//   readBps, writeBps — their sum, bytes a second
+//   readHistory, writeHistory — the sums, the oldest first, kept five minutes from the shell's start;
+//                  ioSampled() after every reading. The arrays grow in place and do not notify
 //   lastError    — the last command's failure; `lastDone` its success
 //
 // ── Functions ─────────────────────────────────────────────────────────────────
@@ -42,6 +47,29 @@ Singleton {
     property bool usageWanted: false
 
     function initialize(): void {}
+
+    // ── Disk I/O ──────────────────────────────────────────────────────────────
+    // A partition is counted in its disk, and a device-mapper device in what it sits on: only whole disks
+    // are summed, so no byte counts twice.
+    readonly property var disksIo: {
+        const all = _io ? (_io.devices ?? []) : []
+        const name = d => d.device.replace("/dev/", "")
+        return all.filter(d => !name(d).startsWith("dm-")
+                               && !all.some(o => o !== d && name(d).startsWith(name(o))))
+    }
+    readonly property real readBps: disksIo.reduce((a, d) => a + (d.read_bps ?? 0), 0)
+    readonly property real writeBps: disksIo.reduce((a, d) => a + (d.write_bps ?? 0), 0)
+    readonly property int ioHistoryLength: 150
+    property var readHistory: []
+    property var writeHistory: []
+    signal ioSampled()
+    property var _io: null
+
+    function _keepIo(list: var, value: real): void {
+        list.push(value)
+        if (list.length > ioHistoryLength)
+            list.splice(0, list.length - ioHistoryLength)
+    }
 
     readonly property var drives: _snapshot ? (_snapshot.drives ?? []) : []
     readonly property var devices: _snapshot ? (_snapshot.devices ?? []) : []
@@ -170,5 +198,20 @@ Singleton {
         stream: "storage.usage"
         wanted: root.usageWanted
         onValue: v => root._usage = v
+    }
+
+    // Always flowing, so that the graphs show the minutes before they open: a read of /proc/diskstats
+    // every 2 s. The first reading has nothing to be measured from, and says no rates.
+    StreamJoin {
+        unit: root.unit
+        stream: "storage.io"
+        onValue: v => {
+            if (v.interval_ms === null || v.interval_ms === undefined)
+                return
+            root._io = v
+            root._keepIo(root.readHistory, root.readBps)
+            root._keepIo(root.writeHistory, root.writeBps)
+            root.ioSampled()
+        }
     }
 }

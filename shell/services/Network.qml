@@ -19,6 +19,10 @@ import Quickshell
 // Traffic  (raw bytes/s; format in the widget)
 //   rxBytesPerSec  — receive rate
 //   txBytesPerSec  — transmit rate
+//
+// History  (bytes/s, the oldest first, one reading every 2 s, kept five minutes from the shell's start)
+//   rxHistory, txHistory, historyLength; sampled() after every reading. The arrays grow in place and do
+//   not notify: a graph repaints on sampled().
 Singleton {
     id: root
 
@@ -44,6 +48,18 @@ Singleton {
     readonly property int rxBytesPerSec: _link && _link.rx_bytes_per_s !== null ? _link.rx_bytes_per_s : 0
     readonly property int txBytesPerSec: _link && _link.tx_bytes_per_s !== null ? _link.tx_bytes_per_s : 0
 
+    // ── History ───────────────────────────────────────────────────────────────
+    readonly property int historyLength: 150
+    property var rxHistory: []
+    property var txHistory: []
+    signal sampled()
+
+    function _keep(list: var, value: real): void {
+        list.push(value);
+        if (list.length > historyLength)
+            list.splice(0, list.length - historyLength);
+    }
+
     // ── Lifecycle ─────────────────────────────────────────────────────────────
     readonly property bool ready: _status !== null
     readonly property bool loading: !ready && error === ""
@@ -64,6 +80,11 @@ Singleton {
 
         unit: root.unit
         stream: "network.link"
-        onValue: v => root._link = v
+        onValue: v => {
+            root._link = v;
+            root._keep(root.rxHistory, v.rx_bytes_per_s ?? 0);
+            root._keep(root.txHistory, v.tx_bytes_per_s ?? 0);
+            root.sampled();
+        }
     }
 }

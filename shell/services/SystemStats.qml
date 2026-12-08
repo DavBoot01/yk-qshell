@@ -5,10 +5,11 @@ import QtQuick
 import Quickshell
 import Yoke.Interface
 
-// CPU and memory, from the unit hw-monitor of the shell's application: its streams hw.cpu and hw.memory,
-// one reading a second by default, and its question hw.snapshot for the present. Nothing here reads /proc.
+// CPU, memory and pressure, from the unit hw-monitor of the shell's application: its streams hw.cpu,
+// hw.memory and hw.pressure, one reading a second by default, and its question hw.snapshot for the present.
+// Nothing here reads /proc.
 //
-// It joins the present to what follows without a gap: it opens both deliveries, starts both streams, and
+// It joins the present to what follows without a gap: it opens the deliveries, starts the streams, and
 // only then asks the snapshot; frames arriving meanwhile are held, and those at or below the sequence the
 // snapshot states for their stream are dropped. On every attachment, the first or one after the Core came
 // back, it joins again.
@@ -24,9 +25,14 @@ import Yoke.Interface
 //                                                                   none since the shell started: what is
 //                                                                   shown is old; the seconds it is
 //   cpuFrequencies [MHz a core], cpuFrequencyMHz (their mean)       0 where the kernel has no cpufreq
+//   pressure {cpu, memory, io}                                      the share of the last ten seconds some
+//                                                                   task waited for each [0–100]; -1 where
+//                                                                   the kernel has no PSI
+//   load [1, 5, 15 minutes]
 //
 // ── History ───────────────────────────────────────────────────────────────────
 //   cpuHistory, coreHistory[core], ramHistory, swapHistory          [0–100], the oldest first
+//   pressureHistory {cpu, memory, io}                               [0–100], the oldest first
 //   historyLength                                                   readings kept: five minutes
 //   sampled()                                                       after every CPU reading
 //
@@ -46,7 +52,11 @@ Singleton {
     property var coreHistory: []
     property var ramHistory: []
     property var swapHistory: []
+    property var pressureHistory: ({ "cpu": [], "memory": [], "io": [] })
     signal sampled()
+
+    property var pressure: ({ "cpu": -1, "memory": -1, "io": -1 })
+    property var load: []
 
     function _keep(list: var, value: real): void {
         list.push(value)
@@ -95,24 +105,25 @@ Singleton {
     property bool _cpuSeen: false
     property bool _memorySeen: false
     // Per stream: frames held until the snapshot answers (null once joined), and the last sequence applied.
-    property var _held: ({ "hw.cpu": [], "hw.memory": [] })
+    readonly property var _streams: ({ "hw.cpu": "cpu", "hw.memory": "memory", "hw.pressure": "pressure" })
+    property var _held: ({ "hw.cpu": [], "hw.memory": [], "hw.pressure": [] })
     property var _applied: ({})
     property bool _joining: false
 
     function _join(): void {
-        if (_joining || !Yoke.attached || !cpu.open || !memory.open)
+        if (_joining || !Yoke.attached || !cpu.open || !memory.open || !pressureDelivery.open)
             return;
         _joining = true;
-        _held = { "hw.cpu": [], "hw.memory": [] };
+        _held = { "hw.cpu": [], "hw.memory": [], "hw.pressure": [] };
         _applied = {};
-        for (const stream of ["hw.cpu", "hw.memory"])
+        for (const stream in _streams)
             Yoke.link.startStream(unit, stream, null,
                                   refusal => console.warn("stats: " + stream + " not started: " + refusal.code));
         Yoke.link.ask(unit, "hw.snapshot", "", answer => {
             error = "";
             const present = Yoke.json(answer);
-            for (const stream of ["hw.cpu", "hw.memory"]) {
-                const value = present ? present[stream === "hw.cpu" ? "cpu" : "memory"] : null;
+            for (const stream in _streams) {
+                const value = present ? present[_streams[stream]] : null;
                 const at = value && value.sequence !== undefined ? value.sequence : 0;
                 if (value)
                     _show(stream, value);
@@ -166,6 +177,12 @@ Singleton {
             sorted.forEach((c, i) => _keep(coreHistory[i], c.usage_percent));
             _cpuSeen = true;
             sampled();
+        } else if (stream === "hw.pressure") {
+            const share = psi => psi && psi.available && psi.some_avg10 !== null && psi.some_avg10 !== undefined ? psi.some_avg10 : -1;
+            pressure = { "cpu": share(v.cpu), "memory": share(v.memory), "io": share(v.io) };
+            load = v.load ?? [];
+            for (const k of ["cpu", "memory", "io"])
+                _keep(pressureHistory[k], Math.max(0, pressure[k]));
         } else {
             ramTotalMiB = mib(v.total_bytes);
             ramUsedMiB = mib(v.used_bytes);
@@ -196,7 +213,7 @@ Singleton {
             if (unit !== root.unit)
                 return;
             root._joining = false;
-            for (const d of [cpu, memory]) {
+            for (const d of [cpu, memory, pressureDelivery]) {
                 d.active = false;
                 d.active = true;
             }
@@ -216,7 +233,7 @@ Singleton {
         onTriggered: {
             if (!Yoke.attached)
                 return;
-            for (const d of [cpu, memory]) {
+            for (const d of [cpu, memory, pressureDelivery]) {
                 if (d.open)
                     continue;
                 d.active = false;
@@ -245,5 +262,16 @@ Singleton {
         onOpenChanged: root._join()
         onEnded: root._ended()
         onFrame: frame => root._arrived("hw.memory", frame)
+    }
+
+    Delivery {
+        id: pressureDelivery
+
+        attachment: Yoke.link
+        unit: root.unit
+        stream: "hw.pressure"
+        onOpenChanged: root._join()
+        onEnded: root._ended()
+        onFrame: frame => root._arrived("hw.pressure", frame)
     }
 }

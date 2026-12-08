@@ -2,3 +2,4 @@ module qs.modules.processes
 singleton ProcessesMenu 1.0 ProcessesMenu.qml
 ProcessesPanel 1.0 ProcessesPanel.qml
 ProcessRow 1.0 ProcessRow.qml
+TrendBox 1.0 TrendBox.qml
