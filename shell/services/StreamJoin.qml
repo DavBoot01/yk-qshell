@@ -9,7 +9,8 @@ import Yoke.Interface
 // handed to `value`, in the order the unit counted them. On every attachment, the first or one after the
 // Core came back, it joins again; and when the unit's delivery ends — the unit restarted, or crashed — it
 // opens the delivery again, every second until the unit takes it, and joins again. When the unit
-// restarts, the Core stops its streams: it joins again then.
+// restarts, the Core stops its streams and leaves the delivery open but silent: it opens the delivery
+// again then, and joins again.
 //
 // `wanted` is followed once it settles: a flip and back in one turn of the event loop — a panel handing
 // over to another — changes nothing, and a stream stopped is started again only once the Core has said it
@@ -107,12 +108,15 @@ Item {
             join._stopping = false;
             join._join();
         }
+        // The delivery opened on the incarnation before is not ended by the Core, and nothing more comes
+        // through it: it is opened again, and joins again once open.
         function onUnitRestarted(unit: string): void {
             if (unit !== join.unit)
                 return;
             join._joining = false;
             join._started = false;
-            join._join();
+            delivery.active = false;
+            delivery.active = true;
         }
     }
 

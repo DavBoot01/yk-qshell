@@ -560,7 +560,10 @@ Singleton {
             root._chosen = false
             root._appliedAtStart = false
             root.readStatus()
-            root._start()
+            // The delivery opened on the incarnation before is left open but silent: it is opened again,
+            // and starts the stream once open.
+            delivery.active = false
+            delivery.active = true
         }
     }
 

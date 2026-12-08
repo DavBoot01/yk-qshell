@@ -87,10 +87,13 @@ Singleton {
             root._start();
             root._ask();
         }
+        // The delivery opened on the incarnation before is left open but silent: it is opened again, and
+        // starts the stream once open.
         function onUnitRestarted(unit: string): void {
             if (unit !== root.unit)
                 return;
-            root._start();
+            delivery.active = false;
+            delivery.active = true;
             root._ask();
         }
     }
@@ -103,6 +106,7 @@ Singleton {
         unit: root.unit
         stream: "calendar.upcoming"
         onOpenChanged: root._start()
+        onEnded: reopen.restart()
         onFrame: frame => {
             const v = Yoke.json(frame.payload);
             if (!v || (v.sequence !== undefined && v.sequence <= root._at))
@@ -117,6 +121,18 @@ Singleton {
                 if (!first)
                     root._ask();
             }
+        }
+    }
+
+    // A delivery that ended is opened again, every second while the attachment holds.
+    Timer {
+        id: reopen
+        interval: 1000
+        onTriggered: {
+            if (!Yoke.attached || delivery.open)
+                return;
+            delivery.active = false;
+            delivery.active = true;
         }
     }
 }
