@@ -28,3 +28,5 @@ singleton ProcessesService 1.0 ProcessesService.qml
 singleton HealthService 1.0 HealthService.qml
 singleton ContainersService 1.0 ContainersService.qml
 singleton CameraService 1.0 CameraService.qml
+singleton MediaService 1.0 MediaService.qml
+singleton ScreenService 1.0 ScreenService.qml

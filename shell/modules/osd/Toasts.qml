@@ -13,6 +13,9 @@ import qs.modules.health
 import qs.modules.processes
 import qs.modules.containers
 import qs.modules.camera
+import qs.modules.audio
+import qs.modules.media
+import qs.modules.screen
 
 // Toasts — what the system says as it happens, at the top of the focused monitor, under the bar:
 //
@@ -20,6 +23,11 @@ import qs.modules.camera
 //               (the occurrences of the Plugin power)
 //   the session the host woke (the Plugin session)
 //   the load    the CPU saturated, the memory low, for long enough (the occurrences of the Plugin hw-monitor)
+//   the microphone  an application began recording (AudioService.recordingApps)
+//   the screen  a still or a recording of the screen saved, a click opens it; one that failed (the
+//               occurrences of the Plugin screen)
+//   the media   a player that begins a track (the occurrence media.track.changed of the Plugin media), and
+//               the player after a media key (MediaService.announced); a click opens the bubble
 //   a level     the screen's light changed from a key, as a bar (Brightness.announced)
 //
 // A toast leaves after `timeout`, and stays while the pointer is on it; the battery critical stays until
@@ -91,6 +99,8 @@ PanelWindow {
         case "processes": ProcessesMenu.open(screen, view || "cpu"); break
         case "containers": ContainersMenu.open(screen, view || "containers"); break
         case "file": CameraService.openFile(action.slice(5)); break
+        case "mixer": Mixer.open(screen, view || "playback"); break
+        case "media": MediaBubble.openOn(screen?.name ?? ""); break
         }
     }
 
@@ -180,6 +190,27 @@ PanelWindow {
         case "containers.container.oom":
             win.offer("ctr-" + (d ? d.id : ""), "󰀨", Translation.tr("A container ran out of memory"), e.line || "", 2, false, "containers")
             break
+        case "screen.shot.saved":
+            // A still drawn on is told once kept (ScreenService.edited).
+            if (d && !ScreenService.edit)
+                win.offer("screen-saved", "󰹑", Translation.tr("Still saved"),
+                          d.path.split("/").pop() + (d.copied ? " · " + Translation.tr("on the clipboard") : "") + " · " + Translation.tr("click to open"),
+                          0, false, "file:" + d.path)
+            break
+        case "screen.recording.saved":
+            if (d)
+                win.offer("screen-saved", "󰕧", Translation.tr("Recording saved"),
+                          d.path.split("/").pop() + " · " + Translation.tr("click to open"), 0, false, "file:" + d.path)
+            break
+        case "screen.recording.failed":
+            win.offer("screen-failed", "󰀨", Translation.tr("The recording failed"), e.line || "", 1, false, "")
+            break
+        case "media.track.changed":
+            // A player that begins a track: not while the bubble shows it already.
+            if (!MediaBubble.opened && d)
+                win.offer("media", "󰝚", d.title || d.identity,
+                          [(d.artists ?? []).join(", "), d.identity].filter(s => s).join(" · "), 0, false, "media")
+            break
         case "session.woke":
             win.show("woke", "󰖨", Translation.tr("Welcome back"), Translation.tr("The computer woke from sleep"), 0, false, -1)
             break
@@ -189,6 +220,21 @@ PanelWindow {
     Connections {
         target: Yoke.link
         function onReceived(event: var): void { win._occurred(event) }
+    }
+
+    // An application that begins recording is told once, while it records; the ones recording when the
+    // shell starts are not.
+    property var _recorders: null
+    Connections {
+        target: AudioService
+        function onRecordingAppsChanged(): void {
+            const now = AudioService.recordingApps
+            if (win._recorders !== null)
+                for (const app of now.filter(a => !win._recorders.includes(a)))
+                    win.offer("mic-" + app, "󰍬", Translation.tr("The microphone is in use"),
+                              app + " · " + Translation.tr("click to see it"), 0, false, "mixer:recording")
+            win._recorders = now
+        }
     }
 
     // A still or a recording made: a click opens it. Not while the bubble shows it already.
@@ -202,6 +248,39 @@ PanelWindow {
         }
         function onFailed(kind: string, line: string): void {
             win.offer("camera-failed", "󰀨", Translation.tr(kind === "photo" ? "The still was not taken" : "The recording failed"), line, 1, false, "")
+        }
+    }
+
+    Connections {
+        target: ScreenService
+        function onShotTaken(path: string): void {
+            if (ScreenService.edit)
+                ScreenEditor.open(path)
+        }
+        function onEdited(path: string, changed: bool): void {
+            win.offer("screen-saved", "󰹑", Translation.tr("Still saved"),
+                      path.split("/").pop() + (ScreenService.copy ? " · " + Translation.tr("on the clipboard") : "") + " · " + Translation.tr("click to open"),
+                      0, false, "file:" + path)
+        }
+        function onFailed(line: string): void {
+            win.offer("screen-failed", "󰀨", Translation.tr("The screen was not taken"), line, 1, false, "")
+        }
+    }
+
+    // A media key: the player as it is once it has taken the key.
+    Connections {
+        target: MediaService
+        function onAnnounced(kind: string): void { mediaKey.restart() }
+    }
+    Timer {
+        id: mediaKey
+        interval: 350
+        onTriggered: {
+            const p = MediaService.player
+            if (!p || MediaBubble.opened)
+                return
+            win.offer("media", MediaService.playing ? "󰐊" : "󰏤", MediaService.title || p.identity,
+                      [MediaService.artist, p.identity].filter(s => s).join(" · "), 0, false, "media")
         }
     }
 

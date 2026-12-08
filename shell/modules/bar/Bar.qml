@@ -20,6 +20,8 @@ import qs.modules.storage
 import qs.modules.health
 import qs.modules.containers
 import qs.modules.camera
+import qs.modules.media
+import qs.modules.screen
 import qs.functions
 
 // Bar — three floating pill islands, content only.
@@ -172,6 +174,44 @@ BarContainer {
                 }
             }
 
+            // Media — the player at hand: whether it plays, and its track; a click, the bubble with its
+            // picture, its place in the track and its controls; a middle click plays or pauses
+            BarChip {
+                id: mediaChip
+                anchors.verticalCenter: parent.verticalCenter
+                visible:     MediaService.available
+                takesClick:  true
+                onClicked:   MediaBubble.open(mediaChip)
+                Component.onCompleted:   MediaBubble.register(mediaChip)
+                Component.onDestruction: MediaBubble.unregister(mediaChip)
+                content: Component {
+                    Row {
+                        spacing: 5
+                        TapHandler {
+                            acceptedButtons: Qt.MiddleButton
+                            onTapped: MediaService.playPause("")
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: MediaService.playing ? "󰐊" : "󰏤"
+                            color: MediaService.playing ? Theme.colors.primary : Theme.widget.textColorDim
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSize
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(implicitWidth, 180)
+                            text: MediaService.title !== "" ? MediaService.title
+                                : MediaService.player ? MediaService.player.identity : ""
+                            color: MediaService.playing ? Theme.widget.textColor : Theme.widget.textColorDim
+                            elide: Text.ElideRight
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                        }
+                    }
+                }
+            }
+
             // Camera — the cameras in the middle of the screen: the picture, which camera and how, its
             // controls; a right click, the bubble: a still, a recording. Lit while the camera is on; red,
             // with its time, while a recording is made; the countdown before one
@@ -203,6 +243,50 @@ BarContainer {
                             text: CameraService.countdown > 0 ? CameraService.countdown
                                 : CameraBubble.clock(CameraService.recordSeconds)
                             color: CameraService.countdown > 0 ? Theme.colors.primary : Theme.widget.colorCritical
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                            font.bold: true
+                        }
+                    }
+                }
+            }
+
+            // Screen — a click, the bubble: a still, a recording; a right click, a still of an area at once.
+            // Red, with its time, while a recording is made, and a click stops it; the countdown before one
+            BarChip {
+                id: screenChip
+                anchors.verticalCenter: parent.verticalCenter
+                visible:     ScreenService.ready
+                takesClick:  true
+                takesRightClick: true
+                onClicked: {
+                    if (ScreenService.recordingNow || ScreenService.countdown > 0)
+                        ScreenService.stopRecording()
+                    else
+                        ScreenBubble.open(screenChip)
+                }
+                onRightClicked: {
+                    ScreenService.setOption("target", "area")
+                    ScreenService.shot("")
+                }
+                Component.onCompleted:   ScreenBubble.register(screenChip)
+                Component.onDestruction: ScreenBubble.unregister(screenChip)
+                content: Component {
+                    Row {
+                        spacing: 4
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: ScreenService.recordingNow ? "󰑊" : "󰹑"
+                            color: ScreenService.recordingNow ? Theme.widget.colorCritical : Theme.widget.textColor
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSize
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: ScreenService.recordingNow || ScreenService.countdown > 0
+                            text: ScreenService.countdown > 0 ? ScreenService.countdown
+                                : ScreenBubble.clock(ScreenService.recordSeconds)
+                            color: ScreenService.countdown > 0 ? Theme.colors.primary : Theme.widget.colorCritical
                             font.family:    Theme.widget.fontFamily
                             font.pixelSize: Theme.widget.fontSizeSmall
                             font.bold: true
@@ -319,6 +403,8 @@ BarContainer {
                         outputForm: AudioService.outputForm
                         hasInput:   AudioService.hasInput
                         inputMuted: AudioService.inputMuted
+                        recording:  AudioService.recordingApps.length > 0
+                        level:      AudioService.outputLevel
                         onStepped:  steps => AudioService.stepVolume(steps)
                         onMuteToggled: AudioService.toggleMute()
                     }

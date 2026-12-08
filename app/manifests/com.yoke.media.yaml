@@ -1,0 +1,32 @@
+manifest: 1
+id: com.yoke.media
+protocol: 1
+streams:
+  - id: media.status
+commands:
+  - id: media.control
+  - id: media.seek
+  - id: media.volume.set
+queries:
+  - id: media.status
+occurrences:
+  - id: media.track.changed
+capabilities:
+  - name: query.media.status.answer
+    governs:
+      query: media.status
+  - name: command.media.control.accept
+    governs:
+      command: media.control
+  - name: command.media.seek.accept
+    governs:
+      command: media.seek
+  - name: command.media.volume.set.accept
+    governs:
+      command: media.volume.set
+  - name: stream.media.status.publish
+    governs:
+      stream: media.status
+  - name: event.media.track.changed.report
+    governs:
+      occurrence: media.track.changed

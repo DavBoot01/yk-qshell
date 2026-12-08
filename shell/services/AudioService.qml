@@ -8,8 +8,9 @@ import Quickshell
 //
 // The default output and input come from its stream and question audio.status, every change and none lost,
 // so a volume or a mute changed anywhere — a key, another mixer — shows at once. Every card, output and
-// input, and every application playing or recording, come from audio.devices and audio.streams, which flow
-// only while the audio page of the right panel or the mixer is open.
+// input come from audio.devices, which flows only while the audio page of the right panel or the mixer is
+// open; every application playing or recording from audio.streams, which always flows — it says only what
+// changes —, so that the bar shows whoever records from a microphone.
 //
 // A slider dragged asks for many volumes in a row: for each device or application, the one asked shows at
 // once, one command is in flight at a time, and only the last volume asked while it was is sent after it.
@@ -25,7 +26,10 @@ import Quickshell
 //   outputs / inputs — [{id, name, description, bus, form, volume_pct, mute, default, card, ports, port}],
 //              while the page or the mixer is open; a port is {index, name, description, available, priority}
 //   cards    — [{id, name, description, bus, profiles, profile}], idem; a profile is as a port
-//   playing / recording — [{id, application, binary, media, volume_pct, mute, output|input}], idem
+//   playing / recording — [{id, application, binary, media, volume_pct, mute, output|input}], always
+//   recordingApps — the names of the applications recording, each once: the microphone is in use
+//   outputLevel — the default output's peak, linear [0–1], about twenty times a second while an application
+//              plays (audio.output.level, measured on the output's monitor: never on a microphone); 0 else
 //   metering — the levels flow: while the mixer is open
 //   lastError — the last command's failure; "" when none
 //
@@ -66,6 +70,8 @@ Singleton {
     property var inputs: []
     property var cards: []
     property var _levels: ({})
+    property real outputLevel: 0
+    readonly property var recordingApps: Array.from(new Set(root.recording.map(r => r.application || r.binary || "?")))
     readonly property bool metering: root._mixer
     property var playing: []
     property var recording: []
@@ -233,7 +239,6 @@ Singleton {
     StreamJoin {
         unit: root.unit
         stream: "audio.streams"
-        wanted: root._wanted
         onValue: v => {
             root.playing = v.playing ?? [];
             root.recording = v.recording ?? [];
@@ -249,6 +254,15 @@ Singleton {
         onValue: v => root._levels = v.levels ?? {}
     }
     onMeteringChanged: if (!root.metering) root._levels = {}
+
+    StreamJoin {
+        unit: root.unit
+        stream: "audio.output.level"
+        question: ""
+        wanted: root.playing.length > 0
+        onValue: v => root.outputLevel = v.peak ?? 0
+        onWantedChanged: if (!wanted) root.outputLevel = 0
+    }
 
     // Should a node never come back to what was asked — another mixer moved it meanwhile — what it
     // reports speaks again once nothing is in flight for it.

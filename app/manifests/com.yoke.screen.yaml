@@ -1,0 +1,42 @@
+manifest: 1
+id: com.yoke.screen
+protocol: 1
+needs:
+  - display
+streams:
+  - id: screen.status
+commands:
+  - id: screen.shot
+  - id: screen.record.start
+  - id: screen.record.stop
+queries:
+  - id: screen.status
+occurrences:
+  - id: screen.shot.saved
+  - id: screen.recording.saved
+  - id: screen.recording.failed
+capabilities:
+  - name: query.screen.status.answer
+    governs:
+      query: screen.status
+  - name: command.screen.shot.accept
+    governs:
+      command: screen.shot
+  - name: command.screen.record.start.accept
+    governs:
+      command: screen.record.start
+  - name: command.screen.record.stop.accept
+    governs:
+      command: screen.record.stop
+  - name: stream.screen.status.publish
+    governs:
+      stream: screen.status
+  - name: event.screen.shot.saved.report
+    governs:
+      occurrence: screen.shot.saved
+  - name: event.screen.recording.saved.report
+    governs:
+      occurrence: screen.recording.saved
+  - name: event.screen.recording.failed.report
+    governs:
+      occurrence: screen.recording.failed

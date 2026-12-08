@@ -24,6 +24,8 @@ import qs.modules.processes
 import qs.modules.health
 import qs.modules.containers
 import qs.modules.camera
+import qs.modules.media
+import qs.modules.screen
 
 ShellRoot {
     id: root
@@ -180,6 +182,47 @@ ShellRoot {
             function images(): void { ContainersMenu.open(ContainersMenu.focusedScreen(), "images") }
         }
 
+        // ── Screen IPC ────────────────────────────────────────────────────────
+        // A still or a recording, for the keys (Hyprland, hyprland.lua):
+        //   hl.bind("Print", hl.dsp.exec_cmd("qs ipc -p <shell> call screen shot area"))
+        //   qs ipc call screen shot <screen|area|all> | record <screen|area|all> | stop | bubble
+        // "screen" is the screen Hyprland has focused. A record while one is made stops it.
+        IpcHandler {
+            target: "screen"
+            function shot(target: string): void {
+                ScreenService.setOption("target", target || "screen")
+                ScreenService.shot(CameraMenu.focusedScreen()?.name ?? "")
+            }
+            function record(target: string): void {
+                if (ScreenService.recordingNow) {
+                    ScreenService.stopRecording()
+                    return
+                }
+                ScreenService.setOption("target", target || "screen")
+                ScreenService.startRecording(CameraMenu.focusedScreen()?.name ?? "")
+            }
+            function stop(): void { ScreenService.stopRecording() }
+            function bubble(): string { return ScreenBubble.openOn(CameraMenu.focusedScreen()?.name ?? "") }
+        }
+
+        // ── Media IPC ─────────────────────────────────────────────────────────
+        // The player at hand, for the keys (Hyprland, hyprland.lua):
+        //   hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("qs ipc -p <shell> call media playPause"))
+        //   qs ipc call media playPause | next | previous | stop | bubble
+        // A key's change shows the player for a moment.
+        IpcHandler {
+            target: "media"
+            function playPause(): void { MediaService.playPause(""); MediaService.announced("play-pause") }
+            function next(): void { MediaService.next(""); MediaService.announced("next") }
+            function previous(): void { MediaService.previous(""); MediaService.announced("previous") }
+            function stop(): void { MediaService.stop("") }
+            function bubble(): string { return MediaBubble.openOn(CameraMenu.focusedScreen()?.name ?? "") }
+            function status(): string {
+                const p = MediaService.player
+                return p ? p.identity + " · " + p.status + " · " + MediaService.title + " · " + MediaService.artist : "no player"
+            }
+        }
+
         // A look through the camera in the middle of the screen:
         //   qs ipc call camera open | view <camera|basic|exposure|color|advanced|profiles>
         //   qs ipc call camera apply <profile> | save <name> | profiles
@@ -261,6 +304,8 @@ ShellRoot {
         DesktopOverlay.initialize()
         Wallpapers.initialize()
         AudioService.initialize()
+        MediaService.initialize()
+        ScreenService.initialize()
         WiFiService.initialize()
         BluetoothService.initialize()
         Notifications.initialize()

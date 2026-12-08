@@ -26,6 +26,10 @@ Item {
     property string outputForm: ""
     property bool   hasInput:   false
     property bool   inputMuted: false
+    // An application records: the microphone is red, with a dot.
+    property bool   recording:  false
+    // The output's peak [0–1]: a thin meter under the volume, while something plays.
+    property real   level:      0
 
     signal stepped(int steps)
     signal muteToggled()
@@ -34,6 +38,29 @@ Item {
 
     implicitWidth:  row.implicitWidth
     implicitHeight: row.implicitHeight
+
+    // The meter: the peak heard as loudness — its square root —, rising at once and falling slowly.
+    property real _shown: 0
+    onLevelChanged: {
+        const v = Math.sqrt(Math.max(0, Math.min(1, root.level)))
+        if (v >= root._shown)
+            root._shown = v
+    }
+    Timer {
+        interval: 50
+        repeat: true
+        running: root._shown > 0
+        onTriggered: root._shown = Math.max(0, root._shown - 0.04)
+    }
+    Rectangle {
+        anchors { left: row.left; bottom: parent.bottom; bottomMargin: -3 }
+        visible: root._shown > 0.01 && !root.muted
+        height: 2
+        radius: 1
+        width: row.width * root._shown
+        color: root._shown > 0.95 ? Theme.widget.colorCritical : Theme.colors.primary
+        opacity: 0.8
+    }
 
     // One notch is 120 eighths of a degree; a touchpad sends less at a time.
     property real _wheel: 0
@@ -104,14 +131,23 @@ Item {
 
         // Microphone — the default input, crossed out when muted
         Text {
-            visible:        root.hasInput
+            id: mic
+            visible:        root.hasInput || root.recording
             text:           root.inputMuted ? "󰍭" : "󰍬"
-            color:          root.inputMuted ? Theme.colors.primary : Theme.widget.textColor
+            color:          root.recording && !root.inputMuted ? Theme.widget.colorCritical
+                          : root.inputMuted ? Theme.colors.primary : Theme.widget.textColor
             font.family:    Theme.widget.fontFamily
             font.pixelSize: Theme.widget.fontSize
             anchors.verticalCenter: parent.verticalCenter
 
             Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
+
+            Rectangle {
+                visible: root.recording
+                anchors { right: parent.right; top: parent.top; rightMargin: -2; topMargin: 1 }
+                width: 5; height: 5; radius: 2.5
+                color: Theme.widget.colorCritical
+            }
         }
     }
 }

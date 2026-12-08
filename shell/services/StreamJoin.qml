@@ -16,7 +16,9 @@ import Yoke.Interface
 // over to another — changes nothing, and a stream stopped is started again only once the Core has said it
 // stopped, so a stop and a start never cross on the way.
 //
-// A stream whose values carry no sequence is not joined: each frame is handed on as it comes.
+// A stream whose values carry no sequence is not joined: each frame is handed on as it comes. A stream
+// with no question to state its present — a meter's, whose sample is stale by the next — sets `question`
+// to "": nothing is asked, and every frame is handed on from the start.
 //
 //   StreamJoin { unit: "power"; stream: "power.status"; onValue: v => … }
 Item {
@@ -24,7 +26,7 @@ Item {
 
     required property string unit
     required property string stream
-    // The question that states the present; by default the stream's own name.
+    // The question that states the present; by default the stream's own name; "" for none.
     property string question: stream
     property string payload: "{}"
     // While false the stream is stopped and nothing is asked: a stream the shell shows only in a panel
@@ -53,6 +55,10 @@ Item {
         Yoke.link.startStream(unit, stream, null, refusal => {
             error = unit + " did not start " + stream + ": " + refusal.code;
         });
+        if (question === "") {
+            _held = null;
+            return;
+        }
         Yoke.link.ask(unit, question, payload, answer => {
             const present = Yoke.json(answer);
             if (!present)

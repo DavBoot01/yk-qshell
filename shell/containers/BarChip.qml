@@ -58,6 +58,10 @@ Item {
     property bool takesRightClick: false
     signal rightClicked()
 
+    // A left click the chip handles itself (a bubble), in place of a panel: emitted only where it says so.
+    property bool takesClick: false
+    signal clicked()
+
     // True when this chip's panel slot is currently the active one.
     readonly property bool panelActive: panelContent !== null
         && PanelManager.activePanelId   === root.panelId
@@ -114,7 +118,7 @@ Item {
     // Enabled only when a PanelManager panel is wired.
     MouseArea {
         anchors.fill: parent
-        enabled:      root.panelContent !== null
+        enabled:      root.panelContent !== null || root.takesClick
         cursorShape:  Qt.PointingHandCursor
         hoverEnabled: true
         acceptedButtons: root.takesRightClick ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
@@ -126,6 +130,10 @@ Item {
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
                 root.rightClicked()
+                return
+            }
+            if (root.takesClick) {
+                root.clicked()
                 return
             }
             PanelManager.toggle(root.panelId, root.panelContentId, root.panelContent, root._resolvedScreen)

@@ -29,7 +29,7 @@ units:
     kind: plugin
     plugin: com.yoke.audio
     exec: components/plugins/audio
-    digest: sha256:b3396eeabb9f426b19447aba9719c6aba6468ec60e95dc4bae274223e5619684
+    digest: sha256:7d6b4ef3a3c66892663d11d6e3306decb42e8fd6d529920313e2e3396d22a298
   sensors:
     kind: plugin
     plugin: com.yoke.sensors
@@ -120,6 +120,16 @@ units:
     bind:
       camera: /dev/video0
     args: ["--device", "${bind.camera}", "--format", "mjpeg", "--size", "640x480", "--fps", "30", "--preview-fps", "15"]
+  media:
+    kind: plugin
+    plugin: com.yoke.media
+    exec: components/plugins/media
+    digest: sha256:17707b58ae026224c2d1bbdead5f9787dd59c9d4f03a50c47a0f6db8c3fad897
+  screen:
+    kind: plugin
+    plugin: com.yoke.screen
+    exec: components/plugins/screen
+    digest: sha256:ef7b8ad0c0197ef992198189296cbfea9791a9d9295d85961925e9b0ecd73a02
 channels:
   shell:
     transport: local

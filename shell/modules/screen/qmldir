@@ -1,0 +1,3 @@
+module qs.modules.screen
+singleton ScreenBubble 1.0 ScreenBubble.qml
+singleton ScreenEditor 1.0 ScreenEditor.qml
