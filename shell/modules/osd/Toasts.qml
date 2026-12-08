@@ -7,6 +7,11 @@ import Quickshell.Wayland
 
 import qs.themes
 import qs.services
+import qs.modules.common
+import qs.modules.storage
+import qs.modules.health
+import qs.modules.processes
+import qs.modules.containers
 
 // Toasts — what the system says as it happens, at the top of the focused monitor, under the bar:
 //
@@ -38,19 +43,29 @@ PanelWindow {
     implicitHeight: Math.max(1, column.implicitHeight)
     visible: toasts.count > 0
 
-    // {key, glyph, title, line, level (0 info, 1 warn, 2 critical), sticky, value (-1 or 0–100)}
+    // {key, glyph, title, line, level (0 info, 1 warn, 2 critical), sticky, value (-1 or 0–100), action}
     ListModel { id: toasts }
 
     function show(key: string, glyph: string, title: string, line: string, level: int, sticky: bool, value: int): void {
+        win.offer(key, glyph, title, line, level, sticky, "")
+        if (value >= 0)
+            for (let i = 0; i < toasts.count; i++)
+                if (toasts.get(i).key === key)
+                    toasts.setProperty(i, "value", value)
+    }
+
+    // A toast a click acts on: `action` names the manager it opens ("storage", "storage:space", …).
+    function offer(key: string, glyph: string, title: string, line: string, level: int, sticky: bool, action: string): void {
         if (Notifications.dnd && level < 1)
             return
+        const t = { "key": key, "glyph": glyph, "title": title, "line": line, "level": level, "sticky": sticky, "value": -1, "action": action, "born": Date.now() }
         for (let i = 0; i < toasts.count; i++) {
             if (toasts.get(i).key === key) {
-                toasts.set(i, { "key": key, "glyph": glyph, "title": title, "line": line, "level": level, "sticky": sticky, "value": value, "born": Date.now() })
+                toasts.set(i, t)
                 return
             }
         }
-        toasts.insert(0, { "key": key, "glyph": glyph, "title": title, "line": line, "level": level, "sticky": sticky, "value": value, "born": Date.now() })
+        toasts.insert(0, t)
         while (toasts.count > 4)
             toasts.remove(toasts.count - 1)
     }
@@ -61,6 +76,18 @@ PanelWindow {
                 toasts.remove(i)
                 return
             }
+        }
+    }
+
+    // What a click on a toast with an action opens.
+    function _act(action: string): void {
+        const [what, view] = action.split(":")
+        const screen = StorageMenu.focusedScreen()
+        switch (what) {
+        case "storage": StorageMenu.open(screen, view || "drives"); break
+        case "health": HealthMenu.open(screen, view || "services"); break
+        case "processes": ProcessesMenu.open(screen, view || "cpu"); break
+        case "containers": ContainersMenu.open(screen, view || "containers"); break
         }
     }
 
@@ -92,6 +119,53 @@ PanelWindow {
         case "power.profile.changed":
             win.show("profile", d && d.profile === "power-saver" ? "󰌪" : d && d.profile === "performance" ? "󰓅" : "󰾅",
                      Translation.tr("Power profile"), d ? d.profile : (e.line || ""), 0, false, -1)
+            break
+        case "storage.drive.added":
+            if (d && (d.removable || (StorageService.drive(d.drive) && StorageService.isRemovable(StorageService.drive(d.drive)))))
+                win.offer("drive-" + d.drive, "󰕓", Translation.tr("Drive plugged in"),
+                          [d.vendor, d.model].filter(s => s).join(" ") + (d.size ? " · " + Format.capacity(d.size) : "")
+                          + " · " + Translation.tr("click to open"), 0, false, "storage")
+            break
+        case "storage.drive.removed":
+            win.dismiss("drive-" + (d ? d.drive : ""))
+            if (d && d.mounted)
+                win.offer("drive-gone", "󰀦", Translation.tr("Drive removed while in use"),
+                          [d.vendor, d.model].filter(s => s).join(" ") + " · " + Translation.tr("unmount or eject it before unplugging it"), 1, false, "")
+            break
+        case "storage.space.low":
+            win.offer("space-low", "󰋩", Translation.tr("Little space left"), e.line || "", 1, false, "storage:space")
+            break
+        case "storage.drive.failing":
+            win.offer("drive-failing", "󰀨", Translation.tr("A drive is failing"),
+                      (e.line || "") + " · " + Translation.tr("copy what matters off it"), 2, true, "storage:health")
+            break
+        case "storage.job.finished":
+            win.offer("storage-job", d && d.failed ? "󰀨" : "󰄬", Translation.tr("Storage"), (d && d.line) || e.line || "", d && d.failed ? 1 : 0, false, "storage")
+            break
+        case "services.unit.failed":
+            win.offer("unit-failed-" + (d ? d.unit : ""), "󰀦", Translation.tr("A service failed"),
+                      (d && d.unit ? d.unit : e.line || "") + " · " + Translation.tr("click to see it"), 1, false, "health:services")
+            break
+        case "logs.entry.critical":
+            win.offer("critical-" + (d ? d.cursor : ""), "󰀨", Translation.tr("A critical message in the journal"),
+                      (d && d.unit ? d.unit + ": " : "") + ((d && d.line) || e.line || ""), 2, false, "health:logs")
+            break
+        case "processes.cpu.hog":
+        case "processes.memory.hog":
+            win.offer(e.occurrence, e.occurrence === "processes.cpu.hog" ? "󰻠" : "󰍛",
+                      Translation.tr(e.occurrence === "processes.cpu.hog" ? "A process is using a lot of CPU" : "A process is using a lot of memory"),
+                      (e.line || "") + " · " + Translation.tr("click to see it"), 1, false,
+                      e.occurrence === "processes.cpu.hog" ? "processes:cpu" : "processes:memory")
+            break
+        case "containers.container.exited":
+            if (e.severity >= 30)
+                win.offer("ctr-" + (d ? d.id : ""), "󰡨", Translation.tr("A container stopped with an error"), e.line || "", 1, false, "containers")
+            break
+        case "containers.container.unhealthy":
+            win.offer("ctr-" + (d ? d.id : ""), "󰡨", Translation.tr("A container is unhealthy"), e.line || "", 1, false, "containers")
+            break
+        case "containers.container.oom":
+            win.offer("ctr-" + (d ? d.id : ""), "󰀨", Translation.tr("A container ran out of memory"), e.line || "", 2, false, "containers")
             break
         case "session.woke":
             win.show("woke", "󰖨", Translation.tr("Welcome back"), Translation.tr("The computer woke from sleep"), 0, false, -1)
@@ -138,6 +212,7 @@ PanelWindow {
                 required property int level
                 required property bool sticky
                 required property int value
+                required property string action
                 required property double born
 
                 width: column.width
@@ -216,7 +291,12 @@ PanelWindow {
                     id: hover
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: win.dismiss(card.key)
+                    cursorShape: card.action !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        if (card.action !== "")
+                            win._act(card.action)
+                        win.dismiss(card.key)
+                    }
                 }
             }
         }

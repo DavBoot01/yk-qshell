@@ -19,6 +19,11 @@ import qs.modules.session
 import qs.modules.osd
 import qs.modules.clipboard
 import qs.modules.network
+import qs.modules.storage
+import qs.modules.processes
+import qs.modules.health
+import qs.modules.containers
+import qs.modules.camera
 
 ShellRoot {
     id: root
@@ -138,6 +143,49 @@ ShellRoot {
             function pause(): void { ClipboardService.pause(!ClipboardService.paused) }
         }
 
+        // The storage manager in the middle of the screen:
+        //   qs ipc call storage open | drives | space | health
+        IpcHandler {
+            target: "storage"
+            function open(): void { StorageMenu.toggle(StorageMenu.focusedScreen()) }
+            function drives(): void { StorageMenu.open(StorageMenu.focusedScreen(), "drives") }
+            function space(): void { StorageMenu.open(StorageMenu.focusedScreen(), "space") }
+            function health(): void { StorageMenu.open(StorageMenu.focusedScreen(), "health") }
+        }
+
+        // The processes in the middle of the screen:
+        //   qs ipc call processes open | cpu | memory
+        IpcHandler {
+            target: "processes"
+            function open(): void { ProcessesMenu.toggle(ProcessesMenu.focusedScreen()) }
+            function cpu(): void { ProcessesMenu.open(ProcessesMenu.focusedScreen(), "cpu") }
+            function memory(): void { ProcessesMenu.open(ProcessesMenu.focusedScreen(), "memory") }
+        }
+
+        // The services and the journal in the middle of the screen:
+        //   qs ipc call health open | services | logs
+        IpcHandler {
+            target: "health"
+            function open(): void { HealthMenu.toggle(HealthMenu.focusedScreen()) }
+            function services(): void { HealthMenu.open(HealthMenu.focusedScreen(), "services") }
+            function logs(): void { HealthMenu.open(HealthMenu.focusedScreen(), "logs") }
+        }
+
+        // The containers and images in the middle of the screen:
+        //   qs ipc call containers open | images
+        IpcHandler {
+            target: "containers"
+            function open(): void { ContainersMenu.toggle(ContainersMenu.focusedScreen()) }
+            function images(): void { ContainersMenu.open(ContainersMenu.focusedScreen(), "images") }
+        }
+
+        // A look through the camera in the middle of the screen:
+        //   qs ipc call camera open
+        IpcHandler {
+            target: "camera"
+            function open(): void { CameraMenu.toggle(CameraMenu.focusedScreen()) }
+        }
+
         // The session menu in the middle of the screen, and its actions straight from a key:
         //   qs ipc call session menu
         //   qs ipc call session lock | suspend | keepAwake
@@ -173,6 +221,9 @@ ShellRoot {
         Battery.initialize()
         Brightness.initialize()
         SessionService.initialize()
+        StorageService.initialize()
+        HealthService.initialize()
+        ContainersService.initialize()
         ClipboardService.initialize()
         NetworkSettings.initialize()
         TrayService.initialize()

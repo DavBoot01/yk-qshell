@@ -1,0 +1,3 @@
+module qs.modules.camera
+singleton CameraMenu 1.0 CameraMenu.qml
+CameraPanel 1.0 CameraPanel.qml

@@ -23,3 +23,8 @@ singleton Brightness   1.0 Brightness.qml
 singleton SessionService 1.0 SessionService.qml
 singleton ClipboardService 1.0 ClipboardService.qml
 singleton NetworkSettings 1.0 NetworkSettings.qml
+singleton StorageService 1.0 StorageService.qml
+singleton ProcessesService 1.0 ProcessesService.qml
+singleton HealthService 1.0 HealthService.qml
+singleton ContainersService 1.0 ContainersService.qml
+singleton CameraService 1.0 CameraService.qml

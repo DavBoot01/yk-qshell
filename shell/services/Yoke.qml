@@ -26,8 +26,12 @@ Singleton {
 
     // A payload read as JSON; null, said once on the console, when it is not.
     function json(bytes): var {
+        const text = attachment.text(bytes);
+        // An occurrence with no detail carries none: nothing to say of it.
+        if (text === "")
+            return null;
         try {
-            return JSON.parse(attachment.text(bytes));
+            return JSON.parse(text);
         } catch (e) {
             console.warn("yoke: a payload is not JSON: " + e);
             return null;

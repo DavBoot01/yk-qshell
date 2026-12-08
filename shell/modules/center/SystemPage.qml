@@ -3,12 +3,18 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.themes
 import qs.services
+import qs.modules.bluetooth
+import qs.modules.processes
+import qs.modules.storage
+import qs.modules.health
+import qs.modules.containers
 
 // SystemPage — CPU and RAM detail view.
 //
 // CPU: total percentage, per-core mini bars.
 // RAM: used/total percentage + GiB detail. Swap shown when present.
 // Colors adapt to load: warn (>70%) and critical (>90%) thresholds.
+// Below, the managers in the middle of the screen: processes, disks, services and journal, containers.
 Item {
     id: root
 
@@ -239,6 +245,27 @@ Item {
 
                     Behavior on width { NumberAnimation { duration: Theme.animation.duration } }
                 }
+            }
+        }
+
+        // ── The managers ──────────────────────────────────────────────────────
+        Flow {
+            width:   parent.width
+            spacing: 6
+            PillButton { glyph: "󰍛"; text: "Processes"; onClicked: ProcessesMenu.open(ProcessesMenu.focusedScreen()) }
+            PillButton { glyph: "󰋊"; text: "Disks"; onClicked: StorageMenu.open(StorageMenu.focusedScreen(), "drives") }
+            PillButton {
+                glyph: HealthService.failed.length > 0 ? "󰀦" : "󰒓"
+                text: HealthService.failed.length > 0 ? Translation.tr("Services") + " · " + HealthService.failed.length : "Services"
+                on: HealthService.failed.length > 0
+                onClicked: HealthMenu.open(HealthMenu.focusedScreen(), "services")
+            }
+            PillButton { glyph: "󰌱"; text: "Journal"; onClicked: HealthMenu.open(HealthMenu.focusedScreen(), "logs") }
+            PillButton {
+                visible: ContainersService.reachable
+                glyph: "󰡨"
+                text: "Containers"
+                onClicked: ContainersMenu.open(ContainersMenu.focusedScreen(), "containers")
             }
         }
     }

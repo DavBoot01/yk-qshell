@@ -15,6 +15,9 @@ import qs.modules.launcher
 import qs.modules.rightpanel
 import qs.modules.session
 import qs.modules.clipboard
+import qs.modules.storage
+import qs.modules.health
+import qs.modules.containers
 import qs.functions
 
 // Bar — three floating pill islands, content only.
@@ -256,6 +259,91 @@ BarContainer {
                         connected: BluetoothService.connected.length
                         asking:    BluetoothService.pairing !== null || BluetoothService.offers.length > 0
                         progress:  BluetoothService.progress
+                    }
+                }
+            }
+
+            // A failed unit — shown while one has failed: a warning and how many; a click opens the services
+            BarChip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible:        HealthService.failed.length > 0
+                panelId:        "center-overlay"
+                panelContentId: "health"
+                panelContent:   HealthMenu.content
+                content: Component {
+                    Row {
+                        spacing: 4
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "󰀦"
+                            color: Theme.widget.colorWarn
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSize
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: HealthService.failed.length
+                            color: Theme.widget.colorWarn
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                        }
+                    }
+                }
+            }
+
+            // Containers — shown while one runs: the glyph and how many; a click opens them
+            BarChip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible:        ContainersService.running > 0
+                panelId:        "center-overlay"
+                panelContentId: "containers"
+                panelContent:   ContainersMenu.content
+                content: Component {
+                    Row {
+                        spacing: 4
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "󰡨"
+                            color: Theme.widget.textColor
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSize
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: ContainersService.running
+                            color: Theme.widget.textColorDim
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                        }
+                    }
+                }
+            }
+
+            // Storage — shown while a drive is plugged in: its glyph, and how many; a click opens the manager
+            BarChip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible:        StorageService.removable.length > 0
+                panelId:        "center-overlay"
+                panelContentId: "storage"
+                panelContent:   StorageMenu.content
+                content: Component {
+                    Row {
+                        spacing: 4
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: StorageMenu.glyph(StorageService.removable[0] ?? null)
+                            color: StorageService.removable.some(d => d.failing) ? Theme.widget.colorCritical : Theme.widget.textColor
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSize
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: StorageService.removable.length > 1
+                            text: StorageService.removable.length
+                            color: Theme.widget.textColorDim
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                        }
                     }
                 }
             }

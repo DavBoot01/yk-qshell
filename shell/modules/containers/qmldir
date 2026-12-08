@@ -1,0 +1,5 @@
+module qs.modules.containers
+singleton ContainersMenu 1.0 ContainersMenu.qml
+ContainersPanel 1.0 ContainersPanel.qml
+ContainerRow 1.0 ContainerRow.qml
+ImageRow 1.0 ImageRow.qml
