@@ -8,7 +8,7 @@ units:
     kind: plugin
     plugin: com.yoke.hw-monitor
     exec: components/plugins/hw-monitor
-    digest: sha256:a6016533782968c1e2e96526dd87e543cbe2d1a848e1dc896ded923addd4f133
+    digest: sha256:9adc5dd7221ff3f8d269ca9c1028d4062a84f572e773eec49573fba165f161bc
   power:
     kind: plugin
     plugin: com.yoke.power

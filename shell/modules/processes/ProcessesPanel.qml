@@ -11,7 +11,10 @@ import qs.modules.bluetooth
 // ProcessesPanel — the host's processes, in the middle of the screen (ProcessesMenu, contentId "processes"),
 // as a task manager has them:
 //
-//   above    the host at a glance: CPU, memory and swap as bars, the load, the tasks and how long it has run
+//   above    the host over time, as btop has it: the CPU — its usage, its clock, its temperature — as a graph,
+//            memory and swap as graphs, the load, the tasks and how long it has run; and beside them each
+//            core, its graph, its usage and its clock. The graphs span one, two or five minutes, kept by
+//            SystemStats from the shell's start (the Plugin hw-monitor)
 //   then     the search, the order — CPU, memory, name, pid — and whether only this account's are shown
 //   below    the processes, the busiest first: a click opens one, to its whole and to what can be done to it
 //
@@ -21,8 +24,8 @@ FocusScope {
     id: root
     focus: true
 
-    readonly property real preferredWidth: 820
-    readonly property real preferredHeight: 680
+    readonly property real preferredWidth: 1180
+    readonly property real preferredHeight: 880
 
     readonly property var s: ProcessesService.summary
     readonly property real _memTotal: s ? s.memory.total_bytes : 1
@@ -69,76 +72,238 @@ FocusScope {
         }
     }
 
-    // ── The host at a glance ──────────────────────────────────────────────────
-    Row {
+    // ── The host over time, as btop has it ────────────────────────────────────
+    // The seconds the graphs span; the readings come from SystemStats, one a second, kept five minutes.
+    property int span: ProcessesMenu.span
+    property int _rev: 0
+    Connections {
+        target: SystemStats
+        function onSampled(): void { root._rev++ }
+    }
+
+    function _ink(pct: real): color {
+        return pct >= 90 ? Theme.widget.colorCritical : pct >= 70 ? Theme.widget.colorWarn : Theme.widget.textColor
+    }
+    function _ghz(mhz: int): string { return (mhz / 1000).toFixed(1) }
+
+    Item {
         id: glance
         anchors { top: parent.top; left: parent.left; right: parent.right }
-        spacing: 14
+        height: 286
 
-        Repeater {
-            model: [
-                { "k": "CPU", "v": root.s ? root.s.cpu_percent / 100 : 0,
-                  "t": root.s ? Format.percent(root.s.cpu_percent) + " · " + root.s.ncpu + " " + Translation.tr("cores") : "" },
-                { "k": "Memory", "v": root._memUsed / root._memTotal,
-                  "t": root.s ? Format.bytes(root._memUsed) + " / " + Format.bytes(root._memTotal) : "" },
-                { "k": "Swap", "v": root.s && root.s.swap && root.s.swap.total_bytes > 0 ? root._swapUsed / root.s.swap.total_bytes : 0,
-                  "t": root.s && root.s.swap && root.s.swap.total_bytes > 0 ? Format.bytes(root._swapUsed) + " / " + Format.bytes(root.s.swap.total_bytes) : Translation.tr("none") }
-            ]
-            delegate: Column {
-                required property var modelData
-                width: (glance.width - 3 * glance.spacing) / 4
-                spacing: 4
+        // ── The CPU, the memory, the swap ────────────────────────────────────
+        Item {
+            id: cpuBox
+            anchors { top: parent.top; left: parent.left; bottom: parent.bottom }
+            width: Math.round(parent.width * 0.57)
+
+            Item {
+                id: cpuHead
+                anchors { top: parent.top; left: parent.left; right: parent.right }
+                height: 26
                 Row {
-                    width: parent.width
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                    spacing: 10
                     Text {
-                        id: key
-                        text: Translation.tr(parent.parent.modelData.k)
+                        anchors.baseline: total.baseline
+                        text: "CPU"
                         color: Theme.widget.textColorDim
                         font.family: Theme.widget.fontFamily
                         font.pixelSize: Theme.widget.fontSizeSmall
                         font.bold: true
                     }
                     Text {
-                        width: parent.width - key.width
-                        horizontalAlignment: Text.AlignRight
-                        text: parent.parent.modelData.t
-                        color: Theme.widget.textColor
+                        id: total
+                        text: SystemStats.cpuTotal + "%"
+                        color: root._ink(SystemStats.cpuTotal)
                         font.family: Theme.widget.fontFamily
-                        font.pixelSize: Theme.widget.fontSizeSmall - 1
-                        elide: Text.ElideLeft
+                        font.pixelSize: Theme.widget.fontSize + 4
+                        font.bold: true
+                    }
+                    DimText {
+                        anchors.baseline: total.baseline
+                        text: [SystemStats.cpuFrequencyMHz > 0 ? root._ghz(SystemStats.cpuFrequencyMHz) + " GHz" : "",
+                               Sensors.cpuCelsius >= 0 ? Sensors.cpuCelsius + " °C" : "",
+                               SystemStats.coreCount + " " + Translation.tr("cores")].filter(t => t).join("  ·  ")
+                        color: Sensors.cpu && Sensors.cpu.level === "critical" ? Theme.widget.colorCritical
+                             : Sensors.cpu && Sensors.cpu.level === "high" ? Theme.widget.colorWarn : Theme.widget.textColorDim
                     }
                 }
-                Meter {
-                    width: parent.width
-                    height: 8
-                    value: parent.modelData.v
-                    warn: 0.7
-                    critical: 0.9
+                Segments {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    options: [{ "id": 60, "label": "1m" }, { "id": 120, "label": "2m" }, { "id": 300, "label": "5m" }]
+                    current: root.span
+                    onChosen: id => ProcessesMenu.span = id
                 }
+            }
+
+            Rectangle {
+                id: cpuFrame
+                anchors { top: cpuHead.bottom; topMargin: 6; left: parent.left; right: parent.right }
+                height: 136
+                radius: Theme.rounding.button
+                color: Theme.widget.subtleBackground
+                clip: true
+                HistoryGraph {
+                    anchors { fill: parent; margins: 2 }
+                    values: SystemStats.cpuHistory
+                    span: root.span
+                    revision: root._rev
+                }
+                DimText { anchors { top: parent.top; left: parent.left; margins: 4 } text: "100"; opacity: 0.6 }
+                DimText { anchors { bottom: parent.bottom; right: parent.right; margins: 4 } text: "−" + (root.span >= 120 ? root.span / 60 + "m" : root.span + "s"); opacity: 0.6 }
+            }
+
+            // Memory and swap, each its graph.
+            Row {
+                id: memRow
+                anchors { top: cpuFrame.bottom; topMargin: 10; left: parent.left; right: parent.right }
+                spacing: 12
+                Repeater {
+                    model: [
+                        { "k": "Memory", "pct": SystemStats.ramUsedPercent, "h": "ram",
+                          "t": root.s ? Format.bytes(root._memUsed) + " / " + Format.bytes(root._memTotal) : SystemStats.ramUsedMiB + " MiB" },
+                        { "k": "Swap", "pct": SystemStats.swapUsedPercent, "h": "swap",
+                          "t": root.s && root.s.swap && root.s.swap.total_bytes > 0 ? Format.bytes(root._swapUsed) + " / " + Format.bytes(root.s.swap.total_bytes) : Translation.tr("none") }
+                    ]
+                    delegate: Column {
+                        id: mem
+                        required property var modelData
+                        width: (memRow.width - memRow.spacing) / 2
+                        spacing: 3
+                        Item {
+                            width: parent.width
+                            height: memKey.implicitHeight
+                            Text {
+                                id: memKey
+                                text: Translation.tr(mem.modelData.k) + "  " + mem.modelData.pct + "%"
+                                color: root._ink(mem.modelData.pct)
+                                font.family: Theme.widget.fontFamily
+                                font.pixelSize: Theme.widget.fontSizeSmall
+                                font.bold: true
+                            }
+                            DimText {
+                                anchors { right: parent.right; left: memKey.right; leftMargin: 8; baseline: memKey.baseline }
+                                horizontalAlignment: Text.AlignRight
+                                text: mem.modelData.t
+                                elide: Text.ElideLeft
+                            }
+                        }
+                        Rectangle {
+                            width: parent.width
+                            height: 44
+                            radius: Theme.rounding.button
+                            color: Theme.widget.subtleBackground
+                            clip: true
+                            HistoryGraph {
+                                anchors { fill: parent; margins: 2 }
+                                values: mem.modelData.h === "ram" ? SystemStats.ramHistory : SystemStats.swapHistory
+                                span: root.span
+                                revision: root._rev
+                                grid: false
+                            }
+                        }
+                    }
+                }
+            }
+
+            DimText {
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                elide: Text.ElideRight
+                text: root.s ? [Translation.tr("Load") + " " + root.s.load.map(l => l.toFixed(2)).join(" "),
+                                root.s.tasks.total + " " + Translation.tr("tasks") + ", " + root.s.tasks.running + " " + Translation.tr("running")
+                                + (root.s.tasks.zombie > 0 ? ", " + root.s.tasks.zombie + " zombie" : ""),
+                                Translation.tr("Up") + " " + Format.span(root.s.uptime_s)].join("   ·   ") : ""
             }
         }
 
-        Column {
-            width: (glance.width - 3 * glance.spacing) / 4
-            spacing: 2
-            Text {
-                text: root.s ? Translation.tr("Load") + "  " + root.s.load.map(l => l.toFixed(2)).join("  ") : ""
-                color: Theme.widget.textColor
-                font.family: Theme.widget.fontFamily
-                font.pixelSize: Theme.widget.fontSizeSmall - 1
+        // ── Each core ────────────────────────────────────────────────────────
+        Item {
+            id: coresBox
+            anchors { top: parent.top; right: parent.right; bottom: parent.bottom; left: cpuBox.right; leftMargin: 18 }
+
+            Item {
+                id: coresHead
+                anchors { top: parent.top; left: parent.left; right: parent.right }
+                height: 26
+                Text {
+                    id: coresKey
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                    text: Translation.tr("Cores")
+                    color: Theme.widget.textColorDim
+                    font.family: Theme.widget.fontFamily
+                    font.pixelSize: Theme.widget.fontSizeSmall
+                    font.bold: true
+                }
+                DimText {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    visible: SystemStats.cpuFrequencies.length > 0 && SystemStats.cpuFrequencyMHz > 0
+                    text: Translation.tr("busiest") + " C" + SystemStats.cpuCores.indexOf(Math.max(...SystemStats.cpuCores))
+                          + "  ·  " + Translation.tr("fastest") + " " + root._ghz(Math.max(...SystemStats.cpuFrequencies)) + " GHz"
+                }
             }
-            Text {
-                text: root.s ? root.s.tasks.total + " " + Translation.tr("tasks") + ", " + root.s.tasks.running + " " + Translation.tr("running")
-                               + (root.s.tasks.zombie > 0 ? ", " + root.s.tasks.zombie + " zombie" : "") : ""
-                color: Theme.widget.textColorDim
-                font.family: Theme.widget.fontFamily
-                font.pixelSize: Theme.widget.fontSizeSmall - 1
-            }
-            Text {
-                text: root.s ? Translation.tr("Up") + " " + Format.span(root.s.uptime_s) : ""
-                color: Theme.widget.textColorDim
-                font.family: Theme.widget.fontFamily
-                font.pixelSize: Theme.widget.fontSizeSmall - 1
+
+            Grid {
+                id: cores
+                anchors { top: coresHead.bottom; topMargin: 6; left: parent.left; right: parent.right; bottom: parent.bottom }
+                readonly property int n: SystemStats.coreCount
+                columns: n > 24 ? 3 : n > 8 ? 2 : 1
+                readonly property int rowsCount: Math.max(1, Math.ceil(n / columns))
+                columnSpacing: 14
+                rowSpacing: 4
+                readonly property real cellW: (width - (columns - 1) * columnSpacing) / columns
+                readonly property real cellH: Math.min(30, (height - (rowsCount - 1) * rowSpacing) / rowsCount)
+                flow: Grid.TopToBottom
+                rows: rowsCount
+
+                Repeater {
+                    model: SystemStats.coreCount
+                    delegate: Item {
+                        id: core
+                        required property int index
+                        readonly property int pct: SystemStats.cpuCores[core.index] ?? 0
+                        readonly property int mhz: SystemStats.cpuFrequencies[core.index] ?? 0
+                        width: cores.cellW
+                        height: cores.cellH
+                        DimText {
+                            id: coreName
+                            width: 30
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "C" + core.index
+                        }
+                        Rectangle {
+                            anchors { left: coreName.right; right: corePct.left; rightMargin: 6; top: parent.top; bottom: parent.bottom; topMargin: 2; bottomMargin: 2 }
+                            radius: 3
+                            color: Theme.widget.subtleBackground
+                            clip: true
+                            HistoryGraph {
+                                anchors { fill: parent; margins: 1 }
+                                values: SystemStats.coreHistory[core.index] ?? []
+                                span: root.span
+                                revision: root._rev
+                                grid: false
+                            }
+                        }
+                        Text {
+                            id: corePct
+                            anchors { right: coreMhz.left; verticalCenter: parent.verticalCenter }
+                            width: 38
+                            horizontalAlignment: Text.AlignRight
+                            text: core.pct + "%"
+                            color: root._ink(core.pct)
+                            font.family: Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall - 1
+                            font.bold: core.pct >= 70
+                        }
+                        DimText {
+                            id: coreMhz
+                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            width: core.mhz > 0 ? 34 : 0
+                            horizontalAlignment: Text.AlignRight
+                            text: core.mhz > 0 ? root._ghz(core.mhz) : ""
+                        }
+                    }
+                }
             }
         }
     }

@@ -20,12 +20,36 @@ import Yoke.Interface
 //   ramCachedMiB (Cached + Buffers, as my-qshell counted it), ramBuffersMiB,
 //   swapTotalMiB, swapUsedMiB, swapFreeMiB                          MiB
 //   ready                                                           both figures arrived at least once
+//   cpuFrequencies [MHz a core], cpuFrequencyMHz (their mean)       0 where the kernel has no cpufreq
+//
+// ── History ───────────────────────────────────────────────────────────────────
+//   cpuHistory, coreHistory[core], ramHistory, swapHistory          [0–100], the oldest first
+//   historyLength                                                   readings kept: five minutes
+//   sampled()                                                       after every CPU reading
+//
+// Kept from the shell's start, whether a graph shows them or not, so that a graph opened shows the minutes
+// before it. The arrays grow in place and do not notify: a graph repaints on sampled().
 Singleton {
     id: root
 
     readonly property string unit: "hw-monitor"
 
     property int cpuTotal: 0
+    property var cpuFrequencies: []
+    property int cpuFrequencyMHz: 0
+
+    readonly property int historyLength: 300
+    property var cpuHistory: []
+    property var coreHistory: []
+    property var ramHistory: []
+    property var swapHistory: []
+    signal sampled()
+
+    function _keep(list: var, value: real): void {
+        list.push(value)
+        if (list.length > historyLength)
+            list.splice(0, list.length - historyLength)
+    }
     property var cpuCores: []
     property int coreCount: 0
 
@@ -111,7 +135,16 @@ Singleton {
             const cores = v.cores.slice().sort((a, b) => a.core_index - b.core_index).map(c => Math.round(c.usage_percent));
             cpuCores = cores;
             coreCount = cores.length;
+            const sorted = v.cores.slice().sort((a, b) => a.core_index - b.core_index);
+            const freqs = sorted.map(c => c.frequency_mhz ?? 0);
+            cpuFrequencies = freqs;
+            cpuFrequencyMHz = freqs.length > 0 ? Math.round(freqs.reduce((a, b) => a + b, 0) / freqs.length) : 0;
+            _keep(cpuHistory, v.aggregate_usage_percent);
+            if (coreHistory.length !== sorted.length)
+                coreHistory = sorted.map(() => []);
+            sorted.forEach((c, i) => _keep(coreHistory[i], c.usage_percent));
             _cpuSeen = true;
+            sampled();
         } else {
             ramTotalMiB = mib(v.total_bytes);
             ramUsedMiB = mib(v.used_bytes);
@@ -124,6 +157,8 @@ Singleton {
             swapUsedMiB = mib(v.swap_used_bytes);
             swapFreeMiB = mib(v.swap_free_bytes);
             swapUsedPercent = v.swap_total_bytes > 0 ? Math.round(v.swap_used_bytes / v.swap_total_bytes * 100) : 0;
+            _keep(ramHistory, v.usage_percent);
+            _keep(swapHistory, v.swap_total_bytes > 0 ? 100 * v.swap_used_bytes / v.swap_total_bytes : 0);
             _memorySeen = true;
         }
     }

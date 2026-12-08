@@ -5,3 +5,6 @@ Banner 1.0 Banner.qml
 Meter 1.0 Meter.qml
 SearchBox 1.0 SearchBox.qml
 Caption 1.0 Caption.qml
+Segments 1.0 Segments.qml
+HistoryGraph 1.0 HistoryGraph.qml
+DimText 1.0 DimText.qml

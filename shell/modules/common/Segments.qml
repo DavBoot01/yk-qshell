@@ -5,7 +5,8 @@ import QtQuick
 import qs.themes
 import qs.services
 
-// Segments — a choice among a few, side by side, small: the camera bubble's delays and encoders.
+// Segments — a choice among a few, side by side, small: the camera bubble's delays and encoders, the
+// processes' time span.
 //
 // Props: options [{id, label, enabled?}] (labels translated here), current
 // Emits: chosen(id)

@@ -525,5 +525,8 @@
   "Recording saved": "Recording saved",
   "The still was not taken": "The still was not taken",
   "The recording failed": "The recording failed",
-  "The recording stopped": "The recording stopped"
+  "The recording stopped": "The recording stopped",
+  "Cores": "Cores",
+  "busiest": "busiest",
+  "fastest": "fastest"
 }

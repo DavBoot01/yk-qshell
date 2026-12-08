@@ -525,5 +525,8 @@
   "Recording saved": "Video salvato",
   "The still was not taken": "La foto non è stata scattata",
   "The recording failed": "La registrazione non è riuscita",
-  "The recording stopped": "La registrazione si è interrotta"
+  "The recording stopped": "La registrazione si è interrotta",
+  "Cores": "Core",
+  "busiest": "il più carico",
+  "fastest": "il più veloce"
 }

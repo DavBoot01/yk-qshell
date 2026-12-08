@@ -14,6 +14,9 @@ Singleton {
 
     readonly property Component content: Component { ProcessesPanel {} }
 
+    // The seconds the panel's graphs span: 60, 120 or 300.
+    property int span: 120
+
     readonly property bool opened: PanelManager.activePanelId === "center-overlay" && PanelManager.activeContentId === "processes"
 
     function toggle(screen): void {
