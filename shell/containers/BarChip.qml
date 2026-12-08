@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import QtQuick.Effects
 
 import qs.themes
@@ -52,6 +53,11 @@ Item {
     property string    panelContentId: ""
     property Component panelContent:   null
 
+    // A right click: what the chip offers beside its panel (a bubble, a menu); emitted only where the chip
+    // says it takes one.
+    property bool takesRightClick: false
+    signal rightClicked()
+
     // True when this chip's panel slot is currently the active one.
     readonly property bool panelActive: panelContent !== null
         && PanelManager.activePanelId   === root.panelId
@@ -59,7 +65,9 @@ Item {
 
     // Screen of the window hosting this chip (the per-screen bar window),
     // so overlays open only on the screen where the click happened.
-    readonly property var _resolvedScreen: root.Window.window?.screen ?? null
+    // Quickshell's own attached window, whose screen is a ShellScreen, as the panels take it; Qt's
+    // Window.window gives a QScreen, which a panel cannot take, and the panel stayed on the first screen.
+    readonly property var _resolvedScreen: root.QsWindow.window?.screen ?? null
 
     implicitWidth:  contentLoader.implicitWidth  + horizontalPadding * 2
     implicitHeight: contentLoader.implicitHeight
@@ -109,12 +117,17 @@ Item {
         enabled:      root.panelContent !== null
         cursorShape:  Qt.PointingHandCursor
         hoverEnabled: true
+        acceptedButtons: root.takesRightClick ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
 
         property bool _hovered: false
         onEntered: _hovered = true
         onExited:  _hovered = false
 
-        onClicked: {
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) {
+                root.rightClicked()
+                return
+            }
             PanelManager.toggle(root.panelId, root.panelContentId, root.panelContent, root._resolvedScreen)
         }
 

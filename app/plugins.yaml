@@ -179,12 +179,12 @@ plugins:
     arch: x86_64
     digest: sha256:2676e3df73093f2e2ea2f4ec61de3685943e1d3a090f7a409a23bb9cc8cf14f4
     taken: 2026-12-08T14:43:06Z
-  - id: com.yoke.video-simple
+  - id: com.yoke.camera
     unit: camera
-    source: https://github.com/yoke-project/yoke-plugin-video-simple
-    tag: v0.1.0
-    commit: 2a2417d6e86dab0c1cbfa1e861e7748df95c93dc
-    clean: true
+    source: /code/yoke-ws/yoke-plugin-camera
+    tag: null
+    commit: ad3e71eab0ec10c21cf4ed5883c62f772f3de948
+    clean: false
     arch: x86_64
-    digest: sha256:8dd80bca9847ccc05136e8da8ec456b44d5263dca8cfd2314e9300925ddd2b17
-    taken: 2026-12-08T15:06:27Z
+    digest: sha256:ee8884cf8dbe01b85f7f4e9a3891cfc28c2696915f00242e983e96b46e9d8b97
+    taken: 2026-12-08T16:23:50Z

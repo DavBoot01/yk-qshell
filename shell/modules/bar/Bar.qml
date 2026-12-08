@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 import qs
 import qs.themes
@@ -18,6 +19,7 @@ import qs.modules.clipboard
 import qs.modules.storage
 import qs.modules.health
 import qs.modules.containers
+import qs.modules.camera
 import qs.functions
 
 // Bar — three floating pill islands, content only.
@@ -35,7 +37,7 @@ import qs.functions
 // content Component child.
 //
 // ── IPC ───────────────────────────────────────────────────────────────────────
-// Panels can be toggled from the compositor (opens on the first screen):
+// Panels can be toggled from the compositor (opens on the focused screen):
 //   qs ipc call panels toggle <clock|system|sensors|network|audio|wifi|bluetooth|power>
 //   qs ipc call panels close
 // The launcher, in the middle of the screen (Hyprland: bind = SUPER, SPACE, exec, …):
@@ -73,7 +75,9 @@ BarContainer {
         target: "panels"
 
         function toggle(name: string): void {
-            const screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
+            // On the monitor Hyprland has focused, as every other panel opened from a key.
+            const screen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
+                ?? (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
             switch (name) {
             case "system":
             case "sensors":
@@ -95,7 +99,7 @@ BarContainer {
         function close(): void { PanelManager.close() }
     }
 
-    // ── Left pill: app launcher + virtual desktops + scratchpads────────────────────────────
+    // ── Left pill: app launcher + virtual desktops + scratchpads + storage + camera + clipboard
     leftContent: Component {
         Row {
             spacing: Theme.bar.itemSpacing
@@ -130,6 +134,74 @@ BarContainer {
                 visible: VirtualDesktops.available && VirtualDesktops.scratchpads.length > 0
                 content: Component {
                     ScratchpadIndicator {}
+                }
+            }
+
+            // Storage — always there: a disk, and how many removable drives are plugged in; a click opens the
+            // disks manager, a right click the drives in a bubble, each unmounted with one click
+            BarChip {
+                id: storageChip
+                anchors.verticalCenter: parent.verticalCenter
+                visible:         StorageService.drives.length > 0
+                panelId:         "center-overlay"
+                panelContentId:  "storage"
+                panelContent:    StorageMenu.content
+                takesRightClick: true
+                onRightClicked:  StorageBubble.open(storageChip)
+                Component.onCompleted:   StorageBubble.register(storageChip)
+                Component.onDestruction: StorageBubble.unregister(storageChip)
+                content: Component {
+                    Row {
+                        spacing: 4
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "󰋊"
+                            color: StorageService.drives.some(d => d.failing) ? Theme.widget.colorCritical : Theme.widget.textColor
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSize
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: StorageService.removable.length > 0
+                            text: StorageService.removable.length
+                            color: Theme.colors.primary
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                        }
+                    }
+                }
+            }
+
+            // Camera — the cameras in the middle of the screen: the picture, which camera and how, its
+            // controls; lit while the camera is on
+            BarChip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible:        CameraService.devices.length > 0 || CameraService.camera !== null
+                panelId:        "center-overlay"
+                panelContentId: "camera"
+                panelContent:   CameraMenu.content
+                content: Component {
+                    Text {
+                        text: "󰄀"
+                        color: CameraService.live ? Theme.colors.primary : Theme.widget.textColor
+                        font.family:    Theme.widget.fontFamily
+                        font.pixelSize: Theme.widget.fontSize
+                    }
+                }
+            }
+
+            // Clipboard — the history in the middle of the screen; struck through while paused
+            BarChip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible:        ClipboardService.available
+                panelId:        "center-overlay"
+                panelContentId: "clipboard"
+                panelContent:   ClipboardMenu.content
+                content: Component {
+                    ClipboardWidget {
+                        available: ClipboardService.available
+                        paused:    ClipboardService.paused
+                    }
                 }
             }
         }
@@ -205,7 +277,7 @@ BarContainer {
         }
     }
 
-    // ── Right pill: audio · wifi · bluetooth · clipboard · brightness · battery · clock · tray · power ─
+    // ── Right pill: audio · wifi · bluetooth · failed units · containers · brightness · battery · clock · tray · power ─
     rightContent: Component {
         Row {
             id: rightRow
@@ -315,50 +387,6 @@ BarContainer {
                             font.family:    Theme.widget.fontFamily
                             font.pixelSize: Theme.widget.fontSizeSmall
                         }
-                    }
-                }
-            }
-
-            // Storage — shown while a drive is plugged in: its glyph, and how many; a click opens the manager
-            BarChip {
-                anchors.verticalCenter: parent.verticalCenter
-                visible:        StorageService.removable.length > 0
-                panelId:        "center-overlay"
-                panelContentId: "storage"
-                panelContent:   StorageMenu.content
-                content: Component {
-                    Row {
-                        spacing: 4
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: StorageMenu.glyph(StorageService.removable[0] ?? null)
-                            color: StorageService.removable.some(d => d.failing) ? Theme.widget.colorCritical : Theme.widget.textColor
-                            font.family:    Theme.widget.fontFamily
-                            font.pixelSize: Theme.widget.fontSize
-                        }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: StorageService.removable.length > 1
-                            text: StorageService.removable.length
-                            color: Theme.widget.textColorDim
-                            font.family:    Theme.widget.fontFamily
-                            font.pixelSize: Theme.widget.fontSizeSmall
-                        }
-                    }
-                }
-            }
-
-            // Clipboard — the history in the middle of the screen; struck through while paused
-            BarChip {
-                anchors.verticalCenter: parent.verticalCenter
-                visible:        ClipboardService.available
-                panelId:        "center-overlay"
-                panelContentId: "clipboard"
-                panelContent:   ClipboardMenu.content
-                content: Component {
-                    ClipboardWidget {
-                        available: ClipboardService.available
-                        paused:    ClipboardService.paused
                     }
                 }
             }

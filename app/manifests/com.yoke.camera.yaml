@@ -1,0 +1,49 @@
+manifest: 1
+id: com.yoke.camera
+protocol: 1
+needs:
+  - device:camera
+streams:
+  - id: camera.frames
+    tolerates_loss: true
+    max_frame: 4194304
+  - id: camera.preview
+    tolerates_loss: true
+    max_frame: 6291456
+commands:
+  - id: camera.select
+  - id: camera.control.set
+  - id: camera.control.reset
+  - id: camera.controls.apply
+queries:
+  - id: camera.status
+  - id: camera.devices
+  - id: camera.controls
+capabilities:
+  - name: query.camera.status.answer
+    governs:
+      query: camera.status
+  - name: query.camera.devices.answer
+    governs:
+      query: camera.devices
+  - name: query.camera.controls.answer
+    governs:
+      query: camera.controls
+  - name: command.camera.select.accept
+    governs:
+      command: camera.select
+  - name: command.camera.control.set.accept
+    governs:
+      command: camera.control.set
+  - name: command.camera.control.reset.accept
+    governs:
+      command: camera.control.reset
+  - name: command.camera.controls.apply.accept
+    governs:
+      command: camera.controls.apply
+  - name: stream.camera.frames.publish
+    governs:
+      stream: camera.frames
+  - name: stream.camera.preview.publish
+    governs:
+      stream: camera.preview

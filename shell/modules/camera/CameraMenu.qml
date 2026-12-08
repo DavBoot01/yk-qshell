@@ -7,15 +7,18 @@ import Quickshell.Hyprland
 
 import qs.services
 
-// CameraMenu — a look through the camera, in CenterOverlay ("center-overlay", contentId "camera"): to see how
-// one looks before a call, from the audio page or `qs ipc call camera open`. The camera is on only while
-// it is open.
+// CameraMenu — the cameras, in CenterOverlay ("center-overlay", contentId "camera"): the picture, which
+// camera and how it captures, and its controls; from the bar's camera chip or `qs ipc call camera open`.
+// The camera is on only while it is open.
 Singleton {
     id: root
 
     readonly property Component content: Component { CameraPanel {} }
 
     readonly property bool opened: PanelManager.activePanelId === "center-overlay" && PanelManager.activeContentId === "camera"
+
+    // "camera" | "basic" | "exposure" | "color" | "advanced" | "profiles"
+    property string view: "camera"
 
     function toggle(screen): void {
         if (root.opened)
@@ -24,7 +27,9 @@ Singleton {
             root.open(screen)
     }
 
-    function open(screen): void {
+    function open(screen, view): void {
+        if (view)
+            root.view = view
         PanelManager.open("center-overlay", "camera", root.content, screen ?? root.focusedScreen())
     }
 

@@ -5,8 +5,6 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.bluetooth
-import qs.modules.camera
 
 // MixerPanel — the whole of the audio, in the middle of the screen (Mixer, contentId "mixer"), in the five
 // views a mixer has:
@@ -23,7 +21,7 @@ FocusScope {
     id: root
     focus: true
 
-    readonly property real preferredWidth: 700
+    readonly property real preferredWidth: 640
     readonly property real preferredHeight: Math.max(360, Math.min(680,
         scroll.y + list.implicitHeight + 4))
 
@@ -55,7 +53,7 @@ FocusScope {
     // ── Header: the views ─────────────────────────────────────────────────────
     Row {
         id: header
-        anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: -(cameraButton.width + 8) / 2 }
+        anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
         height: 34
         spacing: 4
 
@@ -113,14 +111,6 @@ FocusScope {
                 }
             }
         }
-    }
-
-    // The camera, to see oneself before a call.
-    PillButton {
-        id: cameraButton
-        anchors { verticalCenter: header.verticalCenter; right: parent.right }
-        glyph: "󰄀"
-        onClicked: CameraMenu.open(CameraMenu.focusedScreen())
     }
 
     // ── Error banner ──────────────────────────────────────────────────────────

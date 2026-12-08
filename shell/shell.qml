@@ -144,13 +144,14 @@ ShellRoot {
         }
 
         // The storage manager in the middle of the screen:
-        //   qs ipc call storage open | drives | space | health
+        //   qs ipc call storage open | drives | space | health | bubble (the drives in a bubble at the bar)
         IpcHandler {
             target: "storage"
             function open(): void { StorageMenu.toggle(StorageMenu.focusedScreen()) }
             function drives(): void { StorageMenu.open(StorageMenu.focusedScreen(), "drives") }
             function space(): void { StorageMenu.open(StorageMenu.focusedScreen(), "space") }
             function health(): void { StorageMenu.open(StorageMenu.focusedScreen(), "health") }
+            function bubble(): string { return StorageBubble.openOn(StorageMenu.focusedScreen()?.name ?? "") }
         }
 
         // The processes in the middle of the screen:
@@ -180,10 +181,26 @@ ShellRoot {
         }
 
         // A look through the camera in the middle of the screen:
-        //   qs ipc call camera open
+        //   qs ipc call camera open | view <camera|basic|exposure|color|advanced|profiles>
+        //   qs ipc call camera apply <profile> | save <name> | profiles
         IpcHandler {
             target: "camera"
             function open(): void { CameraMenu.toggle(CameraMenu.focusedScreen()) }
+            function view(name: string): void { CameraMenu.open(CameraMenu.focusedScreen(), name) }
+            // A profile of the camera captured, by its name: before a call, from a key or a script.
+            function apply(name: string): string {
+                if (!CameraService.profiles.some(p => p.name === name))
+                    return "no profile " + name + " for " + (CameraService.camera?.name ?? "the camera")
+                CameraService.applyProfile(name)
+                return "applying " + name
+            }
+            function save(name: string): string {
+                if (CameraService.controls.length === 0)
+                    return "the controls are not read yet: open the camera once"
+                CameraService.saveProfile(name)
+                return "saved " + name
+            }
+            function profiles(): string { return CameraService.profiles.map(p => p.name + (p.atLogin ? " (at start)" : "")).join("\n") }
         }
 
         // The session menu in the middle of the screen, and its actions straight from a key:
@@ -222,6 +239,7 @@ ShellRoot {
         Brightness.initialize()
         SessionService.initialize()
         StorageService.initialize()
+        CameraService.initialize()
         HealthService.initialize()
         ContainersService.initialize()
         ClipboardService.initialize()

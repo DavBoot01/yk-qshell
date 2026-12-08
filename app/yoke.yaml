@@ -114,12 +114,12 @@ units:
     digest: sha256:2676e3df73093f2e2ea2f4ec61de3685943e1d3a090f7a409a23bb9cc8cf14f4
   camera:
     kind: plugin
-    plugin: com.yoke.video-simple
+    plugin: com.yoke.camera
     exec: components/plugins/camera
-    digest: sha256:8dd80bca9847ccc05136e8da8ec456b44d5263dca8cfd2314e9300925ddd2b17
+    digest: sha256:ee8884cf8dbe01b85f7f4e9a3891cfc28c2696915f00242e983e96b46e9d8b97
     bind:
       camera: /dev/video0
-    args: ["--device", "${bind.camera}", "--format", "mjpeg", "--size", "640x480", "--fps", "15"]
+    args: ["--device", "${bind.camera}", "--format", "mjpeg", "--size", "640x480", "--fps", "30", "--preview-fps", "15"]
 channels:
   shell:
     transport: local
