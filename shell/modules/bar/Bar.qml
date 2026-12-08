@@ -13,6 +13,7 @@ import qs.containers
 import qs.modules.center
 import qs.modules.launcher
 import qs.modules.rightpanel
+import qs.modules.session
 import qs.functions
 
 // Bar — three floating pill islands, content only.
@@ -31,7 +32,7 @@ import qs.functions
 //
 // ── IPC ───────────────────────────────────────────────────────────────────────
 // Panels can be toggled from the compositor (opens on the first screen):
-//   qs ipc call panels toggle <clock|system|sensors|network|audio|wifi|bluetooth>
+//   qs ipc call panels toggle <clock|system|sensors|network|audio|wifi|bluetooth|power>
 //   qs ipc call panels close
 // The launcher, in the middle of the screen (Hyprland: bind = SUPER, SPACE, exec, …):
 //   qs ipc call launcher toggle     the favourites, typing goes on in every application
@@ -79,6 +80,7 @@ BarContainer {
             case "wifi":
             case "bluetooth":
             case "clock":
+            case "power":
                 PanelManager.toggle("side-right", name, bar._rightPanelContent, screen)
                 break
             default:
@@ -219,6 +221,7 @@ BarContainer {
                         hasInput:   AudioService.hasInput
                         inputMuted: AudioService.inputMuted
                         onStepped:  steps => AudioService.stepVolume(steps)
+                        onMuteToggled: AudioService.toggleMute()
                     }
                 }
             }
@@ -233,7 +236,6 @@ BarContainer {
                     WiFiWidget {
                         connected:  Network.connected
                         type:       Network.type
-                        ssid:       Network.ssid
                         wifiSignal: Network.wifiSignal
                     }
                 }
@@ -257,8 +259,28 @@ BarContainer {
                 }
             }
 
+            // Brightness — the screen's light; the wheel steps it, a click opens the power page
             BarChip {
                 anchors.verticalCenter: parent.verticalCenter
+                visible: Brightness.available
+                panelId:        "side-right"
+                panelContentId: "power"
+                panelContent:   bar._rightPanelContent
+                content: Component {
+                    BrightnessWidget {
+                        available: Brightness.available
+                        percent:   Brightness.percent
+                        onStepped: steps => Brightness.step(steps)
+                    }
+                }
+            }
+
+            // Battery — opens the power page
+            BarChip {
+                anchors.verticalCenter: parent.verticalCenter
+                panelId:        "side-right"
+                panelContentId: "power"
+                panelContent:   bar._rightPanelContent
                 content: Component {
                     BatteryIndicator {
                         present:     Battery.present
@@ -302,11 +324,33 @@ BarContainer {
                 }
             }
 
-            // Tray — at the right end
+            // Tray
             BarChip {
                 anchors.verticalCenter: parent.verticalCenter
                 content: Component {
                     TrayBar { model: TrayService.items }
+                }
+            }
+
+            // Power — the session menu in the middle of the screen, at the right end; struck through while
+            // the host is kept awake
+            BarChip {
+                id: powerChip
+                anchors.verticalCenter: parent.verticalCenter
+                visible: SessionService.ready
+                content: Component {
+                    Text {
+                        text: SessionService.keepAwake ? "󰅶" : "󰐥"
+                        color: SessionService.keepAwake ? Theme.colors.primary : Theme.widget.textColor
+                        font.family:    Theme.widget.fontFamily
+                        font.pixelSize: Theme.widget.fontSize
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -8
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: SessionMenu.toggle(powerChip._resolvedScreen)
+                        }
+                    }
                 }
             }
         }

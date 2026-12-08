@@ -19,17 +19,18 @@ import Quickshell
 //
 // ── API ───────────────────────────────────────────────────────────────────────
 //   scan()              — ask the manager to scan again
-//   connect(ssid)       — connect: a saved profile when there is one, otherwise an open network
+//   connect(ssid, password) — connect: a saved profile when there is one, otherwise the network itself,
+//                         with the passphrase given for a secured one
 //   disconnect()        — disconnect the Wi-Fi device
 //
-// Connecting to a NEW secured network needs a passphrase; that flow is not exposed yet, so such attempts
-// report the manager's failure.
 Singleton {
     id: root
 
     readonly property string unit: "network"
 
     property var networks: []
+    // The SSIDs a profile is saved for: those join without a passphrase.
+    readonly property var saved: NetworkSettings.profiles.filter(p => p.kind === "wifi" && p.ssid).map(p => p.ssid)
     property bool scanning: false
     property string connectingTo: ""
     property string connectError: ""
@@ -50,7 +51,7 @@ Singleton {
                           refusal => console.warn("wifi: scan refused: " + refusal.code));
     }
 
-    function connect(ssid: string): void {
+    function connect(ssid: string, password: string): void {
         const entry = root.networks.find(e => e.ssid === ssid);
         if (!entry)
             return;
@@ -61,8 +62,12 @@ Singleton {
             const saved = (Yoke.json(answer)?.profiles ?? []).find(p => p.ssid === ssid);
             if (saved)
                 root._command("network.profiles.activate", { "uuid": saved.uuid });
-            else
-                root._command("network.wifi.connect", { "ssid": ssid, "security": entry.securityName });
+            else {
+                const p = { "ssid": ssid, "security": entry.securityName };
+                if (password)
+                    p.password = password;
+                root._command("network.wifi.connect", p);
+            }
         }, refusal => root._failed("the profiles cannot be read: " + refusal.code));
     }
 
@@ -105,7 +110,8 @@ Singleton {
     }
 
     // The scan flows, and the manager scans, only while the Wi-Fi tab is open.
-    readonly property bool _wanted: PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "wifi"
+    readonly property bool _wanted: (PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "wifi")
+        || (NetworkSettings.managerOpen && NetworkSettings.view === "wifi")
 
     on_WantedChanged: if (root._wanted) root.scan()
 

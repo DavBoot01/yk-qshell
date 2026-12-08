@@ -1,0 +1,41 @@
+manifest: 1
+id: com.yoke.clipboard
+protocol: 1
+needs:
+  - display
+streams:
+  - id: clipboard.history
+commands:
+  - id: clipboard.copy
+  - id: clipboard.remove
+  - id: clipboard.clear
+  - id: clipboard.pin
+  - id: clipboard.pause
+queries:
+  - id: clipboard.history
+  - id: clipboard.entry
+capabilities:
+  - name: query.clipboard.history.answer
+    governs:
+      query: clipboard.history
+  - name: query.clipboard.entry.answer
+    governs:
+      query: clipboard.entry
+  - name: command.clipboard.copy.accept
+    governs:
+      command: clipboard.copy
+  - name: command.clipboard.remove.accept
+    governs:
+      command: clipboard.remove
+  - name: command.clipboard.clear.accept
+    governs:
+      command: clipboard.clear
+  - name: command.clipboard.pin.accept
+    governs:
+      command: clipboard.pin
+  - name: command.clipboard.pause.accept
+    governs:
+      command: clipboard.pause
+  - name: stream.clipboard.history.publish
+    governs:
+      stream: clipboard.history

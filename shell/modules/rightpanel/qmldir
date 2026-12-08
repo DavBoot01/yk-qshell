@@ -5,5 +5,7 @@ WiFiPanel       1.0 WiFiPanel.qml
 NetworkListItem 1.0 NetworkListItem.qml
 BluetoothPanel    1.0 BluetoothPanel.qml
 ClockPage         1.0 ClockPage.qml
+PowerPanel        1.0 PowerPanel.qml
 CalCell           1.0 CalCell.qml
 CalButton         1.0 CalButton.qml
+HistoryChart     1.0 HistoryChart.qml

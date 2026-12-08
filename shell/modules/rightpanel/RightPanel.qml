@@ -9,10 +9,10 @@ import qs.services
 
 // RightPanel — the right side panel's pages.
 //
-// Four pages: "audio", "wifi", "bluetooth" and "clock", each opened by its own
-// chip in the bar, so the panel carries no tabs of its own. The page shown is
-// PanelManager.activeContentId; a StackLayout swaps AudioPanel, WiFiPanel,
-// BluetoothPanel and ClockPage.
+// Five pages: "audio", "wifi", "bluetooth", "clock" and "power", each opened by
+// its own chip in the bar, so the panel carries no tabs of its own. The page
+// shown is PanelManager.activeContentId; a StackLayout swaps AudioPanel,
+// WiFiPanel, BluetoothPanel, ClockPage and PowerPanel.
 //
 // `preferredHeight` is the shown page's: the panel fits it.
 Item {
@@ -43,11 +43,13 @@ Item {
 
         currentIndex: root._page === "wifi" ? 1
                     : root._page === "bluetooth" ? 2
-                    : root._page === "clock" ? 3 : 0
+                    : root._page === "clock" ? 3
+                    : root._page === "power" ? 4 : 0
 
         AudioPanel     {}
         WiFiPanel      {}
         BluetoothPanel {}
         ClockPage      {}
+        PowerPanel     {}
     }
 }

@@ -5,11 +5,13 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
+import qs.modules.network
 
-// WiFiPanel — scrollable list of nearby Wi-Fi networks.
+// WiFiPanel — every network device with its state, then the Wi-Fi networks in range.
 //
-// Reads WiFiService.networks for the list and Network.ssid for current status.
-// Provides scan button and connect-on-tap via NetworkListItem.
+// Reads NetworkSettings.devices for the devices, WiFiService.networks for the list and Network.ssid for
+// current status. A tap joins a network; a secured one not saved opens the network manager on its
+// passphrase. Settings… opens the network manager.
 Item {
     id: root
 
@@ -17,7 +19,7 @@ Item {
     implicitHeight: parent ? parent.height : 0
 
     // The height the page needs, for the panel to fit it: the list whole.
-    readonly property real preferredHeight: networks.y + networkList.implicitHeight
+    readonly property real preferredHeight: networks.y + networkList.implicitHeight + 6
 
     // ── Header row: current connection + scan button ──────────────────────────
     Row {
@@ -29,7 +31,7 @@ Item {
         // Connection status summary
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - scanBtn.width - parent.spacing
+            width: parent.width - scanBtn.width - settingsBtn.width - 2 * parent.spacing
             text: Network.connected
                 ? (Network.type === "wifi"
                     ? "󰖩  " + Network.ssid
@@ -41,6 +43,30 @@ Item {
             font.family:    Theme.widget.fontFamily
             font.pixelSize: Theme.widget.fontSize
             elide:          Text.ElideRight
+        }
+
+        // The network manager
+        Rectangle {
+            id: settingsBtn
+            width: 30
+            height: 28
+            anchors.verticalCenter: parent.verticalCenter
+            radius: Theme.rounding.button
+            color: settingsHover.containsMouse ? Theme.widget.activeBackground : Theme.widget.hoverBackground
+            Text {
+                anchors.centerIn: parent
+                text: "󰒓"
+                color: Theme.widget.textColor
+                font.family: Theme.widget.fontFamily
+                font.pixelSize: Theme.widget.fontSizeSmall
+            }
+            MouseArea {
+                id: settingsHover
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: NetworkMenu.open(NetworkMenu.focusedScreen(), "devices")
+            }
         }
 
         // Scan button
@@ -124,11 +150,63 @@ Item {
         }
     }
 
+    // ── Every device, with its state ──────────────────────────────────────────
+    Column {
+        id: devices
+        anchors { top: errorBanner.bottom; topMargin: 6; left: parent.left; right: parent.right }
+        spacing: 1
+
+        Repeater {
+            model: NetworkSettings.devices
+            delegate: Item {
+                id: dev
+                required property var modelData
+                readonly property int level: Glyphs.stateLevel(modelData.state)
+                width: devices.width
+                height: 22
+                Text {
+                    id: devGlyph
+                    anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
+                    width: 22
+                    text: Glyphs.kind(dev.modelData.kind)
+                    color: dev.level === 2 ? Theme.colors.primary : Theme.widget.textColorDim
+                    font.family: Theme.widget.fontFamily
+                    font.pixelSize: Theme.widget.fontSizeSmall
+                }
+                Text {
+                    anchors { left: devGlyph.right; leftMargin: 6; right: devState.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    elide: Text.ElideRight
+                    text: dev.modelData.name + (dev.modelData.connection && dev.modelData.connection !== dev.modelData.name ? "  ·  " + dev.modelData.connection : "")
+                    color: Theme.widget.textColor
+                    font.family: Theme.widget.fontFamily
+                    font.pixelSize: Theme.widget.fontSizeSmall
+                }
+                Text {
+                    id: devState
+                    anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                    text: Translation.tr(Glyphs.stateName(dev.modelData.state))
+                    color: dev.level === 2 ? Theme.colors.primary : dev.level === 3 ? Theme.widget.colorCritical
+                         : dev.level === 1 ? Theme.widget.colorWarn : Theme.widget.textColorDim
+                    font.family: Theme.widget.fontFamily
+                    font.pixelSize: Theme.widget.fontSizeSmall - 1
+                }
+            }
+        }
+
+        Rectangle {
+            visible: NetworkSettings.devices.length > 0
+            width: devices.width
+            height: 1
+            color: Theme.colors.outline
+            opacity: 0.5
+        }
+    }
+
     // ── Network list ──────────────────────────────────────────────────────────
     QC.ScrollView {
         id: networks
         anchors {
-            top:    errorBanner.bottom
+            top:    devices.bottom
             left:   parent.left
             right:  parent.right
             bottom: parent.bottom
@@ -155,7 +233,13 @@ Item {
                     signal:   modelData.signal
                     security: modelData.security
                     active:   modelData.active
-                    onConnectRequested: ssid => WiFiService.connect(ssid)
+                    // A secured network with no saved profile needs its passphrase: the manager asks it.
+                    onConnectRequested: ssid => {
+                        if (!modelData.active && modelData.security !== "none" && !WiFiService.saved.includes(ssid))
+                            NetworkMenu.join(ssid, NetworkMenu.focusedScreen())
+                        else
+                            WiFiService.connect(ssid, "")
+                    }
                 }
             }
 

@@ -6,14 +6,13 @@ import qs.themes
 
 // WiFiWidget — compact network indicator for the bar chip.
 //
-// Shows a signal-strength icon and the SSID (or connection type).
-// Presentational: values are bound by the parent (root.*).
+// Shows the signal-strength icon only (or the wired / disconnected glyph): the network's name is the
+// centre's, and the right panel's. Presentational: values are bound by the parent (root.*).
 Item {
     id: root
 
     property bool   connected:  false
     property string type:       "none"   // "wifi" | "ethernet" | "none"
-    property string ssid:       ""
     property int    wifiSignal: 0
 
     implicitWidth:  row.implicitWidth
@@ -46,25 +45,6 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
 
             Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
-        }
-
-        // SSID or connection label
-        Text {
-            text:
-                !root.connected       ? "—" :
-                root.type === "wifi"     ? root.ssid :
-                                             "Ethernet"
-
-            color:          root.connected
-                ? Theme.widget.textColorDim
-                : Theme.widget.textColorDim
-
-            font.family:    Theme.widget.fontFamily
-            font.pixelSize: Theme.widget.fontSize
-            anchors.verticalCenter: parent.verticalCenter
-
-            elide: Text.ElideRight
-            maximumLineCount: 1
         }
     }
 }

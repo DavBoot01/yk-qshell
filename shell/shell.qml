@@ -15,6 +15,10 @@ import qs.modules.notifications
 import qs.modules.desktops
 import qs.modules.audio
 import qs.modules.bluetooth
+import qs.modules.session
+import qs.modules.osd
+import qs.modules.clipboard
+import qs.modules.network
 
 ShellRoot {
     id: root
@@ -37,6 +41,9 @@ ShellRoot {
 
         // Files over Bluetooth: an offer to answer, a file received, sent or failed
         TransferPopups {}
+
+        // What the power and the session say as it happens, and a level changed from a key
+        Toasts {}
 
         // ── Bar IPC ───────────────────────────────────────────────────────────
         // Control bar visibility from the compositor or external tools:
@@ -99,6 +106,50 @@ ShellRoot {
             function send(address: string): void { BluetoothManager.chooseFor(address, BluetoothManager.focusedScreen()) }
         }
 
+        // ── Brightness IPC ────────────────────────────────────────────────────
+        // The screen's light, for the keys (Hyprland: bindel = , XF86MonBrightnessUp, exec, …):
+        //   qs ipc call brightness up | down          one step
+        //   qs ipc call brightness set <0-100>
+        //   qs ipc call brightness keyboardUp | keyboardDown
+        IpcHandler {
+            target: "brightness"
+            function up(): void { Brightness.step(1); Brightness.announced() }
+            function down(): void { Brightness.step(-1); Brightness.announced() }
+            function set(percent: int): void { Brightness.set(percent); Brightness.announced() }
+            function get(): int { return Brightness.percent }
+            function keyboardUp(): void { if (Brightness.keyboard) Brightness.stepLight(Brightness.keyboard.id, 1) }
+            function keyboardDown(): void { if (Brightness.keyboard) Brightness.stepLight(Brightness.keyboard.id, -1) }
+        }
+
+        // ── Session IPC ───────────────────────────────────────────────────────
+        // The network manager in the middle of the screen:
+        //   qs ipc call network manager | wifi
+        IpcHandler {
+            target: "network"
+            function manager(): void { NetworkMenu.toggle(NetworkMenu.focusedScreen()) }
+            function wifi(): void { NetworkMenu.open(NetworkMenu.focusedScreen(), "wifi") }
+        }
+
+        // The clipboard's history in the middle of the screen:
+        //   qs ipc call clipboard menu
+        IpcHandler {
+            target: "clipboard"
+            function menu(): void { ClipboardMenu.toggle(ClipboardMenu.focusedScreen()) }
+            function pause(): void { ClipboardService.pause(!ClipboardService.paused) }
+        }
+
+        // The session menu in the middle of the screen, and its actions straight from a key:
+        //   qs ipc call session menu
+        //   qs ipc call session lock | suspend | keepAwake
+        // Log out, reboot and power off go through the menu, which asks once more.
+        IpcHandler {
+            target: "session"
+            function menu(): void { SessionMenu.toggle(SessionMenu.focusedScreen()) }
+            function lock(): void { SessionService.lock() }
+            function suspend(): void { SessionService.suspend() }
+            function keepAwake(): void { SessionService.setKeepAwake(!SessionService.keepAwake) }
+        }
+
         // ── Super-key tracking ────────────────────────────────────────────────
         // Set GlobalStates.superDown from Hyprland IPC when the Meta key is held.
         // Example (hyprland.conf):
@@ -120,6 +171,10 @@ ShellRoot {
         SystemStats.initialize()
         Network.initialize()
         Battery.initialize()
+        Brightness.initialize()
+        SessionService.initialize()
+        ClipboardService.initialize()
+        NetworkSettings.initialize()
         TrayService.initialize()
         VirtualDesktops.initialize()
         DesktopOverlay.initialize()

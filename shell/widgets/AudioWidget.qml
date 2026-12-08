@@ -12,7 +12,8 @@ import qs.themes
 // Presentational: values are bound by the parent.
 //
 // The wheel over it emits stepped(n): n notches, positive up. A touchpad's
-// fine scrolling is gathered into whole notches.
+// fine scrolling is gathered into whole notches. A middle click over it emits
+// muteToggled(): the parent toggles the output's mute.
 //
 // Bind to a BarChip and toggle the right panel via PanelManager
 // (handled by the BarChip / Bar.qml, not here).
@@ -27,6 +28,7 @@ Item {
     property bool   inputMuted: false
 
     signal stepped(int steps)
+    signal muteToggled()
 
     readonly property bool _onHeadphones: root.outputForm === "headphones" || root.outputForm === "headset"
 
@@ -45,6 +47,12 @@ Item {
                 root.stepped(steps)
             }
         }
+    }
+
+    // The chip's MouseArea takes only the left button: the middle one comes here.
+    TapHandler {
+        acceptedButtons: Qt.MiddleButton
+        onTapped: root.muteToggled()
     }
 
     Row {

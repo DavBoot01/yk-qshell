@@ -1,0 +1,3 @@
+module qs.modules.session
+singleton SessionMenu 1.0 SessionMenu.qml
+SessionPanel 1.0 SessionPanel.qml

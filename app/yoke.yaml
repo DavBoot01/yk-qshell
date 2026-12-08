@@ -13,12 +13,12 @@ units:
     kind: plugin
     plugin: com.yoke.power
     exec: components/plugins/power
-    digest: sha256:ca1fb6e96ad66ec692dde948bfc1d63b4f83bf549a9aaef2ceb39553f3fb4cce
+    digest: sha256:0c2d4907483e8d1e97438719139bed046405eabf96a078ac41e0b1fcec4feade
   network:
     kind: plugin
     plugin: com.yoke.network
     exec: components/plugins/network
-    digest: sha256:2227e4e532069f2f042aef79e9596b326d19dd5f6a03406e442fe4b14f27d71a
+    digest: sha256:4c63cba989a1b4715cd89adc01534b2a7161c2472618115849991f687464584b
   bluetooth:
     kind: plugin
     plugin: com.yoke.bluetooth
@@ -69,6 +69,22 @@ units:
     plugin: com.yoke.files
     exec: components/plugins/files
     digest: sha256:1be58b9ce17c67487f454aa5ab49f75902c15634d617d523ecb7caa54974dd4c
+  brightness:
+    kind: plugin
+    plugin: com.yoke.brightness
+    exec: components/plugins/brightness
+    digest: sha256:79dfcc426576245995234f92b7942dc758036f3b4890364ad3a410867570edbe
+  session:
+    kind: plugin
+    plugin: com.yoke.session
+    exec: components/plugins/session
+    args: ["--locker", "hyprlock", "--lock-before-sleep"]
+    digest: sha256:9a9fc7f25df98a84ef471bfb15b9a1c870bb06448c6270fbb9f598362e557ff1
+  clipboard:
+    kind: plugin
+    plugin: com.yoke.clipboard
+    exec: components/plugins/clipboard
+    digest: sha256:52de9b70849a79c0d6e93278af751d8427cc8900ac4ab149755415d12c9d7c07
 channels:
   shell:
     transport: local

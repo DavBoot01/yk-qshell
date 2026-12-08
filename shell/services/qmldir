@@ -19,3 +19,7 @@ singleton VirtualDesktops 1.0 VirtualDesktops.qml
 singleton WiFiService  1.0 WiFiService.qml
 singleton DesktopWindows 1.0 DesktopWindows.qml
 singleton Files        1.0 Files.qml
+singleton Brightness   1.0 Brightness.qml
+singleton SessionService 1.0 SessionService.qml
+singleton ClipboardService 1.0 ClipboardService.qml
+singleton NetworkSettings 1.0 NetworkSettings.qml

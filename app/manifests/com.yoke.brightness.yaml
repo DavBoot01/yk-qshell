@@ -1,0 +1,19 @@
+manifest: 1
+id: com.yoke.brightness
+protocol: 1
+streams:
+  - id: brightness.status
+commands:
+  - id: brightness.set
+queries:
+  - id: brightness.status
+capabilities:
+  - name: query.brightness.status.answer
+    governs:
+      query: brightness.status
+  - name: command.brightness.set.accept
+    governs:
+      command: brightness.set
+  - name: stream.brightness.status.publish
+    governs:
+      stream: brightness.status
