@@ -13,6 +13,10 @@ import Quickshell
 // Pairing asks the person: when BlueZ needs a PIN, a passkey or a confirmation, the status carries
 // `pairing` until it is answered with answerPairing(), or rejected by the Plugin after 60 s.
 //
+// Files, from the Plugin 0.4.0, through BlueZ's obexd: sendFiles() names the paths, a file a device offers
+// waits in the status under `offers` until answerOffer(), or is refused by the Plugin after 60 s. The
+// transfers flow from bluetooth.transfers while the manager is open or one of them is in flight.
+//
 // ── Properties ────────────────────────────────────────────────────────────────
 //   available      — an adapter is there
 //   powered        — the adapter is on
@@ -25,6 +29,11 @@ import Quickshell
 //                    address_type, legacy_pairing, tx_power, modalias, services: [{uuid, name}]}
 //   discovered     — devices in range not paired, strongest first, as a device of `devices`
 //   pairing        — {request_id, address, alias, kind, passkey?, pin?, answers} or null
+//   files          — files can move: the Plugin found obexd
+//   offers         — [{request_id, transfer_id, address, alias, name, size}] files offered, waiting
+//   transfers      — [{transfer_id, direction, address, alias, name, size, transferred, status, path}],
+//                    the newest first; status is queued, active, suspended, complete, error or cancelled
+//   moving         — how many transfers are in flight
 //   busy           — the address a command is being carried out on; "" when idle
 //   lastError      — the last command's failure; "" when none
 //
@@ -37,6 +46,9 @@ import Quickshell
 //   setAdapter(change)            — {alias?, discoverable?, discoverable_timeout?, pairable?}
 //   device(address)               — the device of that address, paired or in range; null when unknown
 //   answerPairing(accept, code)   — code is the PIN or the passkey where the kind asks for one
+//   sendFiles(address, paths)     — absolute paths on this host
+//   cancelTransfer(transferId), answerOffer(requestId, accept)
+//   showFile(path)                — opens the folder holding a file received
 Singleton {
     id: root
 
@@ -56,6 +68,27 @@ Singleton {
         .sort((a, b) => a.connected !== b.connected ? (a.connected ? -1 : 1) : a.alias.localeCompare(b.alias))
     readonly property var discovered: _inRange.filter(d => !d.paired)
         .sort((a, b) => (b.rssi ?? -200) - (a.rssi ?? -200))
+
+    readonly property bool files: _status ? (_status.files ?? false) : false
+    readonly property var offers: _status ? (_status.offers ?? []) : []
+    property var _transfers: []
+    readonly property var transfers: _transfers.slice().reverse()
+    readonly property int moving: _transfers.filter(t => !_ended(t)).length
+    // How far the transfers in flight have gone, 0 to 1, over the bytes of them all; -1 when none is.
+    readonly property real progress: {
+        const going = _transfers.filter(t => !_ended(t));
+        if (going.length === 0)
+            return -1;
+        const size = going.reduce((n, t) => n + (t.size || 0), 0);
+        return size > 0 ? Math.min(1, going.reduce((n, t) => n + (t.transferred || 0), 0) / size) : 0;
+    }
+    // Whether something is being received, rather than only sent.
+    readonly property bool receiving: _transfers.some(t => !_ended(t) && t.direction === "in")
+
+    // A device offers a file, seen for the first time: {request_id, transfer_id, address, alias, name, size}.
+    signal offered(var offer)
+    // A transfer came to its end: a transfer as the list holds it, its status complete, error or cancelled.
+    signal ended(var transfer)
 
     property string busy: ""
     property string lastError: ""
@@ -121,6 +154,25 @@ Singleton {
         _command("bluetooth.pairing.answer", answer, "");
     }
 
+    function sendFiles(address: string, paths: var): void {
+        if (paths.length === 0)
+            return;
+        _command("bluetooth.send", { "address": address, "files": paths }, "");
+    }
+    function cancelTransfer(transferId: string): void {
+        _command("bluetooth.transfer.cancel", { "transfer_id": transferId }, "");
+    }
+    function answerOffer(requestId: string, accept: bool): void {
+        _command("bluetooth.transfer.answer", { "request_id": requestId, "accept": accept }, "");
+    }
+    function showFile(path: string): void {
+        Quickshell.execDetached(["xdg-open", path.substring(0, path.lastIndexOf("/")) || "/"]);
+    }
+
+    function _ended(t: var): bool {
+        return t.status === "complete" || t.status === "error" || t.status === "cancelled";
+    }
+
     function _command(type: string, payload: var, address: string): void {
         root.busy = address;
         root.lastError = "";
@@ -138,6 +190,21 @@ Singleton {
 
     // The page or the manager is open: the known devices flow, and the adapter discovers.
     readonly property bool _manager: PanelManager.activePanelId === "center-overlay" && PanelManager.activeContentId === "bluetooth"
+    // The offers and transfers already told, so that each is told once.
+    property var _toldOffers: ({})
+    property var _toldEnded: ({})
+    property bool _transfersKnown: false
+
+    onOffersChanged: {
+        const told = {};
+        for (const o of root.offers) {
+            told[o.request_id] = true;
+            if (!root._toldOffers[o.request_id])
+                root.offered(o);
+        }
+        root._toldOffers = told;
+    }
+
     readonly property bool _wanted: root._manager
         || (PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "bluetooth")
 
@@ -157,6 +224,29 @@ Singleton {
             root._status = v;
             if (root.busy !== "" && (v.connected ?? []).some(d => d.address === root.busy))
                 root.busy = "";
+        }
+    }
+
+    StreamJoin {
+        unit: root.unit
+        stream: "bluetooth.transfers"
+        // Always, while the Plugin can move files: a frame comes only when a transfer moves, and the bar
+        // shows the transfers in flight.
+        wanted: root.files
+        onValue: v => {
+            const list = v.transfers ?? [];
+            const told = {};
+            for (const t of list) {
+                if (!root._ended(t))
+                    continue;
+                told[t.transfer_id] = true;
+                // What had ended before the shell first saw the list is not news.
+                if (root._transfersKnown && !root._toldEnded[t.transfer_id])
+                    root.ended(t);
+            }
+            root._toldEnded = told;
+            root._transfersKnown = true;
+            root._transfers = list;
         }
     }
 

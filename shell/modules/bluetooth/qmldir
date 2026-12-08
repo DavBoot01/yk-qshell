@@ -8,3 +8,6 @@ BluetoothListItem 1.0 BluetoothListItem.qml
 PairingCard       1.0 PairingCard.qml
 SignalBars        1.0 SignalBars.qml
 PillButton        1.0 PillButton.qml
+OfferCard         1.0 OfferCard.qml
+TransferItem      1.0 TransferItem.qml
+TransferPopups 1.0 TransferPopups.qml

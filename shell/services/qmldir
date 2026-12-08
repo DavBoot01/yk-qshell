@@ -18,3 +18,4 @@ singleton TrayService  1.0 TrayService.qml
 singleton VirtualDesktops 1.0 VirtualDesktops.qml
 singleton WiFiService  1.0 WiFiService.qml
 singleton DesktopWindows 1.0 DesktopWindows.qml
+singleton Files        1.0 Files.qml

@@ -5,6 +5,7 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
+import qs.modules.files
 
 // ManagerPanel — the whole of Bluetooth, in the middle of the screen (BluetoothManager, contentId
 // "bluetooth"), as Blueman's manager has it, in three views:
@@ -13,17 +14,23 @@ import qs.services
 //             details
 //   Nearby    the devices in range that are not paired, the strongest first, with their signal: a click
 //             pairs one; those with no name of their own are shown on demand
+//   Files     the files sent and received, the newest first: how far each one is, its cancel while it
+//             moves, the folder of a file received; files are sent from a device's card in Devices
 //   Adapter   the adapter's name, its power, its visibility and whether it may be paired with
 //
-// A pairing waiting for the person shows above every view. Everything comes from BluetoothService, from
+// A pairing waiting for the person, and the files a device offers, show above every view. Files to send to
+// a device are chosen here too, in the shell's file picker (Send files on the device's card), which takes
+// the place of the view until they are sent or the choice is given up; once sent, Files shows them going. Everything comes from BluetoothService, from
 // the Plugin bluetooth; while the manager is open the devices flow and the adapter searches. Tab and
-// Shift+Tab, or 1 to 3, turn the view; Esc closes.
+// Shift+Tab, or 1 to 4, turn the view; Esc closes.
 FocusScope {
     id: root
     focus: true
 
     readonly property real preferredWidth: 620
-    readonly property real preferredHeight: Math.max(380, Math.min(700, scroll.y + list.implicitHeight + 4))
+    readonly property bool _picking: BluetoothManager.sendTo !== ""
+    readonly property real preferredHeight: root._picking ? 640
+        : Math.max(380, Math.min(700, scroll.y + list.implicitHeight + 4))
 
     readonly property var _nearby: BluetoothService.discovered
         .filter(d => BluetoothManager.showUnnamed || !!d.name || !("name" in d))
@@ -32,6 +39,7 @@ FocusScope {
     readonly property var _views: [
         { "id": "devices", "icon": "󰂱", "label": "Devices", "count": BluetoothService.devices.length },
         { "id": "nearby",  "icon": "󰍉", "label": "Nearby",  "count": root._nearby.length },
+        { "id": "files",   "icon": "󰈔", "label": "Files",   "count": BluetoothService.moving },
         { "id": "adapter", "icon": "󰒓", "label": "Adapter", "count": 0 }
     ]
 
@@ -48,7 +56,7 @@ FocusScope {
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Tab) { root._turn(1); event.accepted = true }
         else if (event.key === Qt.Key_Backtab) { root._turn(-1); event.accepted = true }
-        else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_3) {
+        else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_4) {
             BluetoothManager.view = root._views[event.key - Qt.Key_1].id
             event.accepted = true
         }
@@ -125,10 +133,18 @@ FocusScope {
         height: implicitHeight
     }
 
+    // ── Files a device offers ─────────────────────────────────────────────────
+    OfferCard {
+        id: offers
+        anchors { top: pairing.bottom; left: parent.left; right: parent.right }
+        anchors.topMargin: visible ? 10 : 0
+        height: implicitHeight
+    }
+
     // ── Error banner ──────────────────────────────────────────────────────────
     Rectangle {
         id: errorBanner
-        anchors { top: pairing.bottom; left: parent.left; right: parent.right }
+        anchors { top: offers.bottom; left: parent.left; right: parent.right }
         anchors.topMargin: visible ? 10 : 0
         readonly property string message: BluetoothService.error !== "" ? BluetoothService.error : BluetoothService.lastError
         visible: message !== ""
@@ -147,8 +163,27 @@ FocusScope {
     }
 
     // ── The view ──────────────────────────────────────────────────────────────
+    // ── Files to send: the picker, in place of the view ───────────────────────
+    Loader {
+        anchors { top: errorBanner.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
+        active: root._picking
+        sourceComponent: FilePicker {
+            readonly property var _device: BluetoothService.device(BluetoothManager.sendTo)
+            title: Translation.tr("Send files to") + " " + (_device ? (_device.alias || _device.address) : BluetoothManager.sendTo)
+            acceptLabel: "Send"
+            focus: true
+            onAccepted: paths => {
+                BluetoothService.sendFiles(BluetoothManager.sendTo, paths)
+                BluetoothManager.sendTo = ""
+                BluetoothManager.view = "files"
+            }
+            onRejected: BluetoothManager.sendTo = ""
+        }
+    }
+
     QC.ScrollView {
         id: scroll
+        visible: !root._picking
         anchors { top: errorBanner.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
         anchors.topMargin: 12
         clip: true
@@ -162,7 +197,7 @@ FocusScope {
 
             // Off: the devices and the search wait for the power.
             Rectangle {
-                visible: root.view !== "adapter" && BluetoothService.available && !BluetoothService.powered
+                visible: (root.view === "devices" || root.view === "nearby") && BluetoothService.available && !BluetoothService.powered
                 width:  list.width
                 height: 44
                 radius: Theme.rounding.button
@@ -245,6 +280,30 @@ FocusScope {
                     onActivated:       BluetoothService.pair(modelData.address)
                     onCancelRequested: BluetoothService.cancelPairing(modelData.address)
                 }
+            }
+
+            // Files
+            Repeater {
+                model: root.view === "files" ? BluetoothService.transfers : []
+                delegate: TransferItem {
+                    required property var modelData
+                    width:    list.width
+                    transfer: modelData
+                }
+            }
+
+            Text {
+                visible: root.view === "files" && BluetoothService.transfers.length === 0
+                width: list.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                text: BluetoothService.files
+                    ? Translation.tr("No file sent or received yet: send files from a device's card in Devices")
+                    : Translation.tr("Files cannot move: BlueZ's obexd is not installed")
+                color: Theme.widget.textColorDim
+                font.family:    Theme.widget.fontFamily
+                font.pixelSize: Theme.widget.fontSize
+                topPadding: 40
             }
 
             // Adapter

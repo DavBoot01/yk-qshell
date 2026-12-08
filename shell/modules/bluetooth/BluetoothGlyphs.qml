@@ -137,4 +137,14 @@ QtObject {
         const m = /v([0-9A-Fa-f]{4})p([0-9A-Fa-f]{4})/.exec(modalias ?? "")
         return m ? (m[1] + ":" + m[2]).toUpperCase() : ""
     }
+
+    // A size in bytes, as a person reads it: 512 B, 2.4 MB.
+    function size(bytes: var): string {
+        if (bytes === null || bytes === undefined)
+            return ""
+        const units = ["B", "kB", "MB", "GB", "TB"]
+        let n = bytes, u = 0
+        while (n >= 1000 && u < units.length - 1) { n /= 1000; u++ }
+        return (u === 0 ? n : n.toFixed(n < 10 ? 1 : 0)) + " " + units[u]
+    }
 }

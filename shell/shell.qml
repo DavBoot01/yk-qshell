@@ -35,6 +35,9 @@ ShellRoot {
         // Notifications over the screen as they come, from the Plugin that is the session's server
         NotificationPopups {}
 
+        // Files over Bluetooth: an offer to answer, a file received, sent or failed
+        TransferPopups {}
+
         // ── Bar IPC ───────────────────────────────────────────────────────────
         // Control bar visibility from the compositor or external tools:
         //   qs ipc call myshell bar toggle
@@ -92,6 +95,8 @@ ShellRoot {
             function toggle(): void { BluetoothManager.toggle(BluetoothManager.focusedScreen()) }
             function open(view: string): void { BluetoothManager.open(BluetoothManager.focusedScreen(), view) }
             function close(): void { if (BluetoothManager.opened) PanelManager.close() }
+            // Choose files to send to a device: qs ipc call bluetooth send AA:BB:CC:DD:EE:FF
+            function send(address: string): void { BluetoothManager.chooseFor(address, BluetoothManager.focusedScreen()) }
         }
 
         // ── Super-key tracking ────────────────────────────────────────────────

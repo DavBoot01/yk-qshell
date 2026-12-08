@@ -23,7 +23,8 @@ units:
     kind: plugin
     plugin: com.yoke.bluetooth
     exec: components/plugins/bluetooth
-    digest: sha256:4b99f193a604f5b18c010c6e8979c6872494c87eb67ccc80a18ebb071b0e82d9
+    args: ["--default-agent"]
+    digest: sha256:3998b9214362ed88c896ea798fa90ab5d42650e83511ffa46718b71bfb5ae5c7
   audio:
     kind: plugin
     plugin: com.yoke.audio
@@ -63,6 +64,11 @@ units:
     plugin: io.github.davboot01.hyprland-vdm
     exec: components/plugins/desktops
     digest: sha256:9119c8bb3e6938ad26f112c5968673abd9ccc9aed5d97554b052856a2ef6ec0e
+  files:
+    kind: plugin
+    plugin: com.yoke.files
+    exec: components/plugins/files
+    digest: sha256:1be58b9ce17c67487f454aa5ab49f75902c15634d617d523ecb7caa54974dd4c
 channels:
   shell:
     transport: local

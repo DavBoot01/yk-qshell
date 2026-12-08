@@ -251,7 +251,8 @@ BarContainer {
                         available: BluetoothService.available
                         powered:   BluetoothService.powered
                         connected: BluetoothService.connected.length
-                        asking:    BluetoothService.pairing !== null
+                        asking:    BluetoothService.pairing !== null || BluetoothService.offers.length > 0
+                        progress:  BluetoothService.progress
                     }
                 }
             }

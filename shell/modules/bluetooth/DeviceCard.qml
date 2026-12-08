@@ -10,8 +10,9 @@ import qs.modules.audio
 // show it. On a line: what it is, its name, its emblems, its battery and its connection. Opened by a click:
 //
 //   Actions   connect or disconnect; trust (it connects with no question asked) or not; block (it may not
-//             connect at all) or unblock; rename it, or give back its own name; its audio profile, in the
-//             mixer, for a device of sound; remove it, at a second click
+//             connect at all) or unblock; rename it, or give back its own name; send it files, chosen in
+//             the manager's file picker; its audio profile, in the mixer, for a device of sound; remove
+//             it, at a second click
 //   Services  each service it offers that connects alone — an audio sink, a headset, an input, a network —
 //             with its connect and disconnect
 //   Details   its address and its type, its own name, its vendor and product, how it paired, the power it
@@ -218,6 +219,14 @@ Item {
                     aliasInput.forceActiveFocus()
                     aliasInput.selectAll()
                 }
+            }
+            // Where the device says which services it offers, only to one that takes a file pushed.
+            PillButton {
+                visible: BluetoothService.files
+                    && (root._services.length === 0 || root._services.some(s => s.name === "obex-push"))
+                glyph: "󰈔"
+                text: "Send files"
+                onClicked: BluetoothManager.chooseFor(root._address, null)
             }
             PillButton {
                 visible: BluetoothGlyphs.isAudio(root.device)

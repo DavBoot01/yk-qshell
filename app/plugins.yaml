@@ -29,12 +29,12 @@ plugins:
   - id: com.yoke.bluetooth
     unit: bluetooth
     source: https://github.com/yoke-project/yoke-plugin-bluetooth
-    tag: v0.3.0
-    commit: 7cca091746ab56cca13b1680a2b0b6de849f307c
+    tag: v0.4.0
+    commit: 314b70f53e478d3672857b38a8dea33d8a499525
     clean: true
     arch: x86_64
-    digest: sha256:4b99f193a604f5b18c010c6e8979c6872494c87eb67ccc80a18ebb071b0e82d9
-    taken: 2026-12-08T01:29:28Z
+    digest: sha256:3998b9214362ed88c896ea798fa90ab5d42650e83511ffa46718b71bfb5ae5c7
+    taken: 2026-12-08T02:55:08Z
   - id: com.yoke.audio
     unit: audio
     source: https://github.com/yoke-project/yoke-plugin-audio
@@ -98,3 +98,12 @@ plugins:
     arch: x86_64
     digest: sha256:9119c8bb3e6938ad26f112c5968673abd9ccc9aed5d97554b052856a2ef6ec0e
     taken: 2026-12-07T12:47:40Z
+  - id: com.yoke.files
+    unit: files
+    source: https://github.com/yoke-project/yoke-plugin-files
+    tag: v0.1.0
+    commit: 4add75283154ca3b084b3cb1028609d6101278f1
+    clean: true
+    arch: x86_64
+    digest: sha256:1be58b9ce17c67487f454aa5ab49f75902c15634d617d523ecb7caa54974dd4c
+    taken: 2026-12-08T02:55:34Z

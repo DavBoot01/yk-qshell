@@ -7,7 +7,8 @@ import qs.themes
 import qs.services
 import qs.modules.bluetooth
 
-// BluetoothPanel — the adapter, a pairing waiting for the person, the paired devices and those in range.
+// BluetoothPanel — the adapter, a pairing or a file offered waiting for the person, the files moving and
+// those that just moved, the paired devices and those in range.
 //
 // Everything comes from BluetoothService; while this tab is open the adapter discovers. The whole of it —
 // a device's services, trust and block, its name, the adapter's visibility — is the manager's, a button
@@ -84,10 +85,18 @@ Item {
         height: implicitHeight
     }
 
+    // ── A file offered, waiting for the person ────────────────────────────────
+    OfferCard {
+        id: offerCard
+        anchors { top: pairingCard.bottom; left: parent.left; right: parent.right }
+        anchors.topMargin: visible ? 6 : 0
+        height: implicitHeight
+    }
+
     // ── Error banner ──────────────────────────────────────────────────────────
     Rectangle {
         id: errorBanner
-        anchors { top: pairingCard.bottom; left: parent.left; right: parent.right }
+        anchors { top: offerCard.bottom; left: parent.left; right: parent.right }
         anchors.topMargin: 6
         visible: BluetoothService.lastError !== ""
         height: visible ? 30 : 0
@@ -117,6 +126,53 @@ Item {
             id: deviceList
             width: parent.width
             spacing: 2
+
+            // The files moving, and the last three that moved: all of them are in the manager's Files.
+            readonly property var _files: BluetoothService.transfers
+                .filter((t, i) => !BluetoothService._ended(t) || i < 3)
+
+            Item {
+                visible: deviceList._files.length > 0
+                width: parent.width
+                height: filesLabel.implicitHeight + 6
+                Text {
+                    id: filesLabel
+                    anchors { left: parent.left; bottom: parent.bottom; bottomMargin: 4 }
+                    text: Translation.tr("Files")
+                    color: Theme.widget.textColorDim
+                    font.family:    Theme.widget.fontFamily
+                    font.pixelSize: Theme.widget.fontSizeSmall
+                }
+                Text {
+                    anchors { right: parent.right; bottom: parent.bottom; bottomMargin: 4 }
+                    text: Translation.tr("All files") + " ›"
+                    color: allHover.containsMouse ? Theme.widget.textColor : Theme.widget.textColorDim
+                    font.family:    Theme.widget.fontFamily
+                    font.pixelSize: Theme.widget.fontSizeSmall
+                    MouseArea {
+                        id: allHover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: BluetoothManager.open(BluetoothManager.focusedScreen(), "files")
+                    }
+                }
+            }
+
+            Repeater {
+                model: deviceList._files
+                delegate: TransferItem {
+                    required property var modelData
+                    width:    parent ? parent.width : 0
+                    transfer: modelData
+                }
+            }
+
+            Item {
+                visible: deviceList._files.length > 0
+                width: parent.width
+                height: 8
+            }
 
             Repeater {
                 model: BluetoothService.powered ? BluetoothService.devices : []

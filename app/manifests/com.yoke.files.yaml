@@ -1,0 +1,31 @@
+manifest: 1
+id: com.yoke.files
+protocol: 1
+streams:
+  - id: files.changes
+    tolerates_loss: true
+queries:
+  - id: files.places
+  - id: files.list
+  - id: files.stat
+  - id: files.recent
+  - id: files.search
+capabilities:
+  - name: query.files.places.answer
+    governs:
+      query: files.places
+  - name: query.files.list.answer
+    governs:
+      query: files.list
+  - name: query.files.stat.answer
+    governs:
+      query: files.stat
+  - name: query.files.recent.answer
+    governs:
+      query: files.recent
+  - name: query.files.search.answer
+    governs:
+      query: files.search
+  - name: stream.files.changes.publish
+    governs:
+      stream: files.changes
