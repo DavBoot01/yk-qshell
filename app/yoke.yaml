@@ -116,7 +116,7 @@ units:
     kind: plugin
     plugin: com.yoke.camera
     exec: components/plugins/camera
-    digest: sha256:ee8884cf8dbe01b85f7f4e9a3891cfc28c2696915f00242e983e96b46e9d8b97
+    digest: sha256:de173423b9deaca29e20bd49c2a42764aba2b03c824cbc7cd6bf7fcf39036525
     bind:
       camera: /dev/video0
     args: ["--device", "${bind.camera}", "--format", "mjpeg", "--size", "640x480", "--fps", "30", "--preview-fps", "15"]

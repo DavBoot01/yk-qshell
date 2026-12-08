@@ -508,5 +508,22 @@
   "Click again": "Clicca di nuovo",
   "No profile for this camera yet": "Ancora nessun profilo per questa fotocamera",
   "marks the profile given to the camera at every start of the shell's application: one for each camera": "indica il profilo applicato alla fotocamera a ogni avvio dell'applicazione della shell: uno per fotocamera",
-  "Profile saved": "Profilo salvato"
+  "Profile saved": "Profilo salvato",
+  "recording in": "registrazione tra",
+  "still in": "foto tra",
+  "click to stop": "clicca per annullare",
+  "Taking…": "Scatto…",
+  "Take": "Scatta",
+  "Record": "Registra",
+  "Still in": "Foto tra",
+  "Video in": "Video tra",
+  "Encoder": "Codifica",
+  "Sound": "Audio",
+  "None": "Nessuno",
+  "The default microphone": "Microfono predefinito",
+  "Still saved": "Foto salvata",
+  "Recording saved": "Video salvato",
+  "The still was not taken": "La foto non è stata scattata",
+  "The recording failed": "La registrazione non è riuscita",
+  "The recording stopped": "La registrazione si è interrotta"
 }

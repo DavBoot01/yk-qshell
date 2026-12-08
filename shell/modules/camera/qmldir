@@ -5,3 +5,6 @@ CapturePage 1.0 CapturePage.qml
 ControlRow 1.0 ControlRow.qml
 RangeSlider 1.0 RangeSlider.qml
 ProfilesPage 1.0 ProfilesPage.qml
+Segments 1.0 Segments.qml
+Choice 1.0 Choice.qml
+singleton CameraBubble 1.0 CameraBubble.qml

@@ -23,15 +23,7 @@ Column {
 
     // What a camera is chosen with: the format kept where it has it, else its first; the size kept where
     // it has it, else the largest up to 1280x720; the fastest rate there.
-    function _choose(d: var): void {
-        const formats = d.formats.filter(f => f.supported)
-        if (formats.length === 0)
-            return
-        const f = formats.find(x => root.cam && x.format === root.cam.format) ?? formats.find(x => x.format === "mjpeg") ?? formats[0]
-        const s = f.sizes.find(x => root.cam && x.width === root.cam.width && x.height === root.cam.height)
-            ?? f.sizes.find(x => x.width * x.height <= 1280 * 720) ?? f.sizes[f.sizes.length - 1]
-        CameraService.select(d.device, f.format, s.width, s.height, s.fps[0] ?? 30)
-    }
+    function _choose(d: var): void { CameraService.selectDevice(d) }
 
     function _withFormat(f: var): void {
         const s = f.sizes.find(x => x.width === root.cam.width && x.height === root.cam.height)

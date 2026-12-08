@@ -12,6 +12,7 @@ import qs.modules.storage
 import qs.modules.health
 import qs.modules.processes
 import qs.modules.containers
+import qs.modules.camera
 
 // Toasts — what the system says as it happens, at the top of the focused monitor, under the bar:
 //
@@ -88,6 +89,7 @@ PanelWindow {
         case "health": HealthMenu.open(screen, view || "services"); break
         case "processes": ProcessesMenu.open(screen, view || "cpu"); break
         case "containers": ContainersMenu.open(screen, view || "containers"); break
+        case "file": CameraService.openFile(action.slice(5)); break
         }
     }
 
@@ -176,6 +178,20 @@ PanelWindow {
     Connections {
         target: Yoke.link
         function onReceived(event: var): void { win._occurred(event) }
+    }
+
+    // A still or a recording made: a click opens it. Not while the bubble shows it already.
+    Connections {
+        target: CameraService
+        function onSaved(kind: string, path: string): void {
+            if (kind === "photo" && CameraBubble.opened)
+                return
+            win.offer("camera-saved", kind === "photo" ? "󰄀" : "󰕧", Translation.tr(kind === "photo" ? "Still saved" : "Recording saved"),
+                      path.split("/").pop() + " · " + Translation.tr("click to open"), 0, false, "file:" + path)
+        }
+        function onFailed(kind: string, line: string): void {
+            win.offer("camera-failed", "󰀨", Translation.tr(kind === "photo" ? "The still was not taken" : "The recording failed"), line, 1, false, "")
+        }
     }
 
     Connections {

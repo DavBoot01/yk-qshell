@@ -41,10 +41,10 @@ FocusScope {
     readonly property var _views: root._groups.filter(g => g.id === "camera" || g.id === "profiles" || CameraService.controls.some(c => c.group === g.id))
 
     Component.onCompleted: {
-        CameraService.wanted = true
+        CameraService.want(true)
         root.forceActiveFocus()
     }
-    Component.onDestruction: CameraService.wanted = false
+    Component.onDestruction: CameraService.want(false)
 
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Escape) PanelManager.close()

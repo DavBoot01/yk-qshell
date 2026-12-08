@@ -173,19 +173,40 @@ BarContainer {
             }
 
             // Camera — the cameras in the middle of the screen: the picture, which camera and how, its
-            // controls; lit while the camera is on
+            // controls; a right click, the bubble: a still, a recording. Lit while the camera is on; red,
+            // with its time, while a recording is made; the countdown before one
             BarChip {
+                id: cameraChip
                 anchors.verticalCenter: parent.verticalCenter
-                visible:        CameraService.devices.length > 0 || CameraService.camera !== null
+                visible:        CameraService.devices.length > 0 || CameraService.camera !== null || CameraService.recordingNow
                 panelId:        "center-overlay"
                 panelContentId: "camera"
                 panelContent:   CameraMenu.content
+                takesRightClick: true
+                onRightClicked:  CameraBubble.open(cameraChip)
+                Component.onCompleted:   CameraBubble.register(cameraChip)
+                Component.onDestruction: CameraBubble.unregister(cameraChip)
                 content: Component {
-                    Text {
-                        text: "󰄀"
-                        color: CameraService.live ? Theme.colors.primary : Theme.widget.textColor
-                        font.family:    Theme.widget.fontFamily
-                        font.pixelSize: Theme.widget.fontSize
+                    Row {
+                        spacing: 4
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: CameraService.recordingNow ? "󰑊" : "󰄀"
+                            color: CameraService.recordingNow ? Theme.widget.colorCritical
+                                 : CameraService.live ? Theme.colors.primary : Theme.widget.textColor
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSize
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: CameraService.recordingNow || CameraService.countdown > 0
+                            text: CameraService.countdown > 0 ? CameraService.countdown
+                                : CameraBubble.clock(CameraService.recordSeconds)
+                            color: CameraService.countdown > 0 ? Theme.colors.primary : Theme.widget.colorCritical
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                            font.bold: true
+                        }
                     }
                 }
             }

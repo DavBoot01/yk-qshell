@@ -508,5 +508,22 @@
   "Click again": "Click again",
   "No profile for this camera yet": "No profile for this camera yet",
   "marks the profile given to the camera at every start of the shell's application: one for each camera": "marks the profile given to the camera at every start of the shell's application: one for each camera",
-  "Profile saved": "Profile saved"
+  "Profile saved": "Profile saved",
+  "recording in": "recording in",
+  "still in": "still in",
+  "click to stop": "click to stop",
+  "Taking…": "Taking…",
+  "Take": "Take",
+  "Record": "Record",
+  "Still in": "Still in",
+  "Video in": "Video in",
+  "Encoder": "Encoder",
+  "Sound": "Sound",
+  "None": "None",
+  "The default microphone": "The default microphone",
+  "Still saved": "Still saved",
+  "Recording saved": "Recording saved",
+  "The still was not taken": "The still was not taken",
+  "The recording failed": "The recording failed",
+  "The recording stopped": "The recording stopped"
 }

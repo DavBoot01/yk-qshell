@@ -12,7 +12,7 @@ import Yoke.Interface
 // stops: the camera — and its light — is on only while `wanted`. Nothing here opens a camera.
 //
 // ── Properties ────────────────────────────────────────────────────────────────
-//   wanted    — something shows the camera: the preview flows
+//   wanted    — something shows the camera — want(true) and want(false), once each —: the preview flows
 //   status    — {camera: {device, name, format, width, height, fps, preview_fps, source}, flowing, problem}
 //   camera    — status.camera
 //   devices   — [{device, name, current, formats: [{format, description, supported, sizes: [{width, height, fps: []}]}]}]
@@ -35,7 +35,20 @@ import Yoke.Interface
 // camera's name: applied with one click, and, where it is marked so, at every start of the unit, to every
 // camera plugged in that it is for.
 //
-// The camera chosen — device, format, size, rate — and the profiles are kept in
+// ── Stills and recordings ─────────────────────────────────────────────────────
+//   photoDelay, recordDelay — seconds counted down before; encoder ("auto", "vaapi", "nvenc", "x264");
+//   audio ("" none, "default", or a source's name); photosDir, videosDir: all kept
+//   encoders  — [{id, name, available}], what the Plugin found works
+//   countdown, countdownFor ("photo" | "record"), recording (the Plugin's, or null), recordSeconds
+//   photo(), startRecording(), stopRecording(), cancelCountdown(), setOption(key, value), openFolder(kind)
+//   signal saved(kind, path), signal failed(kind, line)
+//
+// The Plugin takes them: the camera can be read by one program at once, and it is the one reading it. A
+// still is the camera's own picture at the size chosen; a recording is H.264 in an MP4, with the sound of a
+// source if one is chosen. A recording goes on with the bubble and the panel closed: the camera stays on
+// until it is stopped.
+//
+// The camera chosen — device, format, size, rate —, the profiles and the options above are kept in
 // ~/.local/state/yk-qshell/camera.json; the camera chosen is chosen again whenever the unit starts.
 Singleton {
     id: root
@@ -44,7 +57,11 @@ Singleton {
 
     function initialize(): void {}
 
-    property bool wanted: false
+    // Who shows the picture — the panel, the bubble —: the preview flows while one does.
+    property int _wanters: 0
+    readonly property bool wanted: root._wanters > 0
+    function want(on: bool): void { root._wanters = Math.max(0, root._wanters + (on ? 1 : -1)) }
+
     property var status: null
     readonly property var camera: root.status ? root.status.camera : null
     property var devices: []
@@ -100,6 +117,19 @@ Singleton {
             root.readDevices()
             root.readControls()
         })
+    }
+
+    // Another camera, as it was captured — its format and size where it gives them —, else MJPEG at the
+    // largest size up to 1280×720, at its fastest rate.
+    function selectDevice(d: var): void {
+        const cam = root.camera
+        const formats = d.formats.filter(f => f.supported)
+        if (formats.length === 0)
+            return
+        const f = formats.find(x => cam && x.format === cam.format) ?? formats.find(x => x.format === "mjpeg") ?? formats[0]
+        const s = f.sizes.find(x => cam && x.width === cam.width && x.height === cam.height)
+            ?? f.sizes.find(x => x.width * x.height <= 1280 * 720) ?? f.sizes[f.sizes.length - 1]
+        root.select(d.device, f.format, s.width, s.height, s.fps[0] ?? 30)
     }
 
     function set(key: string, value: var): void {
@@ -213,6 +243,203 @@ Singleton {
         }, refusal => root._appliedAtStart = false)
     }
 
+    // ── Stills and recordings ─────────────────────────────────────────────────
+    signal saved(string kind, string path)
+    signal failed(string kind, string line)
+
+    property var encoders: []
+    property int countdown: 0
+    property string countdownFor: ""
+    readonly property var recording: root.status ? root.status.recording ?? null : null
+    property bool _recordingAsked: false
+    readonly property bool recordingNow: root.recording !== null || root._recordingAsked
+    property real _recordSince: 0
+    property int recordSeconds: 0
+    property bool taking: false
+
+    readonly property int photoDelay: kept.photoDelay
+    readonly property int recordDelay: kept.recordDelay
+    readonly property string encoder: kept.encoder || "auto"
+    readonly property string audio: kept.audio
+    readonly property string photosDir: kept.photosDir || root._pictures + "/Camera"
+    readonly property string videosDir: kept.videosDir || root._videos + "/Camera"
+
+    function setOption(key: string, value: var): void { kept[key] = value }
+
+    function readEncoders(): void {
+        if (root.encoders.length > 0)
+            return
+        Yoke.link.ask(root.unit, "camera.encoders", "{}", answer => {
+            const v = Yoke.json(answer)
+            if (v)
+                root.encoders = v.encoders ?? []
+        }, refusal => {})
+    }
+
+    function _stamp(): string { return Qt.formatDateTime(new Date(), "yyyyMMdd_HHmmss") }
+
+    function photo(): void {
+        if (root.countdown > 0 || root.taking)
+            return
+        root._count_down("photo", root.photoDelay)
+    }
+
+    function startRecording(): void {
+        if (root.countdown > 0 || root.recordingNow)
+            return
+        root._count_down("record", root.recordDelay)
+    }
+
+    function cancelCountdown(): void {
+        ticker.stop()
+        root.countdown = 0
+        root.countdownFor = ""
+    }
+
+    function _count_down(what: string, seconds: int): void {
+        root.countdownFor = what
+        if (seconds <= 0) {
+            root._go()
+            return
+        }
+        root.countdown = seconds
+        ticker.restart()
+    }
+
+    Timer {
+        id: ticker
+        interval: 1000
+        repeat: true
+        onTriggered: {
+            root.countdown--
+            if (root.countdown <= 0) {
+                ticker.stop()
+                root._go()
+            }
+        }
+    }
+
+    function _go(): void {
+        const what = root.countdownFor
+        root.countdownFor = ""
+        root.countdown = 0
+        if (what === "photo")
+            root._takePhoto()
+        else if (what === "record")
+            root._record()
+    }
+
+    function _takePhoto(): void {
+        const path = root.photosDir + "/IMG_" + root._stamp() + ".jpg"
+        root.taking = true
+        Yoke.link.command(root.unit, "camera.photo", JSON.stringify({ "path": path }), ack => {
+            if (ack.outcome === "OUTCOME_ACCEPTED")
+                return
+            root.taking = false
+            if (ack.outcome === "OUTCOME_DONE")
+                root.saved("photo", path)
+            else
+                root.failed("photo", ack.line)
+        }, refusal => {
+            root.taking = false
+            root.failed("photo", refusal.message || refusal.code)
+        })
+    }
+
+    function _record(): void {
+        const path = root.videosDir + "/VID_" + root._stamp() + ".mp4"
+        const audio = root.audio === "default" ? "default" : root.audio
+        root._recordingAsked = true
+        Yoke.link.command(root.unit, "camera.record.start", JSON.stringify({ "path": path, "encoder": root.encoder, "audio": audio }), ack => {
+            if (ack.outcome === "OUTCOME_ACCEPTED")
+                return
+            if (ack.outcome === "OUTCOME_DONE") {
+                root._recordSince = Date.now()
+                root.recordSeconds = 0
+                root._recordPath = path
+                root.readStatus()
+            } else {
+                root._recordingAsked = false
+                root.failed("record", ack.line)
+            }
+        }, refusal => {
+            root._recordingAsked = false
+            root.failed("record", refusal.message || refusal.code)
+        })
+    }
+
+    property string _recordPath: ""
+    property bool stopping: false
+
+    function stopRecording(): void {
+        if (root.stopping)
+            return
+        root.stopping = true
+        Yoke.link.command(root.unit, "camera.record.stop", "{}", ack => {
+            if (ack.outcome === "OUTCOME_ACCEPTED")
+                return
+            root.stopping = false
+            root._recordingAsked = false
+            if (ack.outcome === "OUTCOME_DONE")
+                root.saved("video", root._recordPath)
+            else
+                root.failed("record", ack.line)
+            root.readStatus()
+        }, refusal => {
+            root.stopping = false
+            root.failed("record", refusal.message || refusal.code)
+        })
+    }
+
+    // While a recording is made: its time, and the Plugin asked every two seconds whether it still is —
+    // ffmpeg may stop on its own, a disk full, a camera unplugged.
+    Timer {
+        interval: 500
+        repeat: true
+        running: root.recordingNow && root._recordSince > 0
+        onTriggered: root.recordSeconds = Math.floor((Date.now() - root._recordSince) / 1000)
+    }
+    Timer {
+        interval: 2000
+        repeat: true
+        running: root.recordingNow && !root.stopping
+        onTriggered: {
+            Yoke.link.ask(root.unit, "camera.status", "{}", answer => {
+                const v = Yoke.json(answer)
+                if (!v)
+                    return
+                root.status = v
+                if (!v.recording && root._recordingAsked && root._recordSince > 0 && !root.stopping) {
+                    root._recordingAsked = false
+                    root._recordSince = 0
+                    root.failed("record", v.record_error || Translation.tr("The recording stopped"))
+                }
+            }, refusal => {})
+        }
+    }
+    onRecordingNowChanged: if (!root.recordingNow) root._recordSince = 0
+
+    function openFolder(kind: string): void {
+        const dir = kind === "video" ? root.videosDir : root.photosDir
+        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$1\" && xdg-open \"$1\"", "sh", dir])
+    }
+    function openFile(path: string): void { Quickshell.execDetached(["xdg-open", path]) }
+
+    // Where XDG puts pictures and videos, in the person's language.
+    property string _pictures: Quickshell.env("HOME") + "/Pictures"
+    property string _videos: Quickshell.env("HOME") + "/Videos"
+    Process {
+        running: true
+        command: ["sh", "-c", "xdg-user-dir PICTURES; xdg-user-dir VIDEOS"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const l = text.trim().split("\n")
+                if (l[0]) root._pictures = l[0]
+                if (l[1]) root._videos = l[1]
+            }
+        }
+    }
+
     // ── The camera chosen, kept ───────────────────────────────────────────────
     readonly property string _stateDir:
         (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/yk-qshell"
@@ -256,6 +483,12 @@ Singleton {
             property int height: 0
             property real fps: 0
             property var profiles: []
+            property int photoDelay: 0
+            property int recordDelay: 3
+            property string encoder: "auto"
+            property string audio: "default"
+            property string photosDir: ""
+            property string videosDir: ""
         }
     }
 
@@ -301,6 +534,7 @@ Singleton {
             root.readStatus()
             root.readDevices()
             root.readControls()
+            root.readEncoders()
             root._start()
         } else {
             root._stop()

@@ -15,10 +15,14 @@ commands:
   - id: camera.control.set
   - id: camera.control.reset
   - id: camera.controls.apply
+  - id: camera.photo
+  - id: camera.record.start
+  - id: camera.record.stop
 queries:
   - id: camera.status
   - id: camera.devices
   - id: camera.controls
+  - id: camera.encoders
 capabilities:
   - name: query.camera.status.answer
     governs:
@@ -29,6 +33,9 @@ capabilities:
   - name: query.camera.controls.answer
     governs:
       query: camera.controls
+  - name: query.camera.encoders.answer
+    governs:
+      query: camera.encoders
   - name: command.camera.select.accept
     governs:
       command: camera.select
@@ -41,6 +48,15 @@ capabilities:
   - name: command.camera.controls.apply.accept
     governs:
       command: camera.controls.apply
+  - name: command.camera.photo.accept
+    governs:
+      command: camera.photo
+  - name: command.camera.record.start.accept
+    governs:
+      command: camera.record.start
+  - name: command.camera.record.stop.accept
+    governs:
+      command: camera.record.stop
   - name: stream.camera.frames.publish
     governs:
       stream: camera.frames
