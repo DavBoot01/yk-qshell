@@ -8,6 +8,7 @@ import qs.services
 import qs.modules.audio
 import qs.modules.bluetooth
 import qs.modules.session
+import qs.modules.display
 
 // PowerPanel — the power page of the right panel, opened by the battery chip and the brightness chip:
 //
@@ -17,6 +18,8 @@ import qs.modules.session
 //               Plugin power)
 //   Others      the other batteries UPower knows: a phone's, a mouse's, a headset's
 //   Brightness  the screen's light and the keyboard's, each a slider (Brightness, from the Plugin brightness)
+//   Screen      the night light and idleness on and off, and the display manager (DisplayService,
+//               IdleService)
 //   Session     keep the host awake; lock, suspend, and the session menu (SessionService, from the Plugin
 //               session)
 //
@@ -320,6 +323,35 @@ Item {
                 font.pixelSize: Theme.widget.fontSizeSmall
             }
 
+            // ── Night light and the screens ───────────────────────────────────
+            Heading {
+                visible: DisplayService.ready
+                text: Translation.tr("Screen")
+            }
+            Flow {
+                visible: DisplayService.ready
+                width: list.width
+                spacing: 6
+                PillButton {
+                    glyph: DisplayService.nightOn ? "󰖔" : "󰖙"
+                    text: DisplayService.nightOn ? Translation.tr("Night light") + " · " + (DisplayService.night?.temperature ?? "") + " K" : "Night light"
+                    on: DisplayService.nightOn
+                    enabled: DisplayService.nightSupported
+                    onClicked: DisplayService.toggleNight()
+                }
+                PillButton {
+                    glyph: IdleService.enabled ? "󰒲" : "󰒳"
+                    text: IdleService.enabled ? "Idle: on" : "Idle: off"
+                    on: IdleService.enabled
+                    onClicked: IdleService.set("enabled", !IdleService.enabled)
+                }
+                PillButton {
+                    glyph: "󰍹"
+                    text: "Display…"
+                    onClicked: DisplayMenu.open(DisplayMenu.focusedScreen(), "monitors")
+                }
+            }
+
             // ── Session ───────────────────────────────────────────────────────
             Heading {
                 visible: SessionService.ready
@@ -338,7 +370,7 @@ Item {
                 PillButton {
                     glyph: "󰌾"
                     text: "Lock"
-                    onClicked: { PanelManager.close(); SessionService.lock() }
+                    onClicked: { PanelManager.close(); LockService.lock() }
                 }
                 PillButton {
                     glyph: "󰒲"

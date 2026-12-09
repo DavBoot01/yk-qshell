@@ -26,6 +26,11 @@ import qs.modules.containers
 import qs.modules.camera
 import qs.modules.media
 import qs.modules.screen
+import qs.modules.lock
+import qs.modules.display
+import qs.modules.updates
+import qs.modules.weather
+import qs.modules.printers
 
 ShellRoot {
     id: root
@@ -51,6 +56,9 @@ ShellRoot {
 
         // What the power and the session say as it happens, and a level changed from a key
         Toasts {}
+
+        // The session's lock, drawn over every monitor while LockService.locked
+        LockScreen {}
 
         // ── Bar IPC ───────────────────────────────────────────────────────────
         // Control bar visibility from the compositor or external tools:
@@ -265,7 +273,7 @@ ShellRoot {
         IpcHandler {
             target: "session"
             function menu(): void { SessionMenu.toggle(SessionMenu.focusedScreen()) }
-            function lock(): void { SessionService.lock() }
+            function lock(): void { LockService.lock() }
             function suspend(): void { SessionService.suspend() }
             function keepAwake(): void { SessionService.setKeepAwake(!SessionService.keepAwake) }
         }
@@ -275,6 +283,47 @@ ShellRoot {
         // Example (hyprland.conf):
         //   bind = SUPER, catchall, exec, qs ipc call myshell superDown press
         //   bindr = SUPER, Super_L, exec, qs ipc call myshell superDown release
+        // The monitors, the night light, idleness and the keyboard:
+        //   qs ipc call display open [monitors|night|idle|keyboard]
+        //   qs ipc call display night            — the night light on and off
+        //   qs ipc call display sleep | wake     — every monitor (DPMS)
+        //   qs ipc call display idle             — idleness on and off
+        IpcHandler {
+            target: "display"
+            function open(view: string): void { DisplayMenu.open(DisplayMenu.focusedScreen(), view || "monitors") }
+            function night(): void { DisplayService.toggleNight() }
+            function sleep(): void { DisplayService.power(false, "") }
+            function wake(): void { DisplayService.power(true, "") }
+            function idle(): void { IdleService.set("enabled", !IdleService.enabled) }
+        }
+
+        // The keyboard's layout:  qs ipc call keyboard next | previous
+        IpcHandler {
+            target: "keyboard"
+            function next(): void { KeyboardService.next() }
+            function previous(): void { KeyboardService.previous() }
+        }
+
+        // What waits to be installed:  qs ipc call updates open [packages|news] | check | upgrade
+        IpcHandler {
+            target: "updates"
+            function open(view: string): void { UpdatesMenu.open(UpdatesMenu.focusedScreen(), view || "packages") }
+            function check(): void { UpdatesService.check() }
+            function upgrade(): void { UpdatesService.upgrade() }
+        }
+
+        // The weather:  qs ipc call weather open [now|place]
+        IpcHandler {
+            target: "weather"
+            function open(view: string): void { WeatherMenu.open(WeatherMenu.focusedScreen(), view || "now") }
+        }
+
+        // The printers:  qs ipc call printers open [printers|jobs]
+        IpcHandler {
+            target: "printers"
+            function open(view: string): void { PrintersMenu.open(PrintersMenu.focusedScreen(), view || "printers") }
+        }
+
         IpcHandler {
             target: "superDown"
             function press():   void { GlobalStates.superDown = true }
@@ -293,6 +342,13 @@ ShellRoot {
         Battery.initialize()
         Brightness.initialize()
         SessionService.initialize()
+        LockService.initialize()
+        IdleService.initialize()
+        DisplayService.initialize()
+        KeyboardService.initialize()
+        UpdatesService.initialize()
+        WeatherService.initialize()
+        PrintersService.initialize()
         StorageService.initialize()
         CameraService.initialize()
         HealthService.initialize()

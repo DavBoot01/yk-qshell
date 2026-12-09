@@ -1,0 +1,3 @@
+module qs.modules.printers
+singleton PrintersMenu 1.0 PrintersMenu.qml
+PrintersPanel 1.0 PrintersPanel.qml

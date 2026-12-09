@@ -118,13 +118,13 @@ plugins:
     taken: 2026-12-08T12:19:18Z
   - id: com.yoke.session
     unit: session
-    source: https://github.com/yoke-project/yoke-plugin-session
-    tag: v0.1.0
-    commit: dd277e0958576d3972edc0f110facc2acfd2ed12
+    source: /code/yoke-ws/yoke-plugin-session
+    tag: null
+    commit: e6b4102183cc733388361563fb265f7c63595597
     clean: true
     arch: x86_64
-    digest: sha256:9a9fc7f25df98a84ef471bfb15b9a1c870bb06448c6270fbb9f598362e557ff1
-    taken: 2026-12-08T12:19:54Z
+    digest: sha256:834a88187581315a56e280bb62939a5aacb414cc96322b441e66a36376838e37
+    taken: 2026-12-09T19:04:27Z
   - id: com.yoke.clipboard
     unit: clipboard
     source: https://github.com/yoke-project/yoke-plugin-clipboard
@@ -206,3 +206,48 @@ plugins:
     arch: x86_64
     digest: sha256:ef7b8ad0c0197ef992198189296cbfea9791a9d9295d85961925e9b0ecd73a02
     taken: 2026-12-08T19:35:51Z
+  - id: com.yoke.display
+    unit: display
+    source: /code/yoke-ws/yoke-plugin-display
+    tag: null
+    commit: 475d0940148e4916f918bbb7b2e8862e213c4b4c
+    clean: true
+    arch: x86_64
+    digest: sha256:b7e3bec0ac4b592cc34b02f3b14e4467ce261d36bbe4ff139c9cfc59b3a9ced5
+    taken: 2026-12-09T19:22:12Z
+  - id: com.yoke.keyboard
+    unit: keyboard
+    source: /code/yoke-ws/yoke-plugin-keyboard
+    tag: null
+    commit: bacf9e6a7593d68bc7c4d7a9560317442003c47b
+    clean: true
+    arch: x86_64
+    digest: sha256:952deff64f2289643dbffc9cb88434011c9c377125713524ab6e0c460f972729
+    taken: 2026-12-09T19:22:33Z
+  - id: com.yoke.updates
+    unit: updates
+    source: /code/yoke-ws/yoke-plugin-updates
+    tag: null
+    commit: 940991301948cdf1fe0059e96f4adffc50fa4131
+    clean: true
+    arch: x86_64
+    digest: sha256:494ab9eed8c3ce2cf13c28191712eea955c6fbd3ed830891d2496a5c568fe7df
+    taken: 2026-12-09T19:22:59Z
+  - id: com.yoke.weather
+    unit: weather
+    source: /code/yoke-ws/yoke-plugin-weather
+    tag: null
+    commit: 44c3fb41e045729146e2ba91b861fea3b8e1c444
+    clean: true
+    arch: x86_64
+    digest: sha256:c52a7242934cac29f0fcbd0937b6b9707ddd0ef7ebbc693db988ed3dbc889cda
+    taken: 2026-12-09T19:23:23Z
+  - id: com.yoke.printers
+    unit: printers
+    source: /code/yoke-ws/yoke-plugin-printers
+    tag: null
+    commit: ac71f8b9845119b01fb81e1fe6420ee4f807cefa
+    clean: true
+    arch: x86_64
+    digest: sha256:7721bd1ba2a9813a501e56b06b40903f3927800c639c7bd2a0bd2021fac5f1ac
+    taken: 2026-12-09T19:23:46Z

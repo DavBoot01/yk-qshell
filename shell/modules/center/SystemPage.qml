@@ -8,6 +8,9 @@ import qs.modules.processes
 import qs.modules.storage
 import qs.modules.health
 import qs.modules.containers
+import qs.modules.updates
+import qs.modules.display
+import qs.modules.printers
 
 // SystemPage — CPU and RAM detail view.
 //
@@ -267,6 +270,20 @@ Item {
                 glyph: "󰡨"
                 text: "Containers"
                 onClicked: ContainersMenu.open(ContainersMenu.focusedScreen(), "containers")
+            }
+            PillButton {
+                glyph: UpdatesService.count > 0 ? "󰚰" : "󰏗"
+                text: UpdatesService.count > 0 ? Translation.tr("Updates") + " · " + UpdatesService.count : "Updates"
+                on: UpdatesService.count > 0 || UpdatesService.reboot
+                onClicked: UpdatesMenu.open(UpdatesMenu.focusedScreen(), "packages")
+            }
+            PillButton { glyph: "󰍹"; text: "Display"; onClicked: DisplayMenu.open(DisplayMenu.focusedScreen(), "monitors") }
+            PillButton {
+                visible: PrintersService.running
+                glyph: "󰐪"
+                text: PrintersService.jobs.length > 0 ? Translation.tr("Printers") + " · " + PrintersService.jobs.length : "Printers"
+                on: PrintersService.troubled > 0
+                onClicked: PrintersMenu.open(PrintersMenu.focusedScreen(), PrintersService.jobs.length > 0 ? "jobs" : "printers")
             }
         }
     }

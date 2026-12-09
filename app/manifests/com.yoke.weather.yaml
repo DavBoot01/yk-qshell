@@ -1,0 +1,29 @@
+manifest: 1
+id: com.yoke.weather
+protocol: 1
+needs:
+  - storage:state
+streams:
+  - id: weather.status
+commands:
+  - id: weather.settings.set
+  - id: weather.refresh
+queries:
+  - id: weather.status
+  - id: weather.places
+capabilities:
+  - name: query.weather.status.answer
+    governs:
+      query: weather.status
+  - name: query.weather.places.answer
+    governs:
+      query: weather.places
+  - name: command.weather.settings.set.accept
+    governs:
+      command: weather.settings.set
+  - name: command.weather.refresh.accept
+    governs:
+      command: weather.refresh
+  - name: stream.weather.status.publish
+    governs:
+      stream: weather.status

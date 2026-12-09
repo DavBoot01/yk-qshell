@@ -16,6 +16,8 @@ import qs.modules.camera
 import qs.modules.audio
 import qs.modules.media
 import qs.modules.screen
+import qs.modules.updates
+import qs.modules.printers
 
 // Toasts — what the system says as it happens, at the top of the focused monitor, under the bar:
 //
@@ -28,6 +30,8 @@ import qs.modules.screen
 //               occurrences of the Plugin screen)
 //   the media   a player that begins a track (the occurrence media.track.changed of the Plugin media), and
 //               the player after a media key (MediaService.announced); a click opens the bubble
+//   updates     something to install, Arch's news, a reboot a new kernel wants (the Plugin updates)
+//   printers    a printer that needs a hand, toner or ink low, a job printed (the Plugin printers)
 //   a level     the screen's light changed from a key, as a bar (Brightness.announced)
 //
 // A toast leaves after `timeout`, and stays while the pointer is on it; the battery critical stays until
@@ -98,6 +102,8 @@ PanelWindow {
         case "health": HealthMenu.open(screen, view || "services"); break
         case "processes": ProcessesMenu.open(screen, view || "cpu"); break
         case "containers": ContainersMenu.open(screen, view || "containers"); break
+        case "updates": UpdatesMenu.open(screen, view || "packages"); break
+        case "printers": PrintersMenu.open(screen, view || "printers"); break
         case "file": CameraService.openFile(action.slice(5)); break
         case "mixer": Mixer.open(screen, view || "playback"); break
         case "media": MediaBubble.openOn(screen?.name ?? ""); break
@@ -210,6 +216,27 @@ PanelWindow {
             if (!MediaBubble.opened && d)
                 win.offer("media", "󰝚", d.title || d.identity,
                           [(d.artists ?? []).join(", "), d.identity].filter(s => s).join(" · "), 0, false, "media")
+            break
+        case "updates.available":
+            win.offer("updates", "󰚰", Translation.tr("Updates available"),
+                      (e.line || "") + " · " + Translation.tr("click to see them"), 0, false, "updates")
+            break
+        case "updates.news":
+            win.offer("updates-news-" + (d ? d.at : ""), "󰎕", Translation.tr("Arch Linux news"),
+                      ((d && d.title) || e.line || "") + " · " + Translation.tr("read it before upgrading"), 1, false, "updates:news")
+            break
+        case "updates.reboot":
+            win.offer("updates-reboot", "󰜉", Translation.tr("Restart wanted"),
+                      Translation.tr("A new kernel was installed: restart to use it"), 1, false, "updates")
+            break
+        case "printers.attention":
+            win.offer("printer-" + (d ? d.printer : ""), "󰐪", Translation.tr("A printer needs a hand"), e.line || "", 2, false, "printers")
+            break
+        case "printers.supply.low":
+            win.offer("printer-supply-" + (d ? d.printer : ""), "󰐪", Translation.tr("Toner or ink runs low"), e.line || "", 1, false, "printers")
+            break
+        case "printers.job.done":
+            win.offer("printer-job", "󰄬", Translation.tr("Printed"), e.line || "", 0, false, "printers:jobs")
             break
         case "session.woke":
             win.show("woke", "󰖨", Translation.tr("Welcome back"), Translation.tr("The computer woke from sleep"), 0, false, -1)

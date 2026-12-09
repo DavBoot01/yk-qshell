@@ -1,0 +1,3 @@
+module qs.modules.updates
+singleton UpdatesMenu 1.0 UpdatesMenu.qml
+UpdatesPanel 1.0 UpdatesPanel.qml

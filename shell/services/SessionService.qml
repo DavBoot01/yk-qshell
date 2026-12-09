@@ -13,11 +13,14 @@ import Quickshell
 //   keepAwake     — the Plugin holds the host awake (an idle inhibitor)
 //   can           — by action, logind's answer: "yes" | "challenge" | "no" | "na"
 //   inhibitors    — what holds the host back: [{what, who, why, mode, uid, pid}]
-//   locker        — the program the Plugin locks with, "" when it runs none
+//   locker        — the program the Plugin locks with, "" when it runs none; "client" when the shell does
+//   clientLocker  — the shell draws the lock (the Plugin runs with --client-locker)
+//   lockWanted    — logind asked for a lock, and nobody unlocked since (with a client locker)
 //   lastError     — the last command's failure
 //
 // ── Functions ─────────────────────────────────────────────────────────────────
 //   lock(), logout(), suspend(), hibernate(), reboot(firmware), poweroff(), setKeepAwake(on)
+//   setLockerLocked(on) — the shell's lock is up (true), or a person unlocked it (false)
 //   may(action)   — logind lets the account do it ("yes" or "challenge")
 Singleton {
     id: root
@@ -39,6 +42,8 @@ Singleton {
     readonly property var can: _status ? (_status.can ?? {}) : ({})
     readonly property var inhibitors: _status ? (_status.inhibitors ?? []) : []
     readonly property string locker: _status && _status.locker ? _status.locker : ""
+    readonly property bool clientLocker: locker === "client"
+    readonly property bool lockWanted: _status ? !!_status.lock_wanted : false
 
     function may(action: string): bool {
         const answer = root.can[action];
@@ -53,6 +58,13 @@ Singleton {
     function poweroff(): void { root._command("session.poweroff", {}) }
     function setKeepAwake(on: bool): void {
         root._command("session.keep-awake.set", on ? { "on": true, "why": "kept awake from the shell" } : { "on": false })
+    }
+
+    function setLockerLocked(on: bool): void {
+        Yoke.link.command(unit, "session.locker.set", JSON.stringify({ "locked": on }), ack => {
+            if (ack.outcome === "OUTCOME_FAILED")
+                root.lastError = ack.line;
+        }, refusal => root.lastError = refusal.message || refusal.code);
     }
 
     property var _status: null

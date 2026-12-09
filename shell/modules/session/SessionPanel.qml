@@ -51,7 +51,7 @@ FocusScope {
         root._pending = ""
         PanelManager.close()
         switch (id) {
-        case "lock": SessionService.lock(); break
+        case "lock": LockService.lock(); break
         case "logout": SessionService.logout(); break
         case "suspend": SessionService.suspend(); break
         case "hibernate": SessionService.hibernate(); break

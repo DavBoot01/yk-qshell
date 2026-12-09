@@ -4,6 +4,7 @@ import QtQuick
 import qs.themes
 import qs.services
 import qs.modules.notifications
+import qs.modules.weather
 
 // ClockPage — the time, and a calendar to move through.
 //
@@ -25,6 +26,8 @@ import qs.modules.notifications
 //
 // Every view takes the same height, so the panel does not resize as you move.
 // Opening the page brings it back to today.
+//
+// Under the date, the weather (WeatherStrip, from the Plugin weather): a click opens it.
 //
 // Below the calendar, the notifications the Plugin holds, newest first: each answered, dismissed, or all
 // cleared; do-not-disturb from the header. Shown here, they are seen. A page of the right panel, which
@@ -250,6 +253,11 @@ Item {
             color:          Theme.widget.textColorDim
             font.family:    Theme.widget.fontFamily
             font.pixelSize: Theme.widget.fontSizeSmall
+        }
+
+        // ── The weather ──────────────────────────────────────────────────────
+        WeatherStrip {
+            width: parent.width
         }
 
         // ── Header: title (zooms out), Today, ‹ › ─────────────────────────────

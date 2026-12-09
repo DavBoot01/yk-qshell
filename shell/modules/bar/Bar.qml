@@ -19,6 +19,10 @@ import qs.modules.clipboard
 import qs.modules.storage
 import qs.modules.health
 import qs.modules.containers
+import qs.modules.updates
+import qs.modules.printers
+import qs.modules.weather
+import qs.modules.display
 import qs.modules.camera
 import qs.modules.media
 import qs.modules.screen
@@ -384,7 +388,7 @@ BarContainer {
         }
     }
 
-    // ── Right pill: audio · wifi · bluetooth · failed units · containers · brightness · battery · clock · tray · power ─
+    // ── Right pill: audio · wifi · bluetooth · failed units · containers · updates · printers · keyboard · weather · brightness · battery · clock · tray · power ─
     rightContent: Component {
         Row {
             id: rightRow
@@ -492,6 +496,117 @@ BarContainer {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: ContainersService.running
+                            color: Theme.widget.textColorDim
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                        }
+                    }
+                }
+            }
+
+            // Updates — shown while something waits, or a new kernel wants a reboot; a click opens them
+            BarChip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible:        UpdatesService.count > 0 || UpdatesService.reboot
+                panelId:        "center-overlay"
+                panelContentId: "updates"
+                panelContent:   UpdatesMenu.content
+                content: Component {
+                    Row {
+                        spacing: 4
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: UpdatesService.reboot ? "󰜉" : "󰚰"
+                            color: UpdatesService.reboot ? Theme.widget.colorWarn : Theme.widget.textColor
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSize
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: UpdatesService.count > 0
+                            text: UpdatesService.count
+                            color: Theme.widget.textColorDim
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                        }
+                    }
+                }
+            }
+
+            // Printers — shown while a job is in the queue or a printer needs a hand; a click opens them
+            BarChip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible:        PrintersService.jobs.length > 0 || PrintersService.troubled > 0
+                panelId:        "center-overlay"
+                panelContentId: "printers"
+                panelContent:   PrintersMenu.content
+                content: Component {
+                    Row {
+                        spacing: 4
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "󰐪"
+                            color: PrintersService.troubled > 0 ? Theme.widget.colorCritical : Theme.widget.textColor
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSize
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: PrintersService.jobs.length > 0
+                            text: PrintersService.jobs.length
+                            color: Theme.widget.textColorDim
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                        }
+                    }
+                }
+            }
+
+            // Keyboard — the layout in use, where there are more than one: a click goes to the next, the
+            // wheel back and forth
+            BarChip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: KeyboardService.layouts.length > 1
+                content: Component {
+                    Text {
+                        text: "󰌌 " + KeyboardService.short
+                        color: Theme.widget.textColor
+                        font.family:    Theme.widget.fontFamily
+                        font.pixelSize: Theme.widget.fontSizeSmall
+                        font.bold: true
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -8
+                            cursorShape: Qt.PointingHandCursor
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onClicked: mouse => mouse.button === Qt.RightButton
+                                ? DisplayMenu.open(DisplayMenu.focusedScreen(), "keyboard") : KeyboardService.next()
+                            onWheel: wheel => wheel.angleDelta.y > 0 ? KeyboardService.previous() : KeyboardService.next()
+                        }
+                    }
+                }
+            }
+
+            // Weather — now, a glyph and how warm; a click opens it
+            BarChip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible:        WeatherService.available
+                panelId:        "center-overlay"
+                panelContentId: "weather"
+                panelContent:   WeatherMenu.content
+                content: Component {
+                    Row {
+                        spacing: 4
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: WeatherService.available ? WeatherService.glyph(WeatherService.current.kind, WeatherService.current.is_day) : ""
+                            color: Theme.widget.textColor
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSize
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: WeatherService.available ? WeatherService.degrees(WeatherService.current.temperature) : ""
                             color: Theme.widget.textColorDim
                             font.family:    Theme.widget.fontFamily
                             font.pixelSize: Theme.widget.fontSizeSmall

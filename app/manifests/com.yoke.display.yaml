@@ -1,0 +1,30 @@
+manifest: 1
+id: com.yoke.display
+protocol: 1
+needs:
+  - display
+  - storage:state
+streams:
+  - id: display.status
+commands:
+  - id: display.monitor.set
+  - id: display.power.set
+  - id: display.nightlight.set
+queries:
+  - id: display.status
+capabilities:
+  - name: query.display.status.answer
+    governs:
+      query: display.status
+  - name: command.display.monitor.set.accept
+    governs:
+      command: display.monitor.set
+  - name: command.display.power.set.accept
+    governs:
+      command: display.power.set
+  - name: command.display.nightlight.set.accept
+    governs:
+      command: display.nightlight.set
+  - name: stream.display.status.publish
+    governs:
+      stream: display.status

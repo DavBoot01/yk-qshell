@@ -78,8 +78,8 @@ units:
     kind: plugin
     plugin: com.yoke.session
     exec: components/plugins/session
-    args: ["--locker", "hyprlock", "--lock-before-sleep"]
-    digest: sha256:9a9fc7f25df98a84ef471bfb15b9a1c870bb06448c6270fbb9f598362e557ff1
+    args: ["--client-locker", "--lock-before-sleep"]
+    digest: sha256:834a88187581315a56e280bb62939a5aacb414cc96322b441e66a36376838e37
   clipboard:
     kind: plugin
     plugin: com.yoke.clipboard
@@ -130,6 +130,34 @@ units:
     plugin: com.yoke.screen
     exec: components/plugins/screen
     digest: sha256:ef7b8ad0c0197ef992198189296cbfea9791a9d9295d85961925e9b0ecd73a02
+  display:
+    kind: plugin
+    plugin: com.yoke.display
+    exec: components/plugins/display
+    args: ["--state", "${bind.state}"]
+    digest: sha256:b7e3bec0ac4b592cc34b02f3b14e4467ce261d36bbe4ff139c9cfc59b3a9ced5
+  keyboard:
+    kind: plugin
+    plugin: com.yoke.keyboard
+    exec: components/plugins/keyboard
+    digest: sha256:952deff64f2289643dbffc9cb88434011c9c377125713524ab6e0c460f972729
+  updates:
+    kind: plugin
+    plugin: com.yoke.updates
+    exec: components/plugins/updates
+    args: ["--state", "${bind.state}", "--every", "3"]
+    digest: sha256:494ab9eed8c3ce2cf13c28191712eea955c6fbd3ed830891d2496a5c568fe7df
+  weather:
+    kind: plugin
+    plugin: com.yoke.weather
+    exec: components/plugins/weather
+    args: ["--state", "${bind.state}"]
+    digest: sha256:c52a7242934cac29f0fcbd0937b6b9707ddd0ef7ebbc693db988ed3dbc889cda
+  printers:
+    kind: plugin
+    plugin: com.yoke.printers
+    exec: components/plugins/printers
+    digest: sha256:7721bd1ba2a9813a501e56b06b40903f3927800c639c7bd2a0bd2021fac5f1ac
 channels:
   shell:
     transport: local
