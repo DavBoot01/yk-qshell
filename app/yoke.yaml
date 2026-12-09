@@ -18,7 +18,7 @@ units:
     kind: plugin
     plugin: com.yoke.network
     exec: components/plugins/network
-    digest: sha256:4c63cba989a1b4715cd89adc01534b2a7161c2472618115849991f687464584b
+    digest: sha256:cab7ec84baa6c70e1103eebf284bd77ac1c92eb65919ed9c591a6698cab8c825
   bluetooth:
     kind: plugin
     plugin: com.yoke.bluetooth
@@ -39,7 +39,7 @@ units:
     kind: plugin
     plugin: com.yoke.notifications
     exec: components/plugins/notifications
-    digest: sha256:18e076cd8e6943c7071cb04a6a61b1c802b452661197ab5c6881cd792c6d1035
+    digest: sha256:e5291c4e089323ff61a8318fdc7932abe63f6a989a1c8639001755e9bd04d259
   system-info:
     kind: plugin
     plugin: com.yoke.system-info

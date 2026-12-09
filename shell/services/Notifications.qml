@@ -12,9 +12,11 @@ import Quickshell
 // ── Properties ────────────────────────────────────────────────────────────────
 //   list        — every notification held, newest first, as the Plugin states it:
 //                 { id, app, desktop_entry, icon, image, summary, body, default_action, actions: [{key, label}],
-//                   urgency, category, at, expire_ms, transient, resident, seen, quiet }
+//                   reply: {label, placeholder} | null, urgency, category, at, expire_ms, transient,
+//                   resident, seen, quiet }
+//   groups      — the same, by application: [{ app, key, items, newest, unseen }], the newest first
 //   unseen      — how many are not seen yet
-//   dnd         — do-not-disturb holds
+//   dnd         — do-not-disturb holds; dndUntil when it ends on its own (ms since the epoch), or 0
 //   held        — the Plugin holds the session's notification server; serverLine says why not
 //
 // ── Signals ───────────────────────────────────────────────────────────────────
@@ -37,6 +39,24 @@ Singleton {
     readonly property var list: _record && _record.notifications ? _record.notifications : []
     readonly property int unseen: _record ? _record.unseen : 0
     readonly property bool dnd: _record ? _record.dnd : false
+    readonly property real dndUntil: _record && _record.dnd_until ? _record.dnd_until : 0
+
+    // By application, in the order of each one's newest.
+    readonly property var groups: {
+        const by = {};
+        const out = [];
+        for (const n of list) {
+            const key = n.desktop_entry || n.app || "";
+            if (!(key in by)) {
+                by[key] = { "app": n.app, "key": key, "items": [], "newest": n.at, "unseen": 0 };
+                out.push(by[key]);
+            }
+            by[key].items.push(n);
+            if (!n.seen)
+                by[key].unseen++;
+        }
+        return out;
+    }
     readonly property bool held: _record && _record.server ? _record.server.held : false
     readonly property string serverLine: _record && _record.server ? _record.server.line : ""
 
@@ -74,6 +94,26 @@ Singleton {
             _command("notifications.seen", {});
     }
     function setDnd(on: bool): void { _command("notifications.dnd.set", { "on": on }) }
+    // On for so many minutes, then off on its own.
+    function setDndFor(minutes: int): void { _command("notifications.dnd.set", { "on": true, "minutes": minutes }) }
+    // On until a time, in ms since the epoch.
+    function setDndUntil(at: real): void { _command("notifications.dnd.set", { "on": true, "until": Math.round(at) }) }
+    // On until tomorrow at 8.
+    function setDndTomorrow(): void {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        d.setHours(8, 0, 0, 0);
+        setDndUntil(d.getTime());
+    }
+    // A notification that takes a reply, answered with text.
+    function reply(id: int, text: string): void { _command("notifications.reply", { "id": id, "text": text }) }
+    // Every notification of a group (its key: the desktop entry, or the application's name).
+    function dismissGroup(key: string): void {
+        for (const g of groups)
+            if (g.key === key)
+                for (const n of g.items)
+                    dismiss(n.id);
+    }
 
     StreamJoin {
         id: join

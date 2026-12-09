@@ -10,7 +10,8 @@ import qs.services
 // and name, when it came, its summary and body, its actions, and a close button.
 //
 // A click on the card answers it with its own action where it offers one; a button answers it with that
-// action; × dismisses it. All go to the Plugin, which tells the application.
+// action; × dismisses it. One that takes a reply — a chat's message — has a Reply button that opens a
+// field: Enter sends the text, Esc closes it. All go to the Plugin, which tells the application.
 Item {
     id: card
 
@@ -22,6 +23,9 @@ Item {
 
     // Something was done with it: a popup leaves.
     signal acted()
+
+    // The reply's field is open: a popup holds still, and its window takes the keyboard.
+    property bool replying: false
 
     readonly property var n: notification
     readonly property bool critical: n.urgency === "critical"
@@ -181,7 +185,33 @@ Item {
                 width: parent.width
                 spacing: 6
                 topPadding: 4
-                visible: card.n.actions.length > 0
+                visible: card.n.actions.length > 0 || (card.n.reply ?? null) !== null
+
+                // The reply, first: it opens the field below.
+                Rectangle {
+                    id: replyButton
+                    visible: (card.n.reply ?? null) !== null && !card.replying
+                    width: replyLabel.implicitWidth + 20
+                    height: 24
+                    radius: 12
+                    color: replyHover.hovered ? Qt.rgba(Theme.colors.primary.r, Theme.colors.primary.g, Theme.colors.primary.b, 0.28)
+                                              : Qt.rgba(Theme.colors.primary.r, Theme.colors.primary.g, Theme.colors.primary.b, 0.14)
+                    Text {
+                        id: replyLabel
+                        anchors.centerIn: parent
+                        text: "󰑚 " + (card.n.reply?.label || Translation.tr("Reply"))
+                        color: Theme.colors.primary
+                        font.family: Theme.widget.fontFamily
+                        font.pixelSize: Theme.widget.fontSizeSmall
+                    }
+                    HoverHandler { id: replyHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler {
+                        onTapped: {
+                            card.replying = true;
+                            replyInput.forceActiveFocus();
+                        }
+                    }
+                }
 
                 Repeater {
                     model: card.n.actions
@@ -211,6 +241,60 @@ Item {
                     }
                 }
             }
+
+            // ── The reply ────────────────────────────────────────────────────
+            Rectangle {
+                visible: card.replying
+                width: parent.width
+                height: 32
+                radius: 10
+                color: Qt.rgba(1, 1, 1, 0.06)
+                border.width: 1
+                border.color: replyInput.activeFocus ? Theme.colors.primary : Theme.surface.rimColor
+
+                TextInput {
+                    id: replyInput
+                    anchors { left: parent.left; right: send.left; leftMargin: 10; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                    color: Theme.widget.textColor
+                    font.family: Theme.widget.fontFamily
+                    font.pixelSize: Theme.widget.fontSizeSmall
+                    clip: true
+                    selectByMouse: true
+                    Keys.onReturnPressed: card._send()
+                    Keys.onEnterPressed: card._send()
+                    Keys.onEscapePressed: {
+                        text = "";
+                        card.replying = false;
+                    }
+                    Text {
+                        anchors.fill: parent
+                        visible: parent.text === ""
+                        text: card.n.reply?.placeholder || Translation.tr("Write a reply")
+                        color: Theme.widget.textColorDim
+                        font: parent.font
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+                Text {
+                    id: send
+                    anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                    text: "󰒊"
+                    color: replyInput.text.trim() !== "" ? Theme.colors.primary : Theme.widget.textColorDim
+                    font.family: Theme.widget.fontFamily
+                    font.pixelSize: 14
+                    TapHandler { cursorShape: Qt.PointingHandCursor; onTapped: card._send() }
+                }
+            }
         }
+    }
+
+    function _send(): void {
+        const text = replyInput.text.trim();
+        if (text === "")
+            return;
+        Notifications.reply(card.n.id, text);
+        replyInput.text = "";
+        card.replying = false;
+        card.acted();
     }
 }

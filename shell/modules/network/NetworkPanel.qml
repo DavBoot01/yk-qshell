@@ -4,6 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
+import qs.modules.files
 
 // NetworkPanel — the network manager, in the middle of the screen (NetworkMenu, contentId "network"), as
 // NetworkManager's own tools have it (nm-connection-editor, nmtui), in six views:
@@ -14,7 +15,7 @@ import qs.services
 //                the radios — networking, Wi-Fi, mobile broadband — and what the host reaches
 //   Wi-Fi        the networks in range: a click joins one, asking its passphrase where it needs one; a
 //                hidden network by name
-//   Profiles     every saved profile, the active first: opened, its settings as the manager holds them,
+//   Profiles     every saved profile, the active first — a VPN's file imported from the picker —: opened, its settings as the manager holds them,
 //                and what can be changed of it — its name, whether and how eagerly it connects on its own,
 //                whether it is metered, IPv6, a Wi-Fi's passphrase — then activate, deactivate, forget
 //   Hotspot      the host as an access point
@@ -123,11 +124,32 @@ FocusScope {
     Loader {
         id: body
         anchors { top: header.bottom; topMargin: 14; left: parent.left; right: parent.right; bottom: footer.top; bottomMargin: 8 }
-        focus: true
+        visible: !NetworkSettings.importing
+        focus: !NetworkSettings.importing
         sourceComponent: ({
             "devices": devices, "wifi": wifi, "profiles": profiles, "hotspot": hotspot,
             "activity": activity, "permissions": activity
         })[root.view] ?? devices
+    }
+
+    // ── A VPN's file to import: the picker, in place of the view ──────────────
+    Loader {
+        anchors { top: header.bottom; topMargin: 14; left: parent.left; right: parent.right; bottom: footer.top; bottomMargin: 8 }
+        active: NetworkSettings.importing
+        focus: active
+        sourceComponent: FilePicker {
+            title: Translation.tr("Import a VPN: a WireGuard .conf or an OpenVPN .ovpn")
+            acceptLabel: "Import"
+            multiple: false
+            focus: true
+            onAccepted: paths => {
+                NetworkSettings.importing = false
+                if (paths.length > 0)
+                    NetworkSettings.importVpn(paths[0])
+                NetworkSettings.view = "profiles"
+            }
+            onRejected: NetworkSettings.importing = false
+        }
     }
 
     Component { id: devices; DevicesView {} }

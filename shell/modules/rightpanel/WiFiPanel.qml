@@ -9,6 +9,9 @@ import qs.modules.network
 
 // WiFiPanel — every network device with its state, then the Wi-Fi networks in range.
 //
+// Below the devices, the VPNs — WireGuard and the manager's VPN profiles —, each switched up and down; a
+// VPN's file is imported in the network manager.
+//
 // Reads NetworkSettings.devices for the devices, WiFiService.networks for the list and Network.ssid for
 // current status. A tap joins a network; a secured one not saved opens the network manager on its
 // passphrase. Settings… opens the network manager.
@@ -189,6 +192,78 @@ Item {
                          : dev.level === 1 ? Theme.widget.colorWarn : Theme.widget.textColorDim
                     font.family: Theme.widget.fontFamily
                     font.pixelSize: Theme.widget.fontSizeSmall - 1
+                }
+            }
+        }
+
+        // ── VPN: each one up and down; a file imported in the manager ────────
+        Item {
+            width: devices.width
+            height: 24
+            Text {
+                anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
+                text: "󰦝  " + Translation.tr("VPN")
+                color: Theme.widget.textColor
+                font.family: Theme.widget.fontFamily
+                font.pixelSize: Theme.widget.fontSizeSmall
+                font.bold: true
+            }
+            Text {
+                anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                text: "󰈔  " + Translation.tr("Import…")
+                color: Theme.colors.primary
+                font.family: Theme.widget.fontFamily
+                font.pixelSize: Theme.widget.fontSizeSmall - 1
+                TapHandler {
+                    cursorShape: Qt.PointingHandCursor
+                    onTapped: {
+                        NetworkSettings.view = "profiles"
+                        NetworkSettings.importing = true
+                        NetworkMenu.open(NetworkMenu.focusedScreen(), "profiles")
+                    }
+                }
+            }
+        }
+        Text {
+            visible: NetworkSettings.vpns.length === 0
+            leftPadding: 34
+            text: Translation.tr("No VPN: import a WireGuard or OpenVPN file")
+            color: Theme.widget.textColorDim
+            font.family: Theme.widget.fontFamily
+            font.pixelSize: Theme.widget.fontSizeSmall - 1
+        }
+        Repeater {
+            model: NetworkSettings.vpns
+            delegate: Item {
+                id: vpn
+                required property var modelData
+                readonly property bool up: !!modelData.active_on
+                width: devices.width
+                height: 26
+                Text {
+                    anchors { left: parent.left; leftMargin: 34; right: vpnSwitch.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    elide: Text.ElideRight
+                    text: vpn.modelData.id + "  ·  " + (vpn.modelData.kind === "wireguard" ? "WireGuard" : "VPN")
+                    color: vpn.up ? Theme.colors.primary : Theme.widget.textColor
+                    font.family: Theme.widget.fontFamily
+                    font.pixelSize: Theme.widget.fontSizeSmall
+                }
+                Rectangle {
+                    id: vpnSwitch
+                    anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                    width: 34; height: 18; radius: 9
+                    color: vpn.up ? Theme.colors.primary : Qt.rgba(1, 1, 1, 0.12)
+                    Rectangle {
+                        width: 14; height: 14; radius: 7
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: vpn.up ? parent.width - width - 2 : 2
+                        color: Theme.widget.textColor
+                        Behavior on x { NumberAnimation { duration: 120 } }
+                    }
+                    TapHandler {
+                        cursorShape: Qt.PointingHandCursor
+                        onTapped: NetworkSettings.toggleVpn(vpn.modelData.uuid)
+                    }
                 }
             }
         }

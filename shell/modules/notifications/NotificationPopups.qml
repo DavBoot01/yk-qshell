@@ -27,7 +27,9 @@ PanelWindow {
 
     WlrLayershell.namespace: "myshell:notifications"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    // The keyboard only while a reply is written in one of the popups.
+    property int _replying: 0
+    WlrLayershell.keyboardFocus: _replying > 0 ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     exclusiveZone: 0
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
@@ -119,6 +121,8 @@ PanelWindow {
             popup: true
             notification: win._byId[nid] ?? { id: nid, summary: "", body: "", actions: [], at: stamp }
             onActed: win._remove(nid)
+            onReplyingChanged: win._replying += replying ? 1 : -1
+            Component.onDestruction: if (replying) win._replying -= 1
 
             readonly property int _life: notification.urgency === "critical" || notification.expire_ms === 0 ? 0
                 : notification.expire_ms > 0 ? notification.expire_ms : win.timeout
@@ -126,7 +130,7 @@ PanelWindow {
             Timer {
                 id: life
                 interval: popup._life
-                running: popup._life > 0 && !popup.hovered
+                running: popup._life > 0 && !popup.hovered && !popup.replying
                 onTriggered: win._remove(popup.nid)
             }
             // A replacement shows again for its whole time.

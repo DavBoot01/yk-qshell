@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // The battery, from the unit power of the shell's application: its stream power.status, every change and
 // none lost, and its question power.status for the present; while the power page is open, its stream
@@ -27,6 +28,7 @@ import Quickshell
 //   hasHistory     — UPower keeps the battery's history
 //   profile        — the power profile, "" without a profile daemon
 //   profiles       — the profiles the host offers; [] without a daemon
+//   saverOnBattery — power-saver put on when the host goes on battery, the profile before put back after
 //   devices        — every device UPower knows, while the power page is open
 //   lastError      — the last command's failure
 //
@@ -97,6 +99,48 @@ Singleton {
 
     function setProfile(name: string): void {
         root._command("power.profile.set", { "profile": name });
+    }
+
+    // The next profile the host offers, from saver to performance and round again.
+    function cycleProfile(): void {
+        const order = ["power-saver", "balanced", "performance"].filter(p => profiles.includes(p));
+        if (order.length === 0)
+            return;
+        setProfile(order[(order.indexOf(profile) + 1) % order.length]);
+    }
+
+    // ── Power saver on battery ────────────────────────────────────────────────
+    // Kept in ~/.local/state/yk-qshell/power.json: on battery the profile turns to power-saver, and back to
+    // the one before when the host is plugged in again — unless the person chose another meanwhile.
+    property alias saverOnBattery: kept.saverOnBattery
+    function setSaverOnBattery(on: bool): void { kept.saverOnBattery = on }
+    // The profile before the saver was put on; "" while the saver was not put on here.
+    property string _before: ""
+
+    function _supplyChanged(): void {
+        if (!ready || !saverOnBattery || !profiles.includes("power-saver"))
+            return;
+        if (onBattery && profile !== "power-saver" && profile !== "") {
+            _before = profile;
+            setProfile("power-saver");
+        } else if (!onBattery && _before !== "") {
+            if (profile === "power-saver")
+                setProfile(_before);
+            _before = "";
+        }
+    }
+    onOnBatteryChanged: _supplyChanged()
+
+    FileView {
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/yk-qshell/power.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+        printErrors: false
+        JsonAdapter {
+            id: kept
+            property bool saverOnBattery: false
+        }
     }
 
     function setChargeLimit(on: bool): void {

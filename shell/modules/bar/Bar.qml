@@ -74,6 +74,8 @@ BarContainer {
         function toggle(): void { Launcher.toggle(Launcher.focusedScreen()) }
         function open(): void { Launcher.showFavorites(Launcher.focusedScreen()) }
         function all(): void { Launcher.toggleAll(Launcher.focusedScreen()) }
+        // Every application, the field holding `text`: "=" the calculator, ":" emoji, "/" files, ">" actions
+        function query(text: string): void { Launcher.showAll(text, Launcher.focusedScreen()) }
         function close(): void { PanelManager.close() }
     }
 
@@ -422,10 +424,23 @@ BarContainer {
                 panelContentId: "wifi"
                 panelContent:   bar._rightPanelContent
                 content: Component {
-                    WiFiWidget {
-                        connected:  Network.connected
-                        type:       Network.type
-                        wifiSignal: Network.wifiSignal
+                    Row {
+                        spacing: 4
+                        WiFiWidget {
+                            anchors.verticalCenter: parent.verticalCenter
+                            connected:  Network.connected
+                            type:       Network.type
+                            wifiSignal: Network.wifiSignal
+                        }
+                        // A VPN is up.
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: NetworkSettings.vpnActive !== null
+                            text: "󰦝"
+                            color: Theme.colors.primary
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                        }
                     }
                 }
             }
@@ -638,14 +653,27 @@ BarContainer {
                 panelContentId: "power"
                 panelContent:   bar._rightPanelContent
                 content: Component {
-                    BatteryIndicator {
-                        present:     Battery.present
-                        percent:     Battery.percent
-                        charging:    Battery.charging
-                        full:        Battery.full
-                        powerNow:    Battery.powerNow
-                        timeToFull:  Battery.timeToFull
-                        timeToEmpty: Battery.timeToEmpty
+                    Row {
+                        spacing: 4
+                        // The profile, where it is not the balanced one.
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: Battery.profile === "power-saver" || Battery.profile === "performance"
+                            text: Battery.profile === "power-saver" ? "󰌪" : "󰓅"
+                            color: Battery.profile === "power-saver" ? Theme.colors.primary : Theme.widget.colorWarn
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                        }
+                        BatteryIndicator {
+                            anchors.verticalCenter: parent.verticalCenter
+                            present:     Battery.present
+                            percent:     Battery.percent
+                            charging:    Battery.charging
+                            full:        Battery.full
+                            powerNow:    Battery.powerNow
+                            timeToFull:  Battery.timeToFull
+                            timeToEmpty: Battery.timeToEmpty
+                        }
                     }
                 }
             }

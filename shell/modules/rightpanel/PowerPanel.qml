@@ -229,6 +229,13 @@ Item {
                     }
                 }
             }
+            PillButton {
+                visible: Battery.profiles.includes("power-saver") && Battery.present
+                glyph: "󰌪"
+                text: Battery.saverOnBattery ? "Saver on battery: on" : "Saver on battery: off"
+                on: Battery.saverOnBattery
+                onClicked: Battery.setSaverOnBattery(!Battery.saverOnBattery)
+            }
             Text {
                 visible: Battery.profilesNote !== ""
                 text: "󰀦  " + Translation.tr("Performance held back") + ": " + Battery.profilesNote

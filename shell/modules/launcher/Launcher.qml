@@ -46,9 +46,13 @@ Singleton {
     }
 
     // The full list, its field holding `query`.
+    signal queried(string query)
     function showAll(query: string, screen): void {
+        // A new panel reads handOver; one kept from before — the panel's content outlives its closing —
+        // is told.
         root.handOver = query
         PanelManager.open("center-overlay", "apps", root.appsContent, screen)
+        root.queried(query)
     }
 
     // The monitor Hyprland has focused, where a key binding was pressed; the

@@ -19,13 +19,13 @@ plugins:
     taken: 2026-12-08T12:18:02Z
   - id: com.yoke.network
     unit: network
-    source: https://github.com/yoke-project/yoke-plugin-network
-    tag: v0.4.0
-    commit: d05747bb33443a69abc508e9edc10fd9f131e8d8
+    source: /code/yoke-ws/yoke-plugin-network
+    tag: null
+    commit: aaddd5a100ad7a044141984bdf2351c2c558e73c
     clean: true
     arch: x86_64
-    digest: sha256:4c63cba989a1b4715cd89adc01534b2a7161c2472618115849991f687464584b
-    taken: 2026-12-08T12:18:42Z
+    digest: sha256:cab7ec84baa6c70e1103eebf284bd77ac1c92eb65919ed9c591a6698cab8c825
+    taken: 2026-12-09T21:05:04Z
   - id: com.yoke.bluetooth
     unit: bluetooth
     source: https://github.com/yoke-project/yoke-plugin-bluetooth
@@ -55,13 +55,13 @@ plugins:
     taken: 2026-11-19T15:07:03Z
   - id: com.yoke.notifications
     unit: notifications
-    source: https://github.com/yoke-project/yoke-plugin-notifications
-    tag: v0.1.0
-    commit: 76fc8a8ead3f025355b0479d06c1bce0aefb4f88
+    source: /code/yoke-ws/yoke-plugin-notifications
+    tag: null
+    commit: 1e92e874505a7a97a02c66f3bef16457affc5041
     clean: true
     arch: x86_64
-    digest: sha256:18e076cd8e6943c7071cb04a6a61b1c802b452661197ab5c6881cd792c6d1035
-    taken: 2026-11-19T21:13:03Z
+    digest: sha256:e5291c4e089323ff61a8318fdc7932abe63f6a989a1c8639001755e9bd04d259
+    taken: 2026-12-09T20:55:47Z
   - id: com.yoke.system-info
     unit: system-info
     source: https://github.com/yoke-project/yoke-plugin-system-info

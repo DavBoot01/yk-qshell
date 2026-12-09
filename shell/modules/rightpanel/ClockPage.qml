@@ -29,8 +29,10 @@ import qs.modules.weather
 //
 // Under the date, the weather (WeatherStrip, from the Plugin weather): a click opens it.
 //
-// Below the calendar, the notifications the Plugin holds, newest first: each answered, dismissed, or all
-// cleared; do-not-disturb from the header. Shown here, they are seen. A page of the right panel, which
+// Below the calendar, the notifications the Plugin holds, by application, newest first: of an application
+// with more than one, the newest, the rest behind a click; each answered — with an action, or a reply in
+// text —, dismissed, an application's cleared, or all; do-not-disturb from the header, for an hour, three,
+// until tomorrow or until turned off. Shown here, they are seen. A page of the right panel, which
 // fits `preferredHeight`.
 Item {
     id: root
@@ -39,6 +41,16 @@ Item {
 
     // ── Today ─────────────────────────────────────────────────────────────────
     property var _today: new Date()
+
+    // The notifications: the groups opened, by key, and whether do-not-disturb's durations show.
+    property var _open: ({})
+    property bool _dndMenu: false
+    // Do-not-disturb's end, as a person reads it: a time today, otherwise a day and a time.
+    function _until(at: real): string {
+        const d = new Date(at);
+        return d.toDateString() === new Date(DateTime.now).toDateString()
+            ? Qt.formatTime(d, "HH:mm") : d.toLocaleDateString(_loc, "ddd") + " " + Qt.formatTime(d, "HH:mm");
+    }
     readonly property int _ty: _today.getFullYear()
     readonly property int _tm: _today.getMonth()
     readonly property int _td: _today.getDate()
@@ -580,16 +592,42 @@ Item {
                 anchors.right:          parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
+                // Do-not-disturb: a click turns it off, or opens how long it holds.
                 CalButton {
-                    text: Notifications.dnd ? "󰂛" : "󰂚"
-                    square: true
+                    text: Notifications.dnd
+                        ? "󰂛" + (Notifications.dndUntil > 0 ? " " + root._until(Notifications.dndUntil) : "")
+                        : "󰂚"
+                    square: !Notifications.dnd || Notifications.dndUntil === 0
                     pixelSize: 14
-                    onClicked: Notifications.setDnd(!Notifications.dnd)
+                    onClicked: Notifications.dnd ? Notifications.setDnd(false) : (root._dndMenu = !root._dndMenu)
                 }
                 CalButton {
                     visible: Notifications.list.length > 0
                     text: Translation.tr("Clear all")
                     onClicked: Notifications.dismissAll("")
+                }
+            }
+        }
+
+        // How long do-not-disturb holds.
+        Flow {
+            width: parent.width
+            spacing: 4
+            visible: root._dndMenu && !Notifications.dnd
+            Repeater {
+                model: [
+                    { "label": Translation.tr("For 1 hour"), "act": () => Notifications.setDndFor(60) },
+                    { "label": Translation.tr("For 3 hours"), "act": () => Notifications.setDndFor(180) },
+                    { "label": Translation.tr("Until tomorrow"), "act": () => Notifications.setDndTomorrow() },
+                    { "label": Translation.tr("Until turned off"), "act": () => Notifications.setDnd(true) }
+                ]
+                CalButton {
+                    required property var modelData
+                    text: "󰂛 " + modelData.label
+                    onClicked: {
+                        modelData.act();
+                        root._dndMenu = false;
+                    }
                 }
             }
         }
@@ -616,10 +654,12 @@ Item {
             font.pixelSize: Theme.widget.fontSizeSmall
         }
 
+        // By application: the newest of each shown, the rest behind a click; an application's own
+        // notifications cleared at once.
         Flickable {
             id: notes
             width: parent.width
-            height: Math.min(contentHeight, 380)
+            height: Math.min(contentHeight, 420)
             visible: Notifications.list.length > 0
             contentHeight: cards.implicitHeight
             clip: true
@@ -628,13 +668,70 @@ Item {
             Column {
                 id: cards
                 width: notes.width
-                spacing: 8
+                spacing: 10
                 Repeater {
-                    model: Notifications.list
-                    NotificationCard {
+                    model: Notifications.groups
+                    Column {
+                        id: group
                         required property var modelData
+                        readonly property bool open: root._open[modelData.key] === true
+                        readonly property bool many: modelData.items.length > 1
                         width: cards.width
-                        notification: modelData
+                        spacing: 6
+
+                        Item {
+                            visible: group.many
+                            width: parent.width
+                            height: 20
+                            Text {
+                                anchors { left: parent.left; leftMargin: 4; verticalCenter: parent.verticalCenter }
+                                text: (group.open ? "󰅀 " : "󰅂 ") + (group.modelData.app || Translation.tr("Notification"))
+                                      + "  ·  " + group.modelData.items.length
+                                color: Theme.widget.textColorDim
+                                font.family: Theme.widget.fontFamily
+                                font.pixelSize: Theme.widget.fontSizeSmall
+                                font.bold: true
+                                TapHandler {
+                                    cursorShape: Qt.PointingHandCursor
+                                    onTapped: {
+                                        const o = Object.assign({}, root._open);
+                                        o[group.modelData.key] = !group.open;
+                                        root._open = o;
+                                    }
+                                }
+                            }
+                            CalButton {
+                                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                                text: Translation.tr("Clear")
+                                onClicked: Notifications.dismissGroup(group.modelData.key)
+                            }
+                        }
+
+                        Repeater {
+                            model: group.open ? group.modelData.items : group.modelData.items.slice(0, 1)
+                            NotificationCard {
+                                required property var modelData
+                                width: cards.width
+                                notification: modelData
+                            }
+                        }
+
+                        Text {
+                            visible: group.many && !group.open
+                            leftPadding: 4
+                            text: "+ " + (group.modelData.items.length - 1) + " " + Translation.tr("more")
+                            color: Theme.colors.primary
+                            font.family: Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                            TapHandler {
+                                cursorShape: Qt.PointingHandCursor
+                                onTapped: {
+                                    const o = Object.assign({}, root._open);
+                                    o[group.modelData.key] = true;
+                                    root._open = o;
+                                }
+                            }
+                        }
                     }
                 }
             }

@@ -57,10 +57,7 @@ Singleton {
         if (!Yoke.attached)
             return
         Yoke.link.ask(unit, "network.radios", "{}", a => root.radios = Yoke.json(a), r => root.radios = null)
-        Yoke.link.ask(unit, "network.profiles", "{}", a => {
-            const ps = Yoke.json(a)?.profiles ?? []
-            root.profiles = ps.sort((x, y) => (!!y.active_on - !!x.active_on) || ((y.last_used_unix ?? 0) - (x.last_used_unix ?? 0)))
-        }, r => {})
+        root._askProfiles()
         Yoke.link.ask(unit, "network.permissions", "{}", a => root.permissions = Yoke.json(a)?.permissions ?? [], r => {})
     }
 
@@ -73,6 +70,39 @@ Singleton {
         root._command("network.profiles.activate", p)
     }
     function deactivate(uuid: string): void { root._command("network.profiles.deactivate", { "uuid": uuid }) }
+
+    // ── VPN ───────────────────────────────────────────────────────────────────
+    // The VPN and WireGuard profiles, asked at attach and whenever the network says something happened,
+    // so that the bar knows one is up with nothing open.
+    readonly property var vpns: profiles.filter(p => p.kind === "vpn" || p.kind === "wireguard")
+    readonly property var vpnActive: vpns.find(p => !!p.active_on) ?? null
+    // The file picker shown in the manager, to import a VPN's file.
+    property bool importing: false
+
+    function toggleVpn(uuid: string): void {
+        const p = vpns.find(v => v.uuid === uuid)
+        if (!p)
+            return
+        if (p.active_on)
+            deactivate(uuid)
+        else
+            activate(uuid, "")
+    }
+    // By its name, for the IPC.
+    function toggleVpnNamed(name: string): void {
+        const p = vpns.find(v => v.id === name) ?? (name === "" ? vpns[0] : null)
+        if (p)
+            toggleVpn(p.uuid)
+    }
+    // A WireGuard .conf or an OpenVPN .ovpn made a profile.
+    function importVpn(path: string): void { root._command("network.vpn.import", { "path": path }) }
+
+    function _askProfiles(): void {
+        Yoke.link.ask(unit, "network.profiles", "{}", a => {
+            const ps = Yoke.json(a)?.profiles ?? []
+            root.profiles = ps.sort((x, y) => (!!y.active_on - !!x.active_on) || ((y.last_used_unix ?? 0) - (x.last_used_unix ?? 0)))
+        }, r => {})
+    }
     function forget(uuid: string): void { root._command("network.profiles.forget", { "uuid": uuid }) }
     function update(uuid: string, patch: var): void { root._command("network.profiles.update", Object.assign({ "uuid": uuid }, patch)) }
     function join(ssid: string, security: string, password: string, hidden: bool): void {
@@ -131,6 +161,7 @@ Singleton {
             if (e.type !== "unit.occurrence.reported" || !e.occurrence || !e.occurrence.startsWith("network."))
                 return
             root._said(e.line || e.occurrence, e.severity ?? 10)
+            vpnLook.restart()
         }
     }
 
@@ -139,6 +170,15 @@ Singleton {
         function onAttachedChanged(): void {
             if (Yoke.attached && root.wanted)
                 root.refresh()
+            else if (Yoke.attached)
+                root._askProfiles()
         }
+    }
+
+    // A VPN going up or down says itself as connected or disconnected: the profiles are asked again.
+    Timer {
+        id: vpnLook
+        interval: 600
+        onTriggered: if (Yoke.attached) root._askProfiles()
     }
 }

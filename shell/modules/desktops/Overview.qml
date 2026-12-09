@@ -30,7 +30,10 @@ import qs.services
 //   Drag a scratchpad's window onto a slot → take it out, onto that desktop and slot, where it is dropped
 //   Click on a scratchpad of the desktop shown → summon or dismiss it, close
 //   Right click on a window     → a menu: sticky or not, into a scratchpad of the desktop shown
-//   Esc, or a click outside     → close (a menu first)
+//   Typing                      → search the windows by title and class: those that do not match fade, the
+//                                 one picked is ringed; Tab / ↓ / → the next, Shift+Tab / ↑ / ← the one
+//                                 before, Enter focuses it and closes; Backspace takes a letter back
+//   Esc, or a click outside     → close (a menu first, then the search)
 //
 // The windows record flows only while the panel is open (DesktopWindows.wanted). The delegates are nested
 // rather than inline components, which would not see this document's ids.
@@ -47,11 +50,62 @@ Singleton {
         root._open = true
     }
     function close(): void {
+        root._query = ""
+        root._pick = 0
         root._dragging = null
         root._menu = null
         root._open = false
     }
     function toggle(): void { root._open ? root.close() : root.open() }
+
+    // ── Search ────────────────────────────────────────────────────────────────
+    property string _query: ""
+    property int _pick: 0
+    readonly property var _words: _query.toLowerCase().split(/\s+/).filter(w => w)
+    function _matches(w: var): bool {
+        if (_words.length === 0)
+            return true
+        const text = ((w.title || "") + " " + (w.class || "")).toLowerCase()
+        return _words.every(x => text.includes(x))
+    }
+    // Every window that matches, on a slot or in a scratchpad, the most recently focused first.
+    readonly property var _found: {
+        if (_words.length === 0)
+            return []
+        const out = []
+        for (const d of DesktopWindows.desktops) {
+            for (const sl of d.slots || [])
+                for (const w of sl.windows || [])
+                    if (_matches(w)) out.push(w)
+            for (const p of d.scratchpads || [])
+                for (const w of p.windows || [])
+                    if (_matches(w)) out.push(w)
+        }
+        return out.sort((a, b) => (b.focus ?? 0) - (a.focus ?? 0))
+    }
+    readonly property string _picked: _found.length > 0 ? _found[Math.min(_pick, _found.length - 1)].address : ""
+    on_QueryChanged: _pick = 0
+
+    function _key(event: var): bool {
+        const k = event.key
+        if (k === Qt.Key_Backspace) {
+            if (_query === "")
+                return false
+            _query = _query.slice(0, -1)
+        } else if ((k === Qt.Key_Tab || k === Qt.Key_Down || k === Qt.Key_Right) && _found.length > 0) {
+            _pick = (_pick + 1) % _found.length
+        } else if ((k === Qt.Key_Backtab || k === Qt.Key_Up || k === Qt.Key_Left) && _found.length > 0) {
+            _pick = (_pick - 1 + _found.length) % _found.length
+        } else if ((k === Qt.Key_Return || k === Qt.Key_Enter) && _picked !== "") {
+            DesktopWindows.focus(_picked)
+            close()
+        } else if (event.text !== "" && event.text.charCodeAt(0) >= 32 && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            _query += event.text
+        } else {
+            return false
+        }
+        return true
+    }
 
     // ── State ─────────────────────────────────────────────────────────────────
     property bool _open: false
@@ -119,9 +173,12 @@ Singleton {
             Keys.onEscapePressed: {
                 if (root._menu !== null)
                     root._menu = null
+                else if (root._query !== "")
+                    root._query = ""
                 else
                     root.close()
             }
+            Keys.onPressed: event => { if (root._key(event)) event.accepted = true }
         }
 
         // ── The panel ─────────────────────────────────────────────────────────
@@ -157,6 +214,27 @@ Singleton {
                 id: body
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: panel.pad }
                 spacing: 12
+
+                // The search, while something is typed.
+                Text {
+                    visible: root._query !== ""
+                    text: "󰍉  " + root._query
+                          + "   ·   " + (root._found.length === 0 ? Translation.tr("no window matches")
+                              : (Math.min(root._pick, root._found.length - 1) + 1) + " / " + root._found.length
+                                + "  ·  " + (root._found[Math.min(root._pick, root._found.length - 1)].title || ""))
+                    width: parent.width
+                    elide: Text.ElideRight
+                    color: root._found.length === 0 ? Theme.widget.textColorDim : Theme.widget.textColor
+                    font.family: Theme.widget.fontFamily
+                    font.pixelSize: Theme.widget.fontSize
+                }
+                Text {
+                    visible: root._query === "" && DesktopWindows.available
+                    text: Translation.tr("Type to search the windows")
+                    color: Theme.widget.textColorDim
+                    font.family: Theme.widget.fontFamily
+                    font.pixelSize: Theme.widget.fontSizeSmall
+                }
 
                 Text {
                     visible: !DesktopWindows.available
@@ -310,9 +388,11 @@ Singleton {
                                                 height: Math.max(6, w.h * card.k)
                                                 radius: 2
                                                 color: Theme.colors.surface
-                                                border.width: wMouse.containsMouse ? 2 : 1
-                                                border.color: wMouse.containsMouse ? Theme.colors.primary : Theme.colors.outline
-                                                opacity: wv.dragged ? 0.35 : 1
+                                                readonly property bool picked: root._picked === w.address
+                                                border.width: wMouse.containsMouse || wv.picked ? 2 : 1
+                                                border.color: wMouse.containsMouse || wv.picked ? Theme.colors.primary : Theme.colors.outline
+                                                opacity: wv.dragged ? 0.35 : root._matches(w) ? 1 : 0.18
+                                                z: wv.picked ? 10 : 0
 
                                                 ScreencopyView {
                                                     id: picture
@@ -531,9 +611,10 @@ Singleton {
                                                     width: Math.max(16, Math.min(64, 28 * (w.w || 1) / Math.max(1, w.h || 1)))
                                                     radius: 2
                                                     color: Theme.colors.surface
-                                                    border.width: pvMouse.containsMouse ? 2 : 1
-                                                    border.color: pvMouse.containsMouse ? Theme.colors.primary : Theme.colors.outline
-                                                    opacity: pv.dragged ? 0.35 : 1
+                                                    readonly property bool picked: root._picked === w.address
+                                                    border.width: pvMouse.containsMouse || pv.picked ? 2 : 1
+                                                    border.color: pvMouse.containsMouse || pv.picked ? Theme.colors.primary : Theme.colors.outline
+                                                    opacity: pv.dragged ? 0.35 : root._matches(w) ? 1 : 0.18
 
                                                     ScreencopyView {
                                                         id: pvPicture

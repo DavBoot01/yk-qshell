@@ -126,6 +126,14 @@ ShellRoot {
         //   qs ipc call brightness up | down          one step
         //   qs ipc call brightness set <0-100>
         //   qs ipc call brightness keyboardUp | keyboardDown
+        // The power profile:  qs ipc call power profile <power-saver|balanced|performance> | cycle
+        IpcHandler {
+            target: "power"
+            function profile(name: string): void { Battery.setProfile(name) }
+            function cycle(): void { Battery.cycleProfile() }
+            function get(): string { return Battery.profile }
+        }
+
         IpcHandler {
             target: "brightness"
             function up(): void { Brightness.step(1); Brightness.announced() }
@@ -143,6 +151,8 @@ ShellRoot {
             target: "network"
             function manager(): void { NetworkMenu.toggle(NetworkMenu.focusedScreen()) }
             function wifi(): void { NetworkMenu.open(NetworkMenu.focusedScreen(), "wifi") }
+            // A VPN up or down, by its name; with none, the first
+            function vpn(name: string): void { NetworkSettings.toggleVpnNamed(name) }
         }
 
         // The clipboard's history in the middle of the screen:
