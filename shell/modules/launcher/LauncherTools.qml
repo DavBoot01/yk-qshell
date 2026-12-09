@@ -13,6 +13,7 @@ import qs.modules.printers
 import qs.modules.processes
 import qs.modules.clipboard
 import qs.modules.network
+import qs.modules.bar
 
 // LauncherTools — what the launcher's field does beside the applications, by what it starts with:
 //
@@ -194,7 +195,8 @@ Singleton {
         { "glyph": "󰖐", "title": "Weather", "line": "now and the next days", "run": () => WeatherMenu.open(WeatherMenu.focusedScreen(), "now") },
         { "glyph": "󰐪", "title": "Printers", "line": "and their jobs", "run": () => PrintersMenu.open(PrintersMenu.focusedScreen(), "printers") },
         { "glyph": "󰍛", "title": "Task manager", "line": "processes", "run": () => ProcessesMenu.open(ProcessesMenu.focusedScreen()) },
-        { "glyph": "󰅌", "title": "Clipboard history", "line": "", "run": () => ClipboardMenu.open(ClipboardMenu.focusedScreen()) }
+        { "glyph": "󰅌", "title": "Clipboard history", "line": "", "run": () => ClipboardMenu.open(ClipboardMenu.focusedScreen()) },
+        { "glyph": "󰒓", "title": "Arrange the bar", "line": "which gadgets, where, and how", "run": () => BarSettings.open(BarSettings.focusedScreen()) }
     ]
 
     function actionItems(text: string): var {

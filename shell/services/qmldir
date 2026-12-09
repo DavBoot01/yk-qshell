@@ -37,3 +37,4 @@ singleton KeyboardService 1.0 KeyboardService.qml
 singleton UpdatesService 1.0 UpdatesService.qml
 singleton WeatherService 1.0 WeatherService.qml
 singleton PrintersService 1.0 PrintersService.qml
+singleton BarConfig 1.0 BarConfig.qml

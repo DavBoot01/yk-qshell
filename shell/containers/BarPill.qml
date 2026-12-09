@@ -50,6 +50,16 @@ Item {
     // wider than it (held width). Side pills align to the screen's side.
     property string contentAlign: "center"
 
+    // The most the pill may be wide on its monitor; below 0, as wide as its content. Handed to the content
+    // as `maxWidth`, less the padding, where the content has one (BarZone), so it can give way.
+    property real maxWidth: -1
+    Binding {
+        target: contentLoader.item
+        property: "maxWidth"
+        value: root.maxWidth < 0 ? -1 : Math.max(0, root.maxWidth - root.horizontalPadding * 2)
+        when: contentLoader.item !== null && contentLoader.item.maxWidth !== undefined
+    }
+
     // ── Sizing ────────────────────────────────────────────────────────────────
 
     // Height is fixed; widgets must adapt to it, not define it.

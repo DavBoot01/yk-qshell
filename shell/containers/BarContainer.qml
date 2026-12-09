@@ -83,6 +83,9 @@ Scope {
     property string centerStyle: Theme.bar.pill.defaultStyle
     property string rightStyle:  Theme.bar.pill.defaultStyle
 
+    // A right click on the strip where no chip is: the bar's settings (Bar.qml), on that screen.
+    signal stripRightClicked(var screen)
+
     // ── Bar window (one per screen) ───────────────────────────────────────────
     Variants {
         model: Quickshell.screens
@@ -355,8 +358,11 @@ Scope {
                 MouseArea {
                     anchors.fill: parent
                     z: -1
-                    onClicked: {
-                        if (PanelManager.activePanelId !== "")
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.RightButton)
+                            root.stripRightClicked(barWindow.modelData)
+                        else if (PanelManager.activePanelId !== "")
                             PanelManager.close()
                     }
                 }
@@ -497,8 +503,18 @@ Scope {
                 }
 
                 // ── Left pill ─────────────────────────────────────────────────
+                // ── Room for the side pills ───────────────────────────────────
+                // Each side has half the strip, less the centre pill's half, its margin to the screen's side,
+                // and the gap a tab's padding and flares take on either side of the centre's.
+                readonly property real _sideGap: root._tabs
+                    ? Theme.bar.tabPadding * 2 + Theme.bar.tabFlare * 2 + 8
+                    : Theme.bar.horizontalMargin + 8
+                readonly property real _sideRoom: Math.floor(barStrip.width / 2 - centerPill.width / 2
+                    - root._sideMargin - barStrip._sideGap)
+
                 BarPill {
                     id: leftPill
+                    maxWidth: barStrip._sideRoom
                     anchors {
                         left:           parent.left
                         leftMargin:     root._sideMargin
@@ -539,6 +555,7 @@ Scope {
                 // ── Right pill ────────────────────────────────────────────────
                 BarPill {
                     id: rightPill
+                    maxWidth: barStrip._sideRoom
                     anchors {
                         right:          parent.right
                         rightMargin:    root._sideMargin

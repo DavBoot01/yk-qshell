@@ -73,6 +73,14 @@ ShellRoot {
             function toggle(): void { GlobalStates.barOpen = !GlobalStates.barOpen }
             function open():   void { GlobalStates.barOpen = true }
             function close():  void { GlobalStates.barOpen = false }
+            // Its settings; the gadgets behind a zone's "…"; a gadget's way; the layout as BarConfig holds it.
+            function settings(): void { BarSettings.toggle(BarSettings.focusedScreen()) }
+            function more(zone: string): string { return BarOverflow.openOn(BarSettings.focusedScreen()?.name ?? "", zone) }
+            function mode(id: string, mode: string): void { BarConfig.setMode(id, mode) }
+            function layout(): string {
+                return BarConfig.zones.map(z => z + ": " + BarConfig.layout[z]
+                    .map(e => e.id + (e.mode === "auto" ? "" : "=" + e.mode)).join(" ")).join("\n")
+            }
         }
 
         // ── Theme IPC ─────────────────────────────────────────────────────────
