@@ -37,13 +37,13 @@ plugins:
     taken: 2026-12-08T02:55:08Z
   - id: com.yoke.audio
     unit: audio
-    source: /code/yoke-ws/yoke-plugin-audio
-    tag: null
-    commit: fa6fa3c615a261a5b7f5b4f794ef231f83a4987d
+    source: https://github.com/yoke-project/yoke-plugin-audio
+    tag: v0.3.0
+    commit: f9bb7ba4ed28ba5c53cbf1c7d7790fa739a12f0a
     clean: true
     arch: x86_64
-    digest: sha256:7d6b4ef3a3c66892663d11d6e3306decb42e8fd6d529920313e2e3396d22a298
-    taken: 2026-12-08T19:20:01Z
+    digest: sha256:64f1ab1148f3b2b141dbdb63c80afa0ade8acb9fad234749e971ae763770226a
+    taken: 2026-12-09T20:42:39Z
   - id: com.yoke.sensors
     unit: sensors
     source: https://github.com/yoke-project/yoke-plugin-sensors
@@ -118,13 +118,13 @@ plugins:
     taken: 2026-12-08T12:19:18Z
   - id: com.yoke.session
     unit: session
-    source: /code/yoke-ws/yoke-plugin-session
-    tag: null
+    source: https://github.com/yoke-project/yoke-plugin-session
+    tag: v0.2.0
     commit: e6b4102183cc733388361563fb265f7c63595597
     clean: true
     arch: x86_64
     digest: sha256:834a88187581315a56e280bb62939a5aacb414cc96322b441e66a36376838e37
-    taken: 2026-12-09T19:04:27Z
+    taken: 2026-12-09T20:42:12Z
   - id: com.yoke.clipboard
     unit: clipboard
     source: https://github.com/yoke-project/yoke-plugin-clipboard
@@ -190,58 +190,58 @@ plugins:
     taken: 2026-12-08T16:52:28Z
   - id: com.yoke.media
     unit: media
-    source: /code/yoke-ws/yoke-plugin-media
-    tag: null
+    source: https://github.com/yoke-project/yoke-plugin-media
+    tag: v0.1.0
     commit: acf120a6cacaacfddf9de93091d6ac69f2faf9bb
     clean: true
     arch: x86_64
     digest: sha256:17707b58ae026224c2d1bbdead5f9787dd59c9d4f03a50c47a0f6db8c3fad897
-    taken: 2026-12-08T19:26:23Z
+    taken: 2026-12-09T20:43:15Z
   - id: com.yoke.screen
     unit: screen
-    source: /code/yoke-ws/yoke-plugin-screen
-    tag: null
+    source: https://github.com/yoke-project/yoke-plugin-screen
+    tag: v0.1.0
     commit: 47170b34f4437eb91540212f8feec2fdd9f0be4b
     clean: true
     arch: x86_64
     digest: sha256:ef7b8ad0c0197ef992198189296cbfea9791a9d9295d85961925e9b0ecd73a02
-    taken: 2026-12-08T19:35:51Z
+    taken: 2026-12-09T20:43:41Z
   - id: com.yoke.display
     unit: display
-    source: /code/yoke-ws/yoke-plugin-display
-    tag: null
+    source: https://github.com/yoke-project/yoke-plugin-display
+    tag: v0.1.0
     commit: 475d0940148e4916f918bbb7b2e8862e213c4b4c
     clean: true
     arch: x86_64
     digest: sha256:b7e3bec0ac4b592cc34b02f3b14e4467ce261d36bbe4ff139c9cfc59b3a9ced5
-    taken: 2026-12-09T19:22:12Z
+    taken: 2026-12-09T20:44:08Z
   - id: com.yoke.keyboard
     unit: keyboard
-    source: /code/yoke-ws/yoke-plugin-keyboard
-    tag: null
+    source: https://github.com/yoke-project/yoke-plugin-keyboard
+    tag: v0.1.0
     commit: bacf9e6a7593d68bc7c4d7a9560317442003c47b
     clean: true
     arch: x86_64
     digest: sha256:952deff64f2289643dbffc9cb88434011c9c377125713524ab6e0c460f972729
-    taken: 2026-12-09T19:22:33Z
-  - id: com.yoke.updates
+    taken: 2026-12-09T20:44:34Z
+  - id: com.yoke.updates.arch
     unit: updates
-    source: /code/yoke-ws/yoke-plugin-updates
-    tag: null
-    commit: 940991301948cdf1fe0059e96f4adffc50fa4131
+    source: https://github.com/yoke-project/yoke-plugin-updates-arch
+    tag: v0.1.0
+    commit: cc6aeda567789a17b08e708d67352b1dde1bb3c0
     clean: true
     arch: x86_64
-    digest: sha256:494ab9eed8c3ce2cf13c28191712eea955c6fbd3ed830891d2496a5c568fe7df
-    taken: 2026-12-09T19:22:59Z
+    digest: sha256:a054fb91fc0a0141d19ab3eb459b15615eb8965fba68cf2905a7e8b49e5fcf8b
+    taken: 2026-12-09T20:45:02Z
   - id: com.yoke.weather
     unit: weather
-    source: /code/yoke-ws/yoke-plugin-weather
-    tag: null
+    source: https://github.com/yoke-project/yoke-plugin-weather
+    tag: v0.1.0
     commit: 44c3fb41e045729146e2ba91b861fea3b8e1c444
     clean: true
     arch: x86_64
     digest: sha256:c52a7242934cac29f0fcbd0937b6b9707ddd0ef7ebbc693db988ed3dbc889cda
-    taken: 2026-12-09T19:23:23Z
+    taken: 2026-12-09T20:45:29Z
   - id: com.yoke.printers
     unit: printers
     source: /code/yoke-ws/yoke-plugin-printers

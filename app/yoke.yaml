@@ -29,7 +29,7 @@ units:
     kind: plugin
     plugin: com.yoke.audio
     exec: components/plugins/audio
-    digest: sha256:7d6b4ef3a3c66892663d11d6e3306decb42e8fd6d529920313e2e3396d22a298
+    digest: sha256:64f1ab1148f3b2b141dbdb63c80afa0ade8acb9fad234749e971ae763770226a
   sensors:
     kind: plugin
     plugin: com.yoke.sensors
@@ -143,10 +143,10 @@ units:
     digest: sha256:952deff64f2289643dbffc9cb88434011c9c377125713524ab6e0c460f972729
   updates:
     kind: plugin
-    plugin: com.yoke.updates
+    plugin: com.yoke.updates.arch
     exec: components/plugins/updates
     args: ["--state", "${bind.state}", "--every", "3"]
-    digest: sha256:494ab9eed8c3ce2cf13c28191712eea955c6fbd3ed830891d2496a5c568fe7df
+    digest: sha256:a054fb91fc0a0141d19ab3eb459b15615eb8965fba68cf2905a7e8b49e5fcf8b
   weather:
     kind: plugin
     plugin: com.yoke.weather

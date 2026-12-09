@@ -24,6 +24,8 @@ FocusScope {
     readonly property real preferredHeight: 600
 
     readonly property var c: WeatherService.current
+    // Read from c itself, so a binding never sees available ahead of c
+    readonly property bool _has: c !== null && c !== undefined && c.temperature !== undefined
     property var _found: []
     property bool _looking: false
 
@@ -82,11 +84,11 @@ FocusScope {
             }
 
             Row {
-                visible: WeatherService.available
+                visible: root._has
                 spacing: 20
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: WeatherService.available ? WeatherService.glyph(root.c.kind, root.c.is_day) : ""
+                    text: root._has ? WeatherService.glyph(root.c.kind, root.c.is_day) : ""
                     color: Theme.colors.primary
                     font.family: Theme.widget.fontFamily
                     font.pixelSize: 64
@@ -95,14 +97,14 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
                     Text {
-                        text: WeatherService.available ? Math.round(root.c.temperature) + WeatherService.unit : ""
+                        text: root._has ? Math.round(root.c.temperature) + WeatherService.unit : ""
                         color: Theme.widget.textColor
                         font.family: Theme.widget.fontFamily
                         font.pixelSize: 40
                         font.bold: true
                     }
                     Text {
-                        text: WeatherService.available ? Translation.tr(root.c.text) + "  ·  " + WeatherService.place.name : ""
+                        text: root._has ? Translation.tr(root.c.text) + "  ·  " + WeatherService.place.name : ""
                         color: Theme.widget.textColor
                         font.family: Theme.widget.fontFamily
                         font.pixelSize: Theme.widget.fontSize

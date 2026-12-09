@@ -15,6 +15,8 @@ Item {
     visible: WeatherService.ready
 
     readonly property var c: WeatherService.current
+    // Read from c itself, so a binding never sees available ahead of c
+    readonly property bool _has: c !== null && c !== undefined && c.temperature !== undefined
     readonly property var today: WeatherService.daily.length > 0 ? WeatherService.daily[0] : null
 
     Column {
@@ -27,14 +29,14 @@ Item {
             spacing: 10
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: WeatherService.available ? WeatherService.glyph(root.c.kind, root.c.is_day) : "󰖐"
+                text: root._has ? WeatherService.glyph(root.c.kind, root.c.is_day) : "󰖐"
                 color: Theme.colors.primary
                 font.family: Theme.widget.fontFamily
                 font.pixelSize: 26
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: WeatherService.available ? WeatherService.degrees(root.c.temperature) : ""
+                text: root._has ? WeatherService.degrees(root.c.temperature) : ""
                 color: Theme.widget.textColor
                 font.family: Theme.widget.fontFamily
                 font.pixelSize: 22
@@ -44,7 +46,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 Text {
                     text: WeatherService.place === null ? Translation.tr("Choose a place for the weather")
-                        : WeatherService.available ? Translation.tr(root.c.text) + "  ·  " + WeatherService.place.name
+                        : root._has ? Translation.tr(root.c.text) + "  ·  " + WeatherService.place.name
                         : WeatherService.failure || Translation.tr("Reading the weather…")
                     color: Theme.widget.textColor
                     font.family: Theme.widget.fontFamily
