@@ -244,10 +244,10 @@ plugins:
     taken: 2026-12-09T20:45:29Z
   - id: com.yoke.printers
     unit: printers
-    source: /code/yoke-ws/yoke-plugin-printers
-    tag: null
+    source: https://github.com/yoke-project/yoke-plugin-printers
+    tag: v0.1.0
     commit: ac71f8b9845119b01fb81e1fe6420ee4f807cefa
     clean: true
     arch: x86_64
     digest: sha256:7721bd1ba2a9813a501e56b06b40903f3927800c639c7bd2a0bd2021fac5f1ac
-    taken: 2026-12-09T19:23:46Z
+    taken: 2026-12-09T20:50:14Z
