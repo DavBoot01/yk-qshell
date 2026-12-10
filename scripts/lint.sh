@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Lints the shell's QML with qmllint, as Quickshell loads it: the shell is the module `qs`, so a temporary
+# directory holds it under that name, and the import path is the one run.sh takes.
+#
+# What qmllint cannot know is left out of the report:
+#   - Quickshell's own types as qmllint reads them: PanelWindow not creatable, its `margins`, the Edges of a
+#     menu anchor, a tray item's menu;
+#   - a singleton of the shell read through a relative path, said not to be declared one;
+#   - a member of an item known only when it runs: what a Loader or a Repeater holds, typed QObject or
+#     QQuickItem.
+# Everything else is reported, and the script fails when anything is.
+#
+# Usage: lint.sh [<QML import path>] [file.qml…]
+#   the import path defaults to QML_IMPORT_PATH, else ~/.local/lib/qt6/qml; with no files, every QML file
+#   of the shell is linted.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+imports="${1:-${QML_IMPORT_PATH:-$HOME/.local/lib/qt6/qml}}"
+shift || true
+qmllint="$(command -v /usr/lib/qt6/bin/qmllint || command -v qmllint6 || command -v qmllint)"
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+ln -s "$root/shell" "$work/qs"
+cd "$work/qs"
+
+files=("$@")
+[[ ${#files[@]} -gt 0 ]] || mapfile -t files < <(git ls-files '*.qml')
+
+args=(-I "$work")
+IFS=: read -ra paths <<< "$imports"
+for p in "${paths[@]}"; do [[ -z "$p" ]] || args+=(-I "$p"); done
+
+report="$("$qmllint" "${args[@]}" "${files[@]}" 2>&1 || true)"
+found="$(grep -E '^(Warning|Info): ' <<< "$report" \
+  | grep -vE 'Note: ' \
+  | grep -vE 'not declared as singleton in qmldir but using pragma Singleton' \
+  | grep -vE 'Type PanelWindow is not creatable|grouped property scope margins|Type margins is used but it is not resolved' \
+  | grep -vE 'Edges::Enum to Edges::Flags|DBusMenuHandle to qs::menu::QsMenuHandle' \
+  | grep -vE 'not found on type "(QObject|QQuickItem)"|returning QQuickItem|binding of type QObject to QQuickItem' \
+  || true)"
+
+if [[ -n "$found" ]]; then
+  echo "$found"
+  echo "lint.sh: $(wc -l <<< "$found") finding(s)" >&2
+  exit 1
+fi
+echo "lint.sh: clean" >&2

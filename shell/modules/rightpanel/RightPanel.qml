@@ -3,8 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-import qs
-import qs.themes
 import qs.services
 
 // RightPanel — the right side panel's pages.

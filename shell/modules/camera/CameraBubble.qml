@@ -262,6 +262,7 @@ Singleton {
 
                 // ── Take, record ──────────────────────────────────────────────
                 Row {
+                    id: actions
                     width: parent.width
                     spacing: 6
                     Repeater {
@@ -274,7 +275,7 @@ Singleton {
                             readonly property bool _stop: !action._photo && CameraService.recordingNow
                             readonly property bool _enabled: action._photo ? !CameraService.taking && CameraService.countdown === 0
                                                                            : !CameraService.stopping && (action._counting || action._stop || CameraService.countdown === 0)
-                            width: (parent.width - parent.spacing) / 2
+                            width: (actions.width - actions.spacing) / 2
                             height: 32
                             radius: Theme.rounding.button
                             opacity: action._enabled ? 1 : 0.5
@@ -334,7 +335,7 @@ Singleton {
 
                 // ── The options ───────────────────────────────────────────────
                 Grid {
-                    id: options
+                    id: optionsGrid
                     width: parent.width
                     columns: 2
                     columnSpacing: 8
@@ -365,7 +366,7 @@ Singleton {
 
                     Label { label: "Sound" }
                     Choice {
-                        width: options.width - options.labelWidth - options.columnSpacing
+                        width: optionsGrid.width - optionsGrid.labelWidth - optionsGrid.columnSpacing
                         glyph: CameraService.audio === "" ? "󰍭" : "󰍬"
                         current: CameraService.audio
                         options: [{ "id": "", "label": Translation.tr("None") }, { "id": "default", "label": Translation.tr("The default microphone") }]

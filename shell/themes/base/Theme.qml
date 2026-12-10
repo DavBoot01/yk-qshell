@@ -1,3 +1,4 @@
+import QtQuick
 import ".."
 
 // Default theme — translucent black, light orange for what is selected,

@@ -8,16 +8,16 @@ import qs.services
 Rectangle {
     id: root
 
-    property alias text: input.text
+    property alias text: field.text
     property string hint: "Search"
-    property alias input: input
+    property alias input: field
 
     signal accepted()
 
     implicitHeight: 32
     radius: height / 2
     color: Theme.launcher.searchBackground
-    border.color: input.activeFocus ? Theme.colors.primary : "transparent"
+    border.color: field.activeFocus ? Theme.colors.primary : "transparent"
     border.width: 1
 
     Text {
@@ -30,7 +30,7 @@ Rectangle {
     }
 
     TextInput {
-        id: input
+        id: field
         anchors { left: glyph.right; leftMargin: 8; right: clear.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
         clip: true
         color: Theme.widget.textColor
@@ -40,8 +40,8 @@ Rectangle {
         font.pixelSize: Theme.widget.fontSizeSmall
         onAccepted: root.accepted()
         Keys.onEscapePressed: event => {
-            if (input.text !== "") {
-                input.text = ""
+            if (field.text !== "") {
+                field.text = ""
                 event.accepted = true
             } else {
                 event.accepted = false
@@ -50,17 +50,17 @@ Rectangle {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            visible: input.text === ""
+            visible: field.text === ""
             text: Translation.tr(root.hint)
             color: Theme.widget.textColorDim
-            font: input.font
+            font: field.font
         }
     }
 
     Text {
         id: clear
         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-        visible: input.text !== ""
+        visible: field.text !== ""
         text: "󰅖"
         color: Theme.widget.textColorDim
         font.family: Theme.widget.fontFamily
@@ -68,7 +68,7 @@ Rectangle {
         MouseArea {
             anchors { fill: parent; margins: -6 }
             cursorShape: Qt.PointingHandCursor
-            onClicked: input.text = ""
+            onClicked: field.text = ""
         }
     }
 }

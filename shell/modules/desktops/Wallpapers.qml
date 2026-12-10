@@ -5,7 +5,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-import qs.themes
 import qs.services
 
 // Wallpapers — the wallpaper of the desktop each monitor shows (hyprland-vdm 0.9), drawn by the shell.
