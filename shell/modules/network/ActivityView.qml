@@ -42,10 +42,12 @@ Item {
             Repeater {
                 model: root.permissions ? [] : NetworkSettings.activity
                 delegate: Row {
+                    id: entry
+
                     required property var modelData
                     spacing: 10
                     Text {
-                        text: root._time(modelData.at)
+                        text: root._time(entry.modelData.at)
                         color: Theme.widget.textColorDim
                         font.family: Theme.widget.fontFamily
                         font.pixelSize: Theme.widget.fontSizeSmall - 1
@@ -53,8 +55,8 @@ Item {
                     Text {
                         width: list.width - 90
                         wrapMode: Text.WordWrap
-                        text: modelData.line
-                        color: (typeof modelData.severity === "number" && modelData.severity >= 50) ? Theme.widget.colorWarn : Theme.widget.textColor
+                        text: entry.modelData.line
+                        color: (typeof entry.modelData.severity === "number" && entry.modelData.severity >= 50) ? Theme.widget.colorWarn : Theme.widget.textColor
                         font.family: Theme.widget.fontFamily
                         font.pixelSize: Theme.widget.fontSizeSmall
                     }
@@ -64,6 +66,8 @@ Item {
             Repeater {
                 model: root.permissions ? NetworkSettings.permissions : []
                 delegate: Item {
+                    id: permission
+
                     required property var modelData
                     width: list.width - 8
                     height: 22
@@ -71,17 +75,17 @@ Item {
                         anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                         width: parent.width - 90
                         elide: Text.ElideRight
-                        text: modelData.action.replace("org.freedesktop.NetworkManager.", "")
+                        text: permission.modelData.action.replace("org.freedesktop.NetworkManager.", "")
                         color: Theme.widget.textColor
                         font.family: Theme.widget.fontFamily
                         font.pixelSize: Theme.widget.fontSizeSmall
                     }
                     Text {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                        text: modelData.result === "yes" ? "󰄬  " + Translation.tr("allowed")
-                            : modelData.result === "auth" ? "󰌾  " + Translation.tr("asks a password")
+                        text: permission.modelData.result === "yes" ? "󰄬  " + Translation.tr("allowed")
+                            : permission.modelData.result === "auth" ? "󰌾  " + Translation.tr("asks a password")
                             : "󰅖  " + Translation.tr("refused")
-                        color: modelData.result === "yes" ? Theme.colors.primary : modelData.result === "auth" ? Theme.widget.colorWarn : Theme.widget.colorCritical
+                        color: permission.modelData.result === "yes" ? Theme.colors.primary : permission.modelData.result === "auth" ? Theme.widget.colorWarn : Theme.widget.colorCritical
                         font.family: Theme.widget.fontFamily
                         font.pixelSize: Theme.widget.fontSizeSmall
                     }

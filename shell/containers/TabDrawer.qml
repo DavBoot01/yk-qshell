@@ -29,9 +29,10 @@ Item {
     required property string panelId
     required property var    screen
     required property var    style
-    property bool enabled: true
+    // False where the panel opens on its own, not grown out of the tab.
+    property bool morphs: true
 
-    readonly property bool open: d.enabled
+    readonly property bool open: d.morphs
         && PanelManager.activePanelId === d.panelId
         && (PanelManager.activeScreen ?? d.screen) === d.screen
     // Anything of it shows: opening, open or closing.

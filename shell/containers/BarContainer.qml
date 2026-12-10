@@ -149,7 +149,7 @@ Scope {
                 panelId: "center-dropdown"
                 screen:  barWindow.modelData
                 style:   Theme.centerDropdown
-                enabled: barWindow._morphTop && Theme.centerDropdown.morph
+                morphs: barWindow._morphTop && Theme.centerDropdown.morph
             }
 
             readonly property real _cx: centerPill.x + centerPill.width / 2
@@ -180,7 +180,7 @@ Scope {
                 panelId: "side-right"
                 screen:  barWindow.modelData
                 style:   Theme.sidePanel
-                enabled: barWindow._morphTop && Theme.sidePanel.morph
+                morphs: barWindow._morphTop && Theme.sidePanel.morph
             }
             readonly property real _rGrow:    rightDrawer.stage(Theme.sidePanel.growStage)
             readonly property real _rGrowW:   rightDrawer.stage(Theme.sidePanel.widthStage)

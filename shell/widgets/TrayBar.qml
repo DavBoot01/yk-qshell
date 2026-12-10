@@ -3,8 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Services.SystemTray
 
-import qs.themes
-
 // Full system tray row — renders one TrayIcon per tray item.
 //
 // ── Model ─────────────────────────────────────────────────────────────────────
@@ -37,7 +35,7 @@ Item {
             delegate: TrayIcon {
                 required property SystemTrayItem modelData
                 item: modelData
-                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenter: row.verticalCenter
             }
         }
     }

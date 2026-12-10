@@ -1,3 +1,2 @@
 module qs.functions
 singleton AssetUtils 1.0 AssetUtils.qml
-singleton ColorUtils 1.0 ColorUtils.qml

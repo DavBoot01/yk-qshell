@@ -109,6 +109,8 @@ Item {
         Repeater {
             model: root._pageCount
             delegate: Rectangle {
+                id: dot
+
                 required property int index
 
                 readonly property bool _active: index === root._targetPage
@@ -129,7 +131,7 @@ Item {
                     anchors.margins: -4
                     onClicked: PanelManager.open(
                         "center-dropdown",
-                        root.pages[index].id,
+                        root.pages[dot.index].id,
                         PanelManager.activeContent,
                         PanelManager.activeScreen
                     )
@@ -153,10 +155,10 @@ Item {
                 root._preloadAdjacent(root._targetPage)
             } else {
                 // Drag ended — decide whether to snap to a new page
-                var offset    = pagesRow.x - root._dragStartX
-                var threshold = root.width * 0.25
-                var cur       = root._targetPage
-                var next      = cur
+                const offset    = pagesRow.x - root._dragStartX
+                const threshold = root.width * 0.25
+                const cur       = root._targetPage
+                let next      = cur
 
                 if (offset < -threshold)
                     next = Math.min(root._pageCount - 1, cur + 1)
@@ -180,9 +182,9 @@ Item {
 
         onTranslationChanged: {
             if (!active) return
-            var newX = root._dragStartX + translation.x
-            var minX = -(root._pageCount - 1) * root.width
-            var maxX = 0
+            let newX = root._dragStartX + translation.x
+            const minX = -(root._pageCount - 1) * root.width
+            const maxX = 0
             // Rubber-band: dampen movement past first/last page
             if (newX < minX)      newX = minX + (newX - minX) * 0.3
             else if (newX > maxX) newX = newX * 0.3
@@ -195,7 +197,7 @@ Item {
         target: PanelManager
         function onActiveContentIdChanged() {
             if (PanelManager.activePanelId !== "center-dropdown") return
-            var idx = root._indexOf(PanelManager.activeContentId)
+            const idx = root._indexOf(PanelManager.activeContentId)
             root._preloadAdjacent(idx)
             root.snapToPage(idx, root._initialized)
         }
@@ -206,7 +208,7 @@ Item {
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
     Component.onCompleted: {
-        var idx = root._indexOf(PanelManager.activeContentId)
+        const idx = root._indexOf(PanelManager.activeContentId)
         root._preloadAdjacent(idx)
         root.snapToPage(idx, false)         // immediate — no animation on first open
         Qt.callLater(function() { root._initialized = true })
@@ -218,7 +220,7 @@ Item {
     // animate=true plays the OutExpo transition; false sets x instantly.
     function snapToPage(idx, animate) {
         snapAnim.stop()
-        var targetX = -(idx * root.width)
+        const targetX = -(idx * root.width)
         if (animate) {
             snapAnim.to = targetX
             snapAnim.start()
@@ -230,7 +232,7 @@ Item {
     // Mark page `idx` and its neighbours as loaded.
     // Reassigns _loadedPages to trigger Loader.active bindings.
     function _preloadAdjacent(idx) {
-        var updated = Object.assign({}, root._loadedPages)
+        const updated = Object.assign({}, root._loadedPages)
         if (idx > 0)                    updated[idx - 1] = true
         updated[idx]                                     = true
         if (idx < root._pageCount - 1) updated[idx + 1] = true

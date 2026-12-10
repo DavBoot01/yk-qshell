@@ -23,7 +23,7 @@ Item {
 
     // The highest reading in the span, of any figure: the top of the graphs.
     readonly property real ceiling: {
-        box.revision
+        void box.revision;
         let m = box.floor
         for (const s of box.series) {
             const v = s.values ?? []
