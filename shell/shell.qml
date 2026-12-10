@@ -51,13 +51,13 @@ ShellRoot {
         BubblePanel {}
 
         // Notifications over the screen as they come, from the Plugin that is the session's server
-        NotificationPopups {}
+        PopupStack { name: "notifications"; vertical: "top"; horizontal: "right"; NotificationPopups {} }
 
         // Files over Bluetooth: an offer to answer, a file received, sent or failed
-        TransferPopups {}
+        PopupStack { name: "bluetooth-files"; vertical: "bottom"; horizontal: "right"; TransferPopups {} }
 
         // What the power and the session say as it happens, and a level changed from a key
-        Toasts {}
+        PopupStack { name: "toasts"; vertical: "top"; horizontal: "center"; Toasts {} }
 
         // The session's lock, drawn over every monitor while LockService.locked
         LockScreen {}

@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
 
 import qs.themes
 import qs.services
@@ -14,25 +13,17 @@ import qs.services
 // An offer stays until it is answered, here or in a panel, or until the Plugin gives it up after 60 s; an
 // end leaves after `timeout`, and stays while the pointer is on it. None pops up while the Bluetooth page
 // or the manager shows the same, nor under do-not-disturb.
-PanelWindow {
-    id: win
+//
+// The stack, not its window: shell.qml puts it in a PopupStack, bottom right.
+Item {
+    id: stack
 
     property int timeout: 8000
 
-    screen: PanelManager.focusedScreen()
-
-    WlrLayershell.namespace: "myshell:bluetooth-files"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    exclusiveZone: 0
-    exclusionMode: ExclusionMode.Ignore
-    color: "transparent"
-
-    anchors { bottom: true; right: true }
-    margins { bottom: 12; right: 12 }
+    // For its window (PopupStack): its size, and whether it shows.
     implicitWidth: 380
-    implicitHeight: Math.max(1, list.contentHeight + 12)
-    visible: popups.count > 0
+    implicitHeight: list.contentHeight + 12
+    readonly property bool shown: popups.count > 0
 
     // The Bluetooth page or the manager is open: what it shows is not told again.
     readonly property bool _shown: BluetoothService._wanted
@@ -42,9 +33,9 @@ PanelWindow {
     property var _items: ({})
 
     function _add(key: string, kind: string, item: var): void {
-        const items = Object.assign({}, win._items);
+        const items = Object.assign({}, stack._items);
         items[key] = item;
-        win._items = items;
+        stack._items = items;
         for (let i = 0; i < popups.count; i++)
             if (popups.get(i).key === key)
                 return;
@@ -62,16 +53,16 @@ PanelWindow {
     Connections {
         target: BluetoothService
         function onOffered(offer: var): void {
-            if (!win._shown)
-                win._add("offer:" + offer.request_id, "offer", offer);
+            if (!stack._shown)
+                stack._add("offer:" + offer.request_id, "offer", offer);
         }
         function onEnded(transfer: var): void {
-            if (win._shown || Notifications.dnd)
+            if (stack._shown || Notifications.dnd)
                 return;
             // One the person gave up needs no telling.
             if (transfer.status === "cancelled")
                 return;
-            win._add("ended:" + transfer.transfer_id, "ended", transfer);
+            stack._add("ended:" + transfer.transfer_id, "ended", transfer);
         }
         // An offer answered or given up elsewhere leaves the screen.
         function onOffersChanged(): void {
@@ -148,7 +139,7 @@ PanelWindow {
             required property string key
             required property string kind
 
-            readonly property var item: win._items[key] ?? ({})
+            readonly property var item: stack._items[key] ?? ({})
             readonly property bool _offer: kind === "offer"
             readonly property bool _in: _offer || item.direction === "in"
             readonly property bool _failed: !_offer && item.status === "error"
@@ -169,9 +160,9 @@ PanelWindow {
             HoverHandler { id: cardHover }
 
             Timer {
-                interval: win.timeout
+                interval: stack.timeout
                 running: !card._offer && !cardHover.hovered
-                onTriggered: win._remove(card.key)
+                onTriggered: stack._remove(card.key)
             }
 
             Row {
@@ -247,7 +238,7 @@ PanelWindow {
                             primary: true
                             onClicked: {
                                 Quickshell.execDetached(["xdg-open", card.item.path]);
-                                win._remove(card.key);
+                                stack._remove(card.key);
                             }
                         }
                         Action {
@@ -255,13 +246,13 @@ PanelWindow {
                             text: "Show in folder"
                             onClicked: {
                                 BluetoothService.showFile(card.item.path);
-                                win._remove(card.key);
+                                stack._remove(card.key);
                             }
                         }
                         Action {
                             visible: !card._offer
                             text: "Close"
-                            onClicked: win._remove(card.key)
+                            onClicked: stack._remove(card.key)
                         }
                     }
                 }

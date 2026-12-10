@@ -1,10 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
-import Quickshell.Wayland
 
-import qs.themes
 import qs.services
 
 // NotificationPopups — a notification over the screen as it comes, top right under the bar, on the focused
@@ -15,29 +12,22 @@ import qs.services
 // critical one, or one whose application asked for no expiry, stays until it is answered or dismissed.
 // Leaving the screen is not leaving the list: the notification stays in the right panel until dismissed.
 // None pops up under do-not-disturb (the Plugin marks those `quiet`), nor while the right panel shows them.
-PanelWindow {
-    id: win
+//
+// The stack, not its window: shell.qml puts it in a PopupStack, top right.
+Item {
+    id: stack
 
     // How long a popup stays where the application does not say, and how many at once.
     property int timeout: 6000
     property int kept: 4
-
-    screen: PanelManager.focusedScreen()
-
-    WlrLayershell.namespace: "myshell:notifications"
-    WlrLayershell.layer: WlrLayer.Overlay
     // The keyboard only while a reply is written in one of the popups.
     property int _replying: 0
-    WlrLayershell.keyboardFocus: _replying > 0 ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    exclusiveZone: 0
-    exclusionMode: ExclusionMode.Ignore
-    color: "transparent"
+    readonly property bool wantsKeyboard: stack._replying > 0
 
-    anchors { top: true; right: true }
-    margins { top: Theme.sizes.barHeight + 10; right: 12 }
+    // For its window (PopupStack): its size, and whether it shows.
     implicitWidth: 380
-    implicitHeight: Math.max(1, list.contentHeight + 12)
-    visible: popups.count > 0
+    implicitHeight: list.contentHeight + 12
+    readonly property bool shown: popups.count > 0
 
     // The notifications shown, by id: the model holds ids, so that a replacement updates its card in place.
     property var _byId: ({})
@@ -58,11 +48,11 @@ PanelWindow {
     Connections {
         target: Notifications
         function onArrived(n: var): void {
-            if (n.quiet || win._panelShows)
+            if (n.quiet || stack._panelShows)
                 return;
-            const byId = Object.assign({}, win._byId);
+            const byId = Object.assign({}, stack._byId);
             byId[n.id] = n;
-            win._byId = byId;
+            stack._byId = byId;
             for (let i = 0; i < popups.count; i++) {
                 if (popups.get(i).nid === n.id) {
                     popups.setProperty(i, "stamp", n.at);
@@ -70,7 +60,7 @@ PanelWindow {
                 }
             }
             popups.insert(0, { "nid": n.id, "stamp": n.at });
-            while (popups.count > win.kept)
+            while (popups.count > stack.kept)
                 popups.remove(popups.count - 1);
         }
         // Gone from the list — dismissed here, in the panel, or closed by its application: gone from the screen.
@@ -118,19 +108,19 @@ PanelWindow {
 
             width: list.width
             popup: true
-            notification: win._byId[nid] ?? { id: nid, summary: "", body: "", actions: [], at: stamp }
-            onActed: win._remove(nid)
-            onReplyingChanged: win._replying += replying ? 1 : -1
-            Component.onDestruction: if (replying) win._replying -= 1
+            notification: stack._byId[nid] ?? { id: nid, summary: "", body: "", actions: [], at: stamp }
+            onActed: stack._remove(nid)
+            onReplyingChanged: stack._replying += replying ? 1 : -1
+            Component.onDestruction: if (replying) stack._replying -= 1
 
             readonly property int _life: notification.urgency === "critical" || notification.expire_ms === 0 ? 0
-                : notification.expire_ms > 0 ? notification.expire_ms : win.timeout
+                : notification.expire_ms > 0 ? notification.expire_ms : stack.timeout
 
             Timer {
                 id: life
                 interval: popup._life
                 running: popup._life > 0 && !popup.hovered && !popup.replying
-                onTriggered: win._remove(popup.nid)
+                onTriggered: stack._remove(popup.nid)
             }
             // A replacement shows again for its whole time.
             onStampChanged: if (life.running) life.restart()

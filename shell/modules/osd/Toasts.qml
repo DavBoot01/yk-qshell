@@ -1,8 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
-import Quickshell.Wayland
 
 import qs.themes
 import qs.services
@@ -36,31 +34,23 @@ import qs.modules.printers
 // A toast leaves after `timeout`, and stays while the pointer is on it; the battery critical stays until
 // the host is plugged in, or it is clicked. A level replaces the one before it. None shows under
 // do-not-disturb but the battery low and critical, which a person must see.
-PanelWindow {
-    id: win
+//
+// The stack, not its window: shell.qml puts it in a PopupStack, top centre.
+Item {
+    id: stack
 
     property int timeout: 4500
 
-    screen: PanelManager.focusedScreen()
-
-    WlrLayershell.namespace: "myshell:toasts"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    exclusiveZone: 0
-    exclusionMode: ExclusionMode.Ignore
-    color: "transparent"
-
-    anchors { top: true }
-    margins { top: 58 }
+    // For its window (PopupStack): its size, and whether it shows.
     implicitWidth: 360
-    implicitHeight: Math.max(1, column.implicitHeight)
-    visible: toasts.count > 0
+    implicitHeight: column.implicitHeight
+    readonly property bool shown: toasts.count > 0
 
     // {key, glyph, title, line, level (0 info, 1 warn, 2 critical), sticky, value (-1 or 0–100), action}
     ListModel { id: toasts }
 
     function show(key: string, glyph: string, title: string, line: string, level: int, sticky: bool, value: int): void {
-        win.offer(key, glyph, title, line, level, sticky, "")
+        stack.offer(key, glyph, title, line, level, sticky, "")
         if (value >= 0)
             for (let i = 0; i < toasts.count; i++)
                 if (toasts.get(i).key === key)
@@ -116,136 +106,136 @@ PanelWindow {
         const pct = d && d.percentage !== null && d.percentage !== undefined ? d.percentage + "%" : ""
         switch (e.occurrence) {
         case "power.supply.changed":
-            win.dismiss("battery-low")
+            stack.dismiss("battery-low")
             if (d && !d.on_battery)
-                win.dismiss("battery-critical")
-            win.show("supply", d && d.on_battery ? "󰂃" : "󰂄",
+                stack.dismiss("battery-critical")
+            stack.show("supply", d && d.on_battery ? "󰂃" : "󰂄",
                      Translation.tr(d && d.on_battery ? "On battery" : "Plugged in"),
                      pct ? Translation.tr("The battery is at") + " " + pct : "", 0, false, -1)
             break
         case "power.battery.low":
-            win.show("battery-low", "󰂃", Translation.tr("Battery low"), e.line || pct, 1, false, -1)
+            stack.show("battery-low", "󰂃", Translation.tr("Battery low"), e.line || pct, 1, false, -1)
             break
         case "power.battery.critical":
-            win.dismiss("battery-low")
-            win.show("battery-critical", "󰂎", Translation.tr("Battery critical"),
+            stack.dismiss("battery-low")
+            stack.show("battery-critical", "󰂎", Translation.tr("Battery critical"),
                      (e.line || pct) + " · " + Translation.tr("plug the computer in"), 2, true, -1)
             break
         case "power.battery.full":
-            win.show("battery-full", "󰁹", Translation.tr("Battery full"), Translation.tr("It can be unplugged"), 0, false, -1)
+            stack.show("battery-full", "󰁹", Translation.tr("Battery full"), Translation.tr("It can be unplugged"), 0, false, -1)
             break
         case "power.profile.changed":
-            win.show("profile", d && d.profile === "power-saver" ? "󰌪" : d && d.profile === "performance" ? "󰓅" : "󰾅",
+            stack.show("profile", d && d.profile === "power-saver" ? "󰌪" : d && d.profile === "performance" ? "󰓅" : "󰾅",
                      Translation.tr("Power profile"), d ? d.profile : (e.line || ""), 0, false, -1)
             break
         case "storage.drive.added":
             if (d && (d.removable || (StorageService.drive(d.drive) && StorageService.isRemovable(StorageService.drive(d.drive)))))
-                win.offer("drive-" + d.drive, "󰕓", Translation.tr("Drive plugged in"),
+                stack.offer("drive-" + d.drive, "󰕓", Translation.tr("Drive plugged in"),
                           [d.vendor, d.model].filter(s => s).join(" ") + (d.size ? " · " + Format.capacity(d.size) : "")
                           + " · " + Translation.tr("click to open"), 0, false, "storage")
             break
         case "storage.drive.removed":
-            win.dismiss("drive-" + (d ? d.drive : ""))
+            stack.dismiss("drive-" + (d ? d.drive : ""))
             if (d && d.mounted)
-                win.offer("drive-gone", "󰀦", Translation.tr("Drive removed while in use"),
+                stack.offer("drive-gone", "󰀦", Translation.tr("Drive removed while in use"),
                           [d.vendor, d.model].filter(s => s).join(" ") + " · " + Translation.tr("unmount or eject it before unplugging it"), 1, false, "")
             break
         case "storage.space.low":
-            win.offer("space-low", "󰋩", Translation.tr("Little space left"), e.line || "", 1, false, "storage:space")
+            stack.offer("space-low", "󰋩", Translation.tr("Little space left"), e.line || "", 1, false, "storage:space")
             break
         case "storage.drive.failing":
-            win.offer("drive-failing", "󰀨", Translation.tr("A drive is failing"),
+            stack.offer("drive-failing", "󰀨", Translation.tr("A drive is failing"),
                       (e.line || "") + " · " + Translation.tr("copy what matters off it"), 2, true, "storage:health")
             break
         case "storage.job.finished":
-            win.offer("storage-job", d && d.failed ? "󰀨" : "󰄬", Translation.tr("Storage"), (d && d.line) || e.line || "", d && d.failed ? 1 : 0, false, "storage")
+            stack.offer("storage-job", d && d.failed ? "󰀨" : "󰄬", Translation.tr("Storage"), (d && d.line) || e.line || "", d && d.failed ? 1 : 0, false, "storage")
             break
         case "services.unit.failed":
-            win.offer("unit-failed-" + (d ? d.unit : ""), "󰀦", Translation.tr("A service failed"),
+            stack.offer("unit-failed-" + (d ? d.unit : ""), "󰀦", Translation.tr("A service failed"),
                       (d && d.unit ? d.unit : e.line || "") + " · " + Translation.tr("click to see it"), 1, false, "health:services")
             break
         case "logs.entry.critical":
-            win.offer("critical-" + (d ? d.cursor : ""), "󰀨", Translation.tr("A critical message in the journal"),
+            stack.offer("critical-" + (d ? d.cursor : ""), "󰀨", Translation.tr("A critical message in the journal"),
                       (d && d.unit ? d.unit + ": " : "") + ((d && d.line) || e.line || ""), 2, false, "health:logs")
             break
         case "hw.cpu.saturated":
-            win.offer("cpu-saturated", "󰻠", Translation.tr("The CPU is saturated"),
+            stack.offer("cpu-saturated", "󰻠", Translation.tr("The CPU is saturated"),
                       Translation.tr("CPU at %1 for a while").arg(SystemStats.cpuTotal + "%")
                       + " · " + Translation.tr("click to see it"), 1, false, "processes:cpu")
             break
         case "hw.memory.low":
-            win.offer("memory-low", "󰍛", Translation.tr("Memory is running low"),
+            stack.offer("memory-low", "󰍛", Translation.tr("Memory is running low"),
                       Translation.tr("%1 available").arg(Format.bytes(SystemStats.ramAvailableMiB * 1048576))
                       + " · " + Translation.tr("click to see it"), 2, false, "processes:memory")
             break
         case "processes.cpu.hog":
         case "processes.memory.hog":
-            win.offer(e.occurrence, e.occurrence === "processes.cpu.hog" ? "󰻠" : "󰍛",
+            stack.offer(e.occurrence, e.occurrence === "processes.cpu.hog" ? "󰻠" : "󰍛",
                       Translation.tr(e.occurrence === "processes.cpu.hog" ? "A process is using a lot of CPU" : "A process is using a lot of memory"),
                       (e.line || "") + " · " + Translation.tr("click to see it"), 1, false,
                       e.occurrence === "processes.cpu.hog" ? "processes:cpu" : "processes:memory")
             break
         case "containers.container.exited":
             if (e.severity >= 30)
-                win.offer("ctr-" + (d ? d.id : ""), "󰡨", Translation.tr("A container stopped with an error"), e.line || "", 1, false, "containers")
+                stack.offer("ctr-" + (d ? d.id : ""), "󰡨", Translation.tr("A container stopped with an error"), e.line || "", 1, false, "containers")
             break
         case "containers.container.unhealthy":
-            win.offer("ctr-" + (d ? d.id : ""), "󰡨", Translation.tr("A container is unhealthy"), e.line || "", 1, false, "containers")
+            stack.offer("ctr-" + (d ? d.id : ""), "󰡨", Translation.tr("A container is unhealthy"), e.line || "", 1, false, "containers")
             break
         case "containers.container.oom":
-            win.offer("ctr-" + (d ? d.id : ""), "󰀨", Translation.tr("A container ran out of memory"), e.line || "", 2, false, "containers")
+            stack.offer("ctr-" + (d ? d.id : ""), "󰀨", Translation.tr("A container ran out of memory"), e.line || "", 2, false, "containers")
             break
         case "screen.shot.saved":
             // A still drawn on is told once kept (ScreenService.edited).
             if (d && !ScreenService.edit)
-                win.offer("screen-saved", "󰹑", Translation.tr("Still saved"),
+                stack.offer("screen-saved", "󰹑", Translation.tr("Still saved"),
                           d.path.split("/").pop() + (d.copied ? " · " + Translation.tr("on the clipboard") : "") + " · " + Translation.tr("click to open"),
                           0, false, "file:" + d.path)
             break
         case "screen.recording.saved":
             if (d)
-                win.offer("screen-saved", "󰕧", Translation.tr("Recording saved"),
+                stack.offer("screen-saved", "󰕧", Translation.tr("Recording saved"),
                           d.path.split("/").pop() + " · " + Translation.tr("click to open"), 0, false, "file:" + d.path)
             break
         case "screen.recording.failed":
-            win.offer("screen-failed", "󰀨", Translation.tr("The recording failed"), e.line || "", 1, false, "")
+            stack.offer("screen-failed", "󰀨", Translation.tr("The recording failed"), e.line || "", 1, false, "")
             break
         case "media.track.changed":
             // A player that begins a track: not while the bubble shows it already.
             if (!MediaBubble.opened && d)
-                win.offer("media", "󰝚", d.title || d.identity,
+                stack.offer("media", "󰝚", d.title || d.identity,
                           [(d.artists ?? []).join(", "), d.identity].filter(s => s).join(" · "), 0, false, "media")
             break
         case "updates.available":
-            win.offer("updates", "󰚰", Translation.tr("Updates available"),
+            stack.offer("updates", "󰚰", Translation.tr("Updates available"),
                       (e.line || "") + " · " + Translation.tr("click to see them"), 0, false, "updates")
             break
         case "updates.news":
-            win.offer("updates-news-" + (d ? d.at : ""), "󰎕", Translation.tr("Arch Linux news"),
+            stack.offer("updates-news-" + (d ? d.at : ""), "󰎕", Translation.tr("Arch Linux news"),
                       ((d && d.title) || e.line || "") + " · " + Translation.tr("read it before upgrading"), 1, false, "updates:news")
             break
         case "updates.reboot":
-            win.offer("updates-reboot", "󰜉", Translation.tr("Restart wanted"),
+            stack.offer("updates-reboot", "󰜉", Translation.tr("Restart wanted"),
                       Translation.tr("A new kernel was installed: restart to use it"), 1, false, "updates")
             break
         case "printers.attention":
-            win.offer("printer-" + (d ? d.printer : ""), "󰐪", Translation.tr("A printer needs a hand"), e.line || "", 2, false, "printers")
+            stack.offer("printer-" + (d ? d.printer : ""), "󰐪", Translation.tr("A printer needs a hand"), e.line || "", 2, false, "printers")
             break
         case "printers.supply.low":
-            win.offer("printer-supply-" + (d ? d.printer : ""), "󰐪", Translation.tr("Toner or ink runs low"), e.line || "", 1, false, "printers")
+            stack.offer("printer-supply-" + (d ? d.printer : ""), "󰐪", Translation.tr("Toner or ink runs low"), e.line || "", 1, false, "printers")
             break
         case "printers.job.done":
-            win.offer("printer-job", "󰄬", Translation.tr("Printed"), e.line || "", 0, false, "printers:jobs")
+            stack.offer("printer-job", "󰄬", Translation.tr("Printed"), e.line || "", 0, false, "printers:jobs")
             break
         case "session.woke":
-            win.show("woke", "󰖨", Translation.tr("Welcome back"), Translation.tr("The computer woke from sleep"), 0, false, -1)
+            stack.show("woke", "󰖨", Translation.tr("Welcome back"), Translation.tr("The computer woke from sleep"), 0, false, -1)
             break
         }
     }
 
     Connections {
         target: Yoke.link
-        function onReceived(event: var): void { win._occurred(event) }
+        function onReceived(event: var): void { stack._occurred(event) }
     }
 
     // An application that begins recording is told once, while it records; the ones recording when the
@@ -255,11 +245,11 @@ PanelWindow {
         target: AudioService
         function onRecordingAppsChanged(): void {
             const now = AudioService.recordingApps
-            if (win._recorders !== null)
-                for (const app of now.filter(a => !win._recorders.includes(a)))
-                    win.offer("mic-" + app, "󰍬", Translation.tr("The microphone is in use"),
+            if (stack._recorders !== null)
+                for (const app of now.filter(a => !stack._recorders.includes(a)))
+                    stack.offer("mic-" + app, "󰍬", Translation.tr("The microphone is in use"),
                               app + " · " + Translation.tr("click to see it"), 0, false, "mixer:recording")
-            win._recorders = now
+            stack._recorders = now
         }
     }
 
@@ -269,11 +259,11 @@ PanelWindow {
         function onSaved(kind: string, path: string): void {
             if (kind === "photo" && CameraBubble.opened)
                 return
-            win.offer("camera-saved", kind === "photo" ? "󰄀" : "󰕧", Translation.tr(kind === "photo" ? "Still saved" : "Recording saved"),
+            stack.offer("camera-saved", kind === "photo" ? "󰄀" : "󰕧", Translation.tr(kind === "photo" ? "Still saved" : "Recording saved"),
                       path.split("/").pop() + " · " + Translation.tr("click to open"), 0, false, "file:" + path)
         }
         function onFailed(kind: string, line: string): void {
-            win.offer("camera-failed", "󰀨", Translation.tr(kind === "photo" ? "The still was not taken" : "The recording failed"), line, 1, false, "")
+            stack.offer("camera-failed", "󰀨", Translation.tr(kind === "photo" ? "The still was not taken" : "The recording failed"), line, 1, false, "")
         }
     }
 
@@ -284,12 +274,12 @@ PanelWindow {
                 ScreenEditor.open(path)
         }
         function onEdited(path: string, changed: bool): void {
-            win.offer("screen-saved", "󰹑", Translation.tr("Still saved"),
+            stack.offer("screen-saved", "󰹑", Translation.tr("Still saved"),
                       path.split("/").pop() + (ScreenService.copy ? " · " + Translation.tr("on the clipboard") : "") + " · " + Translation.tr("click to open"),
                       0, false, "file:" + path)
         }
         function onFailed(line: string): void {
-            win.offer("screen-failed", "󰀨", Translation.tr("The screen was not taken"), line, 1, false, "")
+            stack.offer("screen-failed", "󰀨", Translation.tr("The screen was not taken"), line, 1, false, "")
         }
     }
 
@@ -305,7 +295,7 @@ PanelWindow {
             const p = MediaService.player
             if (!p || MediaBubble.opened)
                 return
-            win.offer("media", MediaService.playing ? "󰐊" : "󰏤", MediaService.title || p.identity,
+            stack.offer("media", MediaService.playing ? "󰐊" : "󰏤", MediaService.title || p.identity,
                       [MediaService.artist, p.identity].filter(s => s).join(" · "), 0, false, "media")
         }
     }
@@ -313,7 +303,7 @@ PanelWindow {
     Connections {
         target: Brightness
         function onAnnounced(): void {
-            win.show("brightness", "󰃠", Translation.tr("Brightness"), "", 0, false, Brightness.percent)
+            stack.show("brightness", "󰃠", Translation.tr("Brightness"), "", 0, false, Brightness.percent)
         }
     }
 
@@ -359,12 +349,12 @@ PanelWindow {
                 Behavior on opacity { NumberAnimation { duration: Theme.animation.duration } }
 
                 Timer {
-                    interval: win.timeout
+                    interval: stack.timeout
                     running: !card.sticky && !hover.containsMouse
                     // A toast replaced in place starts its time again.
                     property double _born: card.born
                     on_BornChanged: restart()
-                    onTriggered: win.dismiss(card.key)
+                    onTriggered: stack.dismiss(card.key)
                 }
 
                 Row {
@@ -426,8 +416,8 @@ PanelWindow {
                     cursorShape: card.action !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: {
                         if (card.action !== "")
-                            win._act(card.action)
-                        win.dismiss(card.key)
+                            stack._act(card.action)
+                        stack.dismiss(card.key)
                     }
                 }
             }

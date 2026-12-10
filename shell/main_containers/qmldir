@@ -5,3 +5,4 @@ CenterDropdown     1.0 CenterDropdown.qml
 CenterOverlay      1.0 CenterOverlay.qml
 SidePanelRight     1.0 SidePanelRight.qml
 BarContainer       1.0 BarContainer.qml
+PopupStack         1.0 PopupStack.qml
