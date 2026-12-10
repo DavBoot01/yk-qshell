@@ -4,34 +4,30 @@ import QtQuick
 
 import qs.themes
 
-// CenterDropdown — overlay panel that slides below the center pill.
-//
-// Activated by PanelManager.toggle("center-dropdown", contentId, content, screen),
-// typically from a BarChip. Window lifecycle, content handling and dismissal live
-// in OverlayPanel; this file only provides geometry and theme values.
+// CenterDropdown — the panel below the bar's centre: the carousel of the system, the sensors and the network
+// (CenterCarousel), opened by the centre chips with PanelManager.toggle("center-dropdown", page, …).
+// A window of its own (OverlayPanel): its size is a share of the screen's, whatever the bar's.
 OverlayPanel {
-    panelId: "center-dropdown"
-    edge:    "top"
+    id: dropdown
 
-    // Where the centre tab grows this panel out of itself (Theme.centerDropdown.morph, BarContainer), this
-    // window is not needed.
-    active: !Theme.centerDropdown.morph
+    panelId:   "center-dropdown"
+    placement: "top"
+    align:     "center"
+    topInset:  Theme.sizes.barHeight + Theme.centerDropdown.gap
 
-    // Panel rests below the bar.
-    topInset: Theme.sizes.barHeight
-
-    panelWidth:  Theme.sizes.centerDropdownWidth
-    panelHeight: Math.min(
-        Math.round((screen ? screen.height : 800) / 4),
-        Theme.sizes.centerDropdownMaxHeight
-    )
+    readonly property real _screenWidth:  dropdown.screen ? dropdown.screen.width  : 1280
+    readonly property real _screenHeight: dropdown.screen ? dropdown.screen.height : 800
+    panelWidth: Math.round(Math.max(Theme.centerDropdown.minWidth,
+        Math.min(Theme.centerDropdown.maxWidth, dropdown._screenWidth * Theme.centerDropdown.widthFraction)))
+    panelHeight: Math.round(Math.min(dropdown._screenHeight * Theme.centerDropdown.heightFraction,
+        Theme.centerDropdown.maxHeight))
 
     panelColor:        Theme.centerDropdown.background
-    topLeftRadius:     Theme.centerDropdown.topLeftRadius
-    topRightRadius:    Theme.centerDropdown.topRightRadius
-    bottomLeftRadius:  Theme.centerDropdown.bottomLeftRadius
-    bottomRightRadius: Theme.centerDropdown.bottomRightRadius
-    contentMargin:     16
+    topLeftRadius:     Theme.centerDropdown.radius
+    topRightRadius:    Theme.centerDropdown.radius
+    bottomLeftRadius:  Theme.centerDropdown.radius
+    bottomRightRadius: Theme.centerDropdown.radius
+    contentMargin:     Theme.centerDropdown.padding
 
     shadowEnabled: Theme.centerDropdown.shadowEnabled
     shadowRadius:  Theme.centerDropdown.shadowRadius

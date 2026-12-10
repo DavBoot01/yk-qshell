@@ -5,11 +5,10 @@ import QtQuick
 //
 // The bar is three tabs hanging from the screen's edge, one behind each pill (left, centre, right), each
 // flaring into the edge with concave corners; between them the screen shows through. The space of the bar
-// is reserved all the same. A panel grown from a tab (centerDropdown.morph, sidePanel.morph) takes the
-// tab's fill and outline.
+// is reserved all the same. The tabs never change shape: a panel is a window of its own.
 QtObject {
     // ── Tabs ──────────────────────────────────────────────────────────────
-    // Their fill; the panels grown from them take it too.
+    // Their fill (from the palette, ThemeBase).
     property color background
     // Convex radius of a tab's two free corners.
     property real  tabRadius:     14

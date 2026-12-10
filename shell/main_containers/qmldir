@@ -3,6 +3,5 @@ OverlayPanel       1.0 OverlayPanel.qml
 BubblePanel        1.0 BubblePanel.qml
 CenterDropdown     1.0 CenterDropdown.qml
 CenterOverlay      1.0 CenterOverlay.qml
-SidePanelLeft      1.0 SidePanelLeft.qml
 SidePanelRight     1.0 SidePanelRight.qml
 BarContainer       1.0 BarContainer.qml

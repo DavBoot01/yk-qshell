@@ -8,48 +8,43 @@ import Quickshell.Wayland
 import qs.themes
 import qs.services
 
-// OverlayPanel — shared window infrastructure for every PanelManager-driven panel.
+// OverlayPanel — the window of every panel PanelManager opens: hidden until PanelManager.activePanelId is
+// `panelId`, then the panel opens, and on close it goes.
 //
-// One window that is hidden until PanelManager.activePanelId === panelId, then
-// slides a panel Rectangle in from `edge` and slides it out again on close.
-// Content is PanelManager.activeContent, copied locally so it survives the close
-// animation even when another panel has already taken over the manager.
+// ── Where ─────────────────────────────────────────────────────────────────────
+//   "top"     below the bar, `topInset` from the screen's edge, at the centre or at a side (`align`),
+//             `margin` from the screen's side there
+//   "center"  in the middle of the screen
+// The panel is `panelWidth × panelHeight`. Its size is its own: a concrete panel may fit it to its content
+// (`loadedContent`), and a change of size while it is open is animated — a panel reshapes by itself; the
+// bar never does. On the screen PanelManager.activeScreen, where the chip was clicked.
 //
-// ── Edges ─────────────────────────────────────────────────────────────────────
-//   "top"   — window spans the top edge; panel is `panelWidth × panelHeight`,
-//             centered, resting `topInset` below the screen edge.
-//   "left" / "right" — full-screen window (for the dim layer); panel is
-//             `panelWidth` wide and full height.
-//   "center" — full-screen window (for the dim layer); panel is
-//             `panelWidth × panelHeight` in the middle of the screen, and
-//             fades in growing from `scaleFrom` instead of sliding.
-//
-// ── Screen ────────────────────────────────────────────────────────────────────
-//   Always PanelManager.activeScreen, so the panel appears only where the
-//   triggering chip was clicked.
+// ── Opening ───────────────────────────────────────────────────────────────────
+// It grows out of where it is anchored — its top edge below the bar, its middle in the centre — from
+// `scaleFrom`, fading in; closing runs it backwards. One way for every panel, until the shell's motion is
+// designed (Theme.animation).
 //
 // ── Dismiss ───────────────────────────────────────────────────────────────────
-//   Click outside the panel → PanelManager.close(); Esc closes too (once the
-//   panel has keyboard focus: after a click inside it, or at once when
-//   `keyboardFocus` is Exclusive).
-//   Input mask while visible: "top" panels exclude the bar area, so bar chips
-//   stay clickable (switching/toggling pages works); left/right/center panels
-//   mask the whole window because their dim layer covers the bar.
-//
-// Concrete panels only set geometry + style; see CenterDropdown / SidePanelLeft /
-// SidePanelRight.
+// A click outside the panel → PanelManager.close(); Esc too (once the panel has the keyboard: after a click
+// in it, or at once with `keyboardFocus` Exclusive). The window spans the screen; below the bar (`top`) it
+// leaves the bar out of its input, so the bar's chips stay clickable — another chip switches the page.
 PanelWindow {
     id: win
 
     required property string panelId
 
-    // "top" | "left" | "right" | "center"
-    property string edge: "top"
+    // "top" | "center"
+    property string placement: "top"
+    // placement "top": "center" | "right" | "left"
+    property string align: "center"
+    // placement "top": from the screen's edge to the panel, and the room left to the screen's side.
+    property real topInset: 0
+    property real margin:   0
 
     property real panelWidth:  0
-    property real panelHeight: 0     // ignored for left/right (full height)
-    property real scaleFrom:   1     // edge === "center": the panel's scale when hidden
-    property real topInset:    0     // edge === "top": gap between screen edge and panel
+    property real panelHeight: 0
+    // The panel's scale while it is hidden.
+    property real scaleFrom: 0.94
 
     // ── Style ─────────────────────────────────────────────────────────────────
     property color panelColor:        "transparent"
@@ -65,11 +60,7 @@ PanelWindow {
     property real  shadowOffsetX:  0
     property real  shadowOffsetY:  4
 
-    // false: the panel never opens; another container draws it (the centre
-    // panel, when the tab it hangs from grows it — see BarContainer).
-    property bool  active: true
-
-    // Dim layer behind the panel (0 = none).
+    // Dim layer behind the panel (0 = none); below the bar for a "top" panel.
     property real  dimOpacity: 0
     property color dimColor:   "#000000"
 
@@ -89,40 +80,18 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     visible:       false
 
-    readonly property bool _isTop:    win.edge === "top"
-    readonly property bool _isCenter: win.edge === "center"
-    // A panel of its own size, not stretched along an edge.
-    readonly property bool _isSized:  win._isTop || win._isCenter
+    anchors { top: true; bottom: true; left: true; right: true }
 
-    anchors {
-        top:    true
-        left:   true
-        right:  true
-        bottom: !win._isTop
-    }
+    readonly property bool _isTop: win.placement === "top"
 
-    readonly property real _shadowOverflow: win.shadowEnabled
-        ? win.shadowRadius + Math.max(win.shadowOffsetY, 0) : 0
-
-    // Only meaningful for "top"; left/right are stretched by their anchors.
-    implicitHeight: win.topInset + win.panelHeight + win._shadowOverflow
-
-    // ── Slide geometry ────────────────────────────────────────────────────────
-    readonly property real _shownPos: win.edge === "top"  ? win.topInset
-                                    : win.edge === "left" ? 0
-                                    : win.width - win.panelWidth
-    readonly property real _hiddenPos: win.edge === "top"  ? -win.panelHeight
-                                     : win.edge === "left" ? -win.panelWidth
-                                     : win.width
-
-    // 0 = fully hidden, 1 = fully shown. The animations drive this, never a
-    // coordinate: the window's size is not known when it is mapped (it reports
-    // Qt's default width first and the screen's only after the compositor
-    // configures it), so the panel's position is bound to the current geometry
-    // and follows it, instead of an end point computed against a stale width.
+    // 0 = hidden, 1 = shown. The animations drive this, never a coordinate: the window's size is not known
+    // when it is mapped (it reports Qt's default first and the screen's only once the compositor configures
+    // it), so the panel's place is bound to the current geometry.
     property real _progress: 0
 
     // ── Content ───────────────────────────────────────────────────────────────
+    // PanelManager.activeContent, kept here so it outlives the close animation even when another panel has
+    // already taken over the manager.
     property Component _content: null
 
     // What the panel shows, once loaded: a concrete panel may size itself on it.
@@ -153,7 +122,7 @@ PanelWindow {
 
     // z: -1 keeps this below the panel so panel clicks never reach it.
     MouseArea {
-        anchors.fill: parent
+        anchors.fill: _inputArea
         z: -1
         onClicked: mouse => {
             const local = mapToItem(panel, mouse.x, mouse.y)
@@ -165,7 +134,6 @@ PanelWindow {
     // ── State transitions ─────────────────────────────────────────────────────
     Connections {
         target: PanelManager
-        enabled: win.active
         function onActivePanelIdChanged(): void {
             if (PanelManager.activePanelId === win.panelId) {
                 closeAnim.stop()
@@ -192,7 +160,7 @@ PanelWindow {
         target:      win
         property:    "_progress"
         to:          0
-        duration:    Theme.animation.durationLong
+        duration:    Theme.animation.duration
         easing.type: Easing.InCubic
         onFinished: {
             win.visible = false
@@ -202,7 +170,7 @@ PanelWindow {
 
     // ── Dim ───────────────────────────────────────────────────────────────────
     Rectangle {
-        anchors.fill: parent
+        anchors.fill: _inputArea
         visible: win.dimOpacity > 0
         color:   win.dimColor
         opacity: win.visible ? win._progress * win.dimOpacity : 0
@@ -213,17 +181,31 @@ PanelWindow {
         id: panel
 
         width:  win.panelWidth
-        height: win._isSized ? win.panelHeight : win.height
-        readonly property real _pos: win._hiddenPos + (win._shownPos - win._hiddenPos) * win._progress
+        height: win.panelHeight
 
-        x:      win._isSized ? Math.round((win.width - width) / 2) : panel._pos
-        y:      win._isTop    ? panel._pos
-              : win._isCenter ? Math.round((win.height - height) / 2)
-              : 0
+        x: !win._isTop || win.align === "center" ? Math.round((win.width - width) / 2)
+         : win.align === "right" ? win.width - width - win.margin
+         : win.margin
+        y: win._isTop ? win.topInset : Math.round((win.height - height) / 2)
 
-        // "center" fades and grows in place; the edges slide.
-        opacity: win._isCenter ? win._progress : 1
-        scale:   win._isCenter ? win.scaleFrom + (1 - win.scaleFrom) * win._progress : 1
+        // A size that changes while it is open is the panel reshaping itself: animated. Opening keeps its
+        // own animation.
+        Behavior on width {
+            enabled: win._progress >= 1
+            NumberAnimation { duration: Theme.animation.durationLong; easing.type: Easing.OutCubic }
+        }
+        Behavior on height {
+            enabled: win._progress >= 1
+            NumberAnimation { duration: Theme.animation.durationLong; easing.type: Easing.OutCubic }
+        }
+
+        // Grows out of where it is anchored, fading in.
+        opacity: win._progress
+        scale:   win.scaleFrom + (1 - win.scaleFrom) * win._progress
+        transformOrigin: !win._isTop ? Item.Center
+                       : win.align === "right" ? Item.TopRight
+                       : win.align === "left"  ? Item.TopLeft
+                       : Item.Top
 
         color: win.panelColor
 
