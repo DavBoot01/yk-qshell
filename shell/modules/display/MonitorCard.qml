@@ -5,7 +5,6 @@ import QtQuick
 import qs.themes
 import qs.services
 import qs.modules.common
-import qs.modules.audio
 
 // MonitorCard — one monitor of the display manager: its name, what it is, its mode, scale and place; a
 // click opens it to its mode, scale, rotation and variable refresh, turning it off and on, and putting it

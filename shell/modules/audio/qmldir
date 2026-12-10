@@ -5,7 +5,6 @@ MixerPanel      1.0 MixerPanel.qml
 AudioDeviceItem 1.0 AudioDeviceItem.qml
 AudioStreamItem 1.0 AudioStreamItem.qml
 AudioCardItem   1.0 AudioCardItem.qml
-ChoiceList      1.0 ChoiceList.qml
 VolumeSlider    1.0 VolumeSlider.qml
 MuteButton      1.0 MuteButton.qml
 LevelMeter      1.0 LevelMeter.qml
