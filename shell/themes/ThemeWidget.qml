@@ -7,7 +7,7 @@ QtObject {
     property color textColor
     // Muted text — secondary values (seconds, date, captions)
     property color textColorDim
-    // SVG icon tint — applied when LauncherButton.iconColor is active
+    // SVG icon tint — applied when IconButton.iconColor is active
     property color iconColor
     // Interaction fills — translucent overlays that work on any panel colour.
     // subtleBackground: resting fill of list rows / cards

@@ -19,8 +19,13 @@ A window is a main container's: a file that creates one (PanelWindow, PopupWindo
 file that does, belongs in main_containers.
 
 A layer imports its own and those it lists below. The services are a module's: a widget may use only
-Translation (its texts), a container Translation and PanelManager (which panel is open). shell.qml, the
-root, may import anything.
+Translation (its texts), a container Translation and PanelManager (which panel is open). A module uses
+every service but PanelManager: it does not know where it is shown, so its views say they are done
+(done()) and are told they are shown (`shown`). shell.qml, the root, may import anything.
+
+A module is named after its subject, never after a place (modules/bar, modules/rightpanel…). A widget
+holds no subject: one named after a module (AudioWidget beside modules/audio) or called a *Widget or an
+*Indicator is a module's view.
 
   scripts/layers.py            every file breaking a rule, and exit 1 if there is one
   scripts/layers.py --summary  only how many, by layer
@@ -48,6 +53,15 @@ SERVICES = {
     "widgets":    {"Translation"},
     "containers": {"Translation", "PanelManager"},
 }
+# The services a layer may not use, of those it otherwise may.
+SERVICES_NOT = {
+    "modules": {"PanelManager"},
+}
+# What a module's folder may not be called: a place, or a layer's name.
+PLACES = {"bar", "center", "centre", "rightpanel", "leftpanel", "sidepanel", "panel", "panels", "dropdown",
+          "overlay", "bubble", "popup", "popups", "osd", "common", "containers", "widgets", "main_containers"}
+# A widget so called is a module's view.
+SUBJECT_WIDGET = re.compile(r"(Widget|Indicator)$")
 
 
 def layer_of_path(rel: Path) -> str | None:
@@ -104,9 +118,16 @@ def strip_comments(src: str) -> str:
     return re.sub(r"//[^\n]*", "", src)
 
 
+def subjects() -> set[str]:
+    """The modules' folders: their subjects."""
+    return {d.name for d in (ROOT / "modules").iterdir() if d.is_dir()}
+
+
 def check() -> list[tuple[str, str, str]]:
     services = service_names()
     found = []
+    for subject in sorted(subjects() & PLACES):
+        found.append((f"modules/{subject}/", "modules", "is named after a place, not a subject"))
     sources = {p: p.read_text() for p in sorted(ROOT.rglob("*.qml"))}
     windowed = windows(sources)
     for path, src in sources.items():
@@ -124,10 +145,17 @@ def check() -> list[tuple[str, str, str]]:
         if path in windowed and layer != "main_containers":
             found.append((str(rel), layer, f"is a window ({windowed[path]}): a main container"))
         allowed = SERVICES.get(layer)
-        if allowed is not None and re.search(r"^import qs\.services\b", src, re.M):
+        forbidden = SERVICES_NOT.get(layer, set())
+        if (allowed is not None or forbidden) and re.search(r"^import qs\.services\b", src, re.M):
             used = set(re.findall(r"\b([A-Z]\w*)\.", strip_comments(src))) & services
-            for name in sorted(used - allowed):
+            for name in sorted((used - allowed if allowed is not None else set()) | (used & forbidden)):
                 found.append((str(rel), layer, f"uses the service {name}"))
+        if layer == "widgets":
+            subject = next((s for s in subjects() if path.stem.lower().startswith(s)), None)
+            if subject:
+                found.append((str(rel), layer, f"is named after modules/{subject}: the module's view"))
+            elif SUBJECT_WIDGET.search(path.stem):
+                found.append((str(rel), layer, "is a subject's view, by its name: a module's"))
     return found
 
 

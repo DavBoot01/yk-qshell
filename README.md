@@ -50,7 +50,7 @@ the application one at a time; until a service has, it reads the system as `my-q
 | `shell/` | The Quickshell configuration. `services/Yoke.qml` holds the one attachment to the channel; `services/StreamJoin.qml` joins a Plugin's present to what its stream brings after, by the sequence the Plugin states, and the services are built on the two |
 | `scripts/run.sh` | Installs the application as the instance `yk-qshell`, with the person's calendars, starts it, grants its Plugins what they declare, and starts the shell beside it |
 | `scripts/lint.sh` | Lints the shell with `qmllint`, as Quickshell loads it (the module `qs`), leaving out what qmllint cannot know of Quickshell's types; run on the whole shell, it checks its layers too (`scripts/layers.py`) |
-| `scripts/layers.py` | Checks the shell's layers (below): a file that imports a layer above its own, a widget or a container using a service it may not, a window outside the main containers |
+| `scripts/layers.py` | Checks the shell's layers (below): a file that imports a layer above its own, a widget, a container or a module using a service it may not, a window outside the main containers, a module named after a place, a widget named after a subject |
 | `scripts/i18n.py` | Checks `shell/translations/` against the QML: a text shown through `Translation.tr` that a dictionary misses, a key no QML holds any more (`--prune` drops those) |
 
 ### Layers
@@ -60,9 +60,9 @@ The shell is built in layers, each using only those below it:
 | Layer | Folder | What it is |
 | --- | --- | --- |
 | main containers | `shell/main_containers/` | The windows: bars, side bars, floating panels, panels anchored to a screen's edge, speech bubbles. Where they sit, their input and focus, how they open and close. A bar never changes shape; a panel may grow and reshape, by itself, never by the bar |
-| modules | `shell/modules/<subject>/` | A subject's controls and views — audio, weather, desktops… — with its services. A module does not know where it is shown: it offers its views (compact for a bar, a page, a bubble), and a main container places them |
-| containers | `shell/containers/` | What holds widgets inside a main container: a pill, a chip, page tabs, a menu's frame |
-| widgets | `shell/widgets/` | Basic, reusable, without context: a button, a field, a gauge. Given their values, they read no service but `Translation` |
+| modules | `shell/modules/<subject>/` | A subject's controls and views — audio, weather, desktops… — with its services and its IPC (`<Subject>Ipc`). A module does not know where it is shown: it offers its views (a gadget for the bar, a page, a bubble, a manager), and a main container places them; a view that is done emits `done()`, a page is told whether it is `shown`, and no module uses `PanelManager`. Named after its subject, never after a place |
+| containers | `shell/containers/` | What holds widgets inside a main container: a pill, a chip, a panel's pages (`PageStack`, `Carousel`), a manager's or a bubble's opening (`CenterMenu`, `BubbleMenu`) |
+| widgets | `shell/widgets/` | Basic, reusable, without context: a button, a field, a gauge. Given their values, they read no service but `Translation`; none is named after a subject |
 
 Below them, `shell/services/` (state and actions, nothing drawn), `shell/themes/` and `shell/functions/`.
 `scripts/layers.py` checks the rules.

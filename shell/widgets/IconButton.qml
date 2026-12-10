@@ -5,9 +5,9 @@ import QtQuick.Effects
 
 import qs.themes
 
-// Generic launcher trigger button.
+// IconButton — a square button with an icon: the bar's launcher chip holds one.
 // Emit `activated` when clicked; the parent is responsible for wiring
-// this signal (the bar's launcher chip calls Launcher.toggleFavorites).
+// this signal (LauncherGadget calls Launcher.toggleFavorites).
 // Set `iconSource` to an image URL; if empty the icon area is hidden.
 // Set `iconColor` to tint the SVG; defaults to Theme.widget.iconColor.
 // Set `iconColor: "transparent"` to preserve the original SVG colors.

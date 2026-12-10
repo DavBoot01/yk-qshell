@@ -27,7 +27,7 @@ Item {
     implicitWidth:  28
     implicitHeight: 28
 
-    // ── Hover background (same style as LauncherButton) ───────────────────────
+    // ── Hover background (same style as IconButton) ──────────────────────────
     Rectangle {
         anchors.fill:    parent
         anchors.margins: 2
