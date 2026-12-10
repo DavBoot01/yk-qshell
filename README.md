@@ -49,6 +49,8 @@ the application one at a time; until a service has, it reads the system as `my-q
 | `app/` | The Yoke application, made with `yoke-compose`: its Plugins (`plugins.yaml`, `manifests/`) and the channel `shell`, a local socket that no unit is launched for. It admits more than one client, since Quickshell reloading the shell attaches the new one before the old has let go |
 | `shell/` | The Quickshell configuration. `services/Yoke.qml` holds the one attachment to the channel; `services/StreamJoin.qml` joins a Plugin's present to what its stream brings after, by the sequence the Plugin states, and the services are built on the two |
 | `scripts/run.sh` | Installs the application as the instance `yk-qshell`, with the person's calendars, starts it, grants its Plugins what they declare, and starts the shell beside it |
+| `scripts/lint.sh` | Lints the shell with `qmllint`, as Quickshell loads it (the module `qs`), leaving out what qmllint cannot know of Quickshell's types |
+| `scripts/i18n.py` | Checks `shell/translations/` against the QML: a text shown through `Translation.tr` that a dictionary misses, a key no QML holds any more (`--prune` drops those) |
 
 ## Running it
 
@@ -77,6 +79,10 @@ scripts/run.sh ~/.local/lib/qt6/qml
 ```
 
 The first run builds each Plugin from the tag `app/plugins.yaml` records.
+
+Before a commit, `scripts/lint.sh` (with the same import path, or `QML_IMPORT_PATH`) and `scripts/i18n.py`
+should both be clean. A text is written in English, as the key `Translation.tr` takes, and its Italian goes in
+`shell/translations/it_IT.json`.
 
 The application runs as an installed instance, `yk-qshell`, not as a run: `calendar` and `online-accounts`
 need secrets, which a run's empty store cannot hold. The instance is kept between runs, with its accounts and

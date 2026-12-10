@@ -1,0 +1,37 @@
+# Texts that reach Translation.tr from a Plugin, at run time, and that no QML holds: scripts/i18n.py never
+# reports them unused. One a line, as the Plugin writes it.
+
+# camera: the names of a camera's V4L2 controls, and of their menus' entries.
+50 Hz
+60 Hz
+Aperture Priority Mode
+Auto Exposure
+Auto Mode
+Backlight Compensation
+Contrast
+Disabled
+Exposure Time, Absolute
+Exposure, Dynamic Framerate
+Focus, Absolute
+Focus, Automatic Continuous
+Gain
+Gamma
+Hue
+Manual Mode
+Pan, Absolute
+Power Line Frequency
+Privacy
+Saturation
+Sharpness
+Shutter Priority Mode
+Tilt, Absolute
+White Balance Temperature
+White Balance, Automatic
+Zoom, Absolute
+
+# sensors: the kinds of reading.
+energy
+fan
+frequency
+illuminance
+voltage
