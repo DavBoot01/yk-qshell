@@ -1,5 +1,4 @@
 module qs.modules.bar
-Bar 1.0 Bar.qml
 BarZone 1.0 BarZone.qml
 singleton BarOverflow 1.0 BarOverflow.qml
 singleton BarSettings 1.0 BarSettings.qml

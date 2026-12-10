@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
 
 import qs.services
 
@@ -18,7 +17,7 @@ import qs.services
 // gets no window: what is under it shows, the wallpaper of another program such as hyprpaper. Where the
 // desktops declare wallpapers, that program is not needed.
 //
-// A singleton, so that shell.qml makes its windows at startup (initialize()). A screen is matched to its
+// The windows are not the module's: shell.qml puts `view` in an EveryScreen, behind everything. A screen is matched to its
 // slot by its name, which is the connector.
 Singleton {
     id: root
@@ -26,9 +25,6 @@ Singleton {
     // ── Settings ──────────────────────────────────────────────────────────────
     property bool enabled: true
     property int  fadeDuration: 400
-
-    // ── API ───────────────────────────────────────────────────────────────────
-    function initialize(): void {}
 
     // A path as hyprland-vdm gives it, as a URL; "~" is the home directory.
     function _url(path: string): string {
@@ -39,29 +35,25 @@ Singleton {
         return "file://" + p
     }
 
-    // ── One window per screen ─────────────────────────────────────────────────
-    Variants {
-        model: Quickshell.screens
-
-        PanelWindow {
+    // ── What each screen shows ─────────────────────────────────────────────────
+    // Made by its window (EveryScreen, in shell.qml), once per screen.
+    property Component view: Component {
+        Item {
             id: win
 
-            required property var modelData
-            screen: modelData
+            required property var screen
 
-            readonly property var slot: VirtualDesktops.slots.find(s => s.connector === win.modelData.name) ?? null
+            readonly property var slot: VirtualDesktops.slots.find(s => s.connector === win.screen.name) ?? null
             readonly property string source: root.enabled && win.slot && win.slot.wallpaper
                 ? root._url(win.slot.wallpaper) : ""
 
-            WlrLayershell.namespace: "myshell:wallpaper"
-            WlrLayershell.layer: WlrLayer.Background
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            exclusiveZone: 0
-            exclusionMode: ExclusionMode.Ignore
-            anchors { top: true; bottom: true; left: true; right: true }
-            color: "black"
-            mask: Region {}
-            visible: win.source !== ""
+
+            readonly property bool shown: win.source !== ""
+
+            Rectangle {
+                anchors.fill: parent
+                color: "black"
+            }
 
             // Two images: the one shown, and the next, which fades in over it once loaded.
             property int _front: 0
