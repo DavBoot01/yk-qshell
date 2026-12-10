@@ -10,3 +10,4 @@ SignalBars        1.0 SignalBars.qml
 OfferCard         1.0 OfferCard.qml
 TransferItem      1.0 TransferItem.qml
 TransferPopups 1.0 TransferPopups.qml
+BluetoothWidget  1.0 BluetoothWidget.qml

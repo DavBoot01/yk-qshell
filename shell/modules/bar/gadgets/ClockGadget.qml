@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.themes
-import qs.widgets
 import qs.services
 import qs.containers
 import qs.modules.bar
+import qs.modules.clock
 
 // ClockGadget — the time and the date, and what came unseen; a click opens the right panel at its calendar
 // and notifications

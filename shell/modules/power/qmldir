@@ -1,0 +1,2 @@
+module qs.modules.power
+BatteryIndicator 1.0 BatteryIndicator.qml

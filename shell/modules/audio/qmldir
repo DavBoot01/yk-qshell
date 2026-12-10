@@ -8,3 +8,4 @@ AudioCardItem   1.0 AudioCardItem.qml
 VolumeSlider    1.0 VolumeSlider.qml
 MuteButton      1.0 MuteButton.qml
 LevelMeter      1.0 LevelMeter.qml
+AudioWidget      1.0 AudioWidget.qml

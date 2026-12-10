@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.services
-import qs.widgets
 import qs.modules.desktops
 import qs.containers
 

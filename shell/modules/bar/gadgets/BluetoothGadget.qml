@@ -2,10 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.widgets
 import qs.services
 import qs.containers
 import qs.modules.bar
+import qs.modules.bluetooth
 
 // BluetoothGadget — the adapter, the devices joined, a pairing asked; a click toggles the right panel on its
 // Bluetooth page

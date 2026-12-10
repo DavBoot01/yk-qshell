@@ -1,0 +1,3 @@
+module qs.modules.system
+CpuWidget        1.0 CpuWidget.qml
+RamWidget        1.0 RamWidget.qml

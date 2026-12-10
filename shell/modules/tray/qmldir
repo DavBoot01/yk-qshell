@@ -1,0 +1,3 @@
+module qs.modules.tray
+TrayBar          1.0 TrayBar.qml
+TrayIcon         1.0 TrayIcon.qml

@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.themes
-import qs.widgets
 import qs.services
 import qs.containers
 import qs.modules.bar
+import qs.modules.power
 
 // BatteryGadget — the charge, and the power profile where it is not the balanced one; a click opens the power
 // page

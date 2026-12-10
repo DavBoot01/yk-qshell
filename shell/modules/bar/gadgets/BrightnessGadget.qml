@@ -2,10 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.widgets
 import qs.services
 import qs.containers
 import qs.modules.bar
+import qs.modules.display
 
 // BrightnessGadget — the screen's light; the wheel steps it, a click opens the power page
 BarChip {
