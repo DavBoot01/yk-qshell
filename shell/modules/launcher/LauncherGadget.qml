@@ -12,7 +12,7 @@ import qs.functions
 BarChip {
     id: launcherChip
     content: Component {
-        LauncherButton {
+        IconButton {
             iconSource:  AssetUtils.pathDistroLogo(SystemInfo.distroId)
             onActivated: Launcher.toggleFavorites(launcherChip._resolvedScreen)
         }
