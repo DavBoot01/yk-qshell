@@ -9,8 +9,7 @@ import qs.containers
 // ClockGadget — the time and the date, and what came unseen; a click opens the right panel at its calendar
 // and notifications
 BarChip {
-    panelId:        "side-right"
-    panelContentId: "clock"
+    page: "clock"
     content: Component {
         Row {
             spacing: 8

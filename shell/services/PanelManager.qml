@@ -19,14 +19,11 @@ import Quickshell
 // page is told whether it is shown (`shown`).
 //
 // ── Usage from a bar chip ─────────────────────────────────────────────────────
-//   BarChip {
-//       panelId:        "center-dropdown"    // a panel with its own pages: no panelContent
-//       panelContentId: "network"
-//       …
-//   }
+//   BarChip { page: "audio" … }          a page, in whichever panel holds it (registerPages)
+//   BarChip { menu: WeatherMenu … }      a manager in the middle of the screen (CenterMenu)
 //
 // ── Usage from a keyboard shortcut / IPC ─────────────────────────────────────
-//   PanelManager.toggle("side-right", "audio", null, PanelManager.focusedScreen())
+//   PanelManager.togglePage("audio", PanelManager.focusedScreen())
 //
 // ── Panel container side ──────────────────────────────────────────────────────
 //   visible: PanelManager.activePanelId === "center-dropdown"
@@ -93,6 +90,38 @@ Singleton {
             root.close()
         else
             root.open(panelId, contentId, content, screen)
+    }
+
+    // ── Pages ─────────────────────────────────────────────────────────────────
+    // The pages the panels with pages of their own hold (SidePanelRight, CenterDropdown), page → panel, as
+    // each registers them: whoever opens a page names it alone, and never the panel.
+    property var pageOwners: ({})
+
+    function registerPages(panelId: string, pages: var): void {
+        const owners = Object.assign({}, root.pageOwners)
+        for (const page of pages)
+            owners[page] = panelId
+        root.pageOwners = owners
+    }
+
+    // The panel holding `page`; "" for none.
+    function panelOf(page: string): string {
+        return root.pageOwners[page] ?? ""
+    }
+
+    // Opens `page` in its panel, or closes it where it is shown; false for a page no panel holds.
+    function togglePage(page: string, screen: var): bool {
+        const panel = root.panelOf(page)
+        if (panel === "")
+            return false
+        root.toggle(panel, page, null, screen)
+        return true
+    }
+
+    // Whether `page` is shown in its panel. Read in a binding, it follows.
+    function isPageOpen(page: string): bool {
+        const panel = root.panelOf(page)
+        return panel !== "" && root.isOpen(panel, page)
     }
 
     // Whether `contentId` is shown in `panelId`.

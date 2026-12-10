@@ -110,7 +110,9 @@ Singleton {
     }
 
     // The scan flows, and the manager scans, only while the Wi-Fi tab is open.
-    readonly property bool _wanted: (PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "wifi")
+    // Told by the Wi-Fi page (WiFiPanel) while it is shown.
+    property bool pageShown: false
+    readonly property bool _wanted: root.pageShown
         || (NetworkSettings.managerOpen && NetworkSettings.view === "wifi")
 
     on_WantedChanged: if (root._wanted) root.scan()

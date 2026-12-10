@@ -7,8 +7,7 @@ import qs.containers
 
 // AudioGadget — the volume, the microphone, who records; a click toggles the right panel on its audio page
 BarChip {
-    panelId:        "side-right"
-    panelContentId: "audio"
+    page: "audio"
     content: Component {
         AudioWidget {
             volume:     AudioService.volume

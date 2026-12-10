@@ -12,9 +12,7 @@ import qs.containers
 // with its time, while a recording is made; the countdown before one
 BarChip {
     id: cameraChip
-    panelId:        "center-overlay"
-    panelContentId: "camera"
-    panelContent:   CameraMenu.content
+    menu: CameraMenu
     takesRightClick: true
     onRightClicked:  CameraBubble.open(cameraChip)
     Component.onCompleted:   CameraBubble.register(cameraChip)

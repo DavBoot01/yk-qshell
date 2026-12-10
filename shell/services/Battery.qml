@@ -183,7 +183,9 @@ Singleton {
     }
 
     // The power page is open: every device flows, and the profiles are asked.
-    readonly property bool _wanted: PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "power"
+    // Told by the power page (PowerPanel) while it is shown.
+    property bool pageShown: false
+    readonly property bool _wanted: root.pageShown
     on_WantedChanged: if (_wanted) _askProfiles()
 
     StreamJoin {

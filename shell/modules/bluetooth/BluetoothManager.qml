@@ -4,12 +4,22 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.containers
+import qs.services
 
 // BluetoothManager — the Bluetooth manager, in CenterOverlay ("center-overlay", contentId "bluetooth"):
 // opened from the Bluetooth page of the right panel, or with `qs ipc call bluetooth toggle`. Files to send
 // are chosen in it, with the shell's own file picker on the Plugin files.
 CenterMenu {
     id: root
+
+    // The service flows while the manager is shown.
+    Binding {
+        target: BluetoothService
+        property: "managerShown"
+        value: true
+        when: root.opened
+        restoreMode: Binding.RestoreBindingOrValue
+    }
 
     contentId: "bluetooth"
     content: Component { ManagerPanel {} }

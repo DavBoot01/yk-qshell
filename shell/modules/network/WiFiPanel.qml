@@ -5,7 +5,6 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.network
 
 // WiFiPanel — every network device with its state, then the Wi-Fi networks in range.
 //
@@ -17,6 +16,23 @@ import qs.modules.network
 // passphrase. Settings… opens the network manager.
 Item {
     id: root
+
+    // Its panel's page shown, the panel open (PageStack tells it): the service flows meanwhile.
+    property bool shown: false
+    Binding {
+        target: WiFiService
+        property: "pageShown"
+        value: true
+        when: root.shown
+        restoreMode: Binding.RestoreBindingOrValue
+    }
+    Binding {
+        target: NetworkSettings
+        property: "wifiPageShown"
+        value: true
+        when: root.shown
+        restoreMode: Binding.RestoreBindingOrValue
+    }
 
     implicitWidth:  parent ? parent.width  : 0
     implicitHeight: parent ? parent.height : 0

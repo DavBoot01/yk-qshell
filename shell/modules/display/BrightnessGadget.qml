@@ -7,8 +7,7 @@ import qs.containers
 
 // BrightnessGadget — the screen's light; the wheel steps it, a click opens the power page
 BarChip {
-    panelId:        "side-right"
-    panelContentId: "power"
+    page: "power"
     content: Component {
         BrightnessWidget {
             available: Brightness.available

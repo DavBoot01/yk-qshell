@@ -12,13 +12,12 @@ import qs.services
 // Multiple chips coexist inside the same pill, each with its own chrome.
 //
 // ── Panel trigger (optional) ──────────────────────────────────────────────────
-// Set panelId + panelContentId to make the chip open/close an overlay panel on that page when clicked;
-// panelContent too where the panel has no content of its own (the centre overlay). The chip automatically
-// highlights when its panel is the active one.
+// Set `page` to make a click open or close that page of a panel ("audio", "system"…: PanelManager knows
+// which panel holds it), or `menu` to toggle a manager (a CenterMenu: WeatherMenu…). The chip highlights
+// while what it opens is shown.
 //
 //   BarChip {
-//       panelId:        "side-right"
-//       panelContentId: "audio"
+//       page:    "audio"
 //       content: Component { AudioWidget { … } }
 //   }
 //
@@ -43,9 +42,8 @@ Item {
 
     // ── Panel trigger (optional) ──────────────────────────────────────────────
     // Leave empty/null to keep the chip non-interactive.
-    property string    panelId:        ""
-    property string    panelContentId: ""
-    property Component panelContent:   null
+    property string     page: ""
+    property CenterMenu menu: null
 
     // A right click: what the chip offers beside its panel (a bubble, a menu); emitted only where the chip
     // says it takes one.
@@ -57,9 +55,8 @@ Item {
     signal clicked()
 
     // True when this chip's panel slot is currently the active one.
-    readonly property bool panelActive: panelId !== ""
-        && PanelManager.activePanelId   === root.panelId
-        && PanelManager.activeContentId === root.panelContentId
+    readonly property bool panelActive: root.menu !== null ? root.menu.opened
+        : root.page !== "" && PanelManager.isPageOpen(root.page)
 
     // Screen of the window hosting this chip (the per-screen bar window),
     // so overlays open only on the screen where the click happened.
@@ -102,7 +99,7 @@ Item {
     // Enabled only when a PanelManager panel is wired.
     MouseArea {
         anchors.fill: parent
-        enabled:      root.panelId !== "" || root.takesClick
+        enabled:      root.page !== "" || root.menu !== null || root.takesClick
         cursorShape:  Qt.PointingHandCursor
         hoverEnabled: true
         acceptedButtons: root.takesRightClick ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
@@ -120,7 +117,10 @@ Item {
                 root.clicked()
                 return
             }
-            PanelManager.toggle(root.panelId, root.panelContentId, root.panelContent, root._resolvedScreen)
+            if (root.menu !== null)
+                root.menu.toggle(root._resolvedScreen)
+            else
+                PanelManager.togglePage(root.page, root._resolvedScreen)
         }
 
         // Subtle hover tint

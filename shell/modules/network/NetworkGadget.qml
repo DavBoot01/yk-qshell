@@ -7,8 +7,7 @@ import qs.containers
 
 // NetworkGadget — the connection and its traffic; a click opens the centre panel on its "network" page
 BarChip {
-    panelId:        "center-dropdown"
-    panelContentId: "network"
+    page: "network"
     content: Component {
         NetworkWidget {
             connected:     Network.connected

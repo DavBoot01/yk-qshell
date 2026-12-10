@@ -189,7 +189,10 @@ Singleton {
     }
 
     // The page or the manager is open: the known devices flow, and the adapter discovers.
-    readonly property bool _manager: PanelManager.activePanelId === "center-overlay" && PanelManager.activeContentId === "bluetooth"
+    // Told by the views: the manager (BluetoothManager) and the Bluetooth page (BluetoothPanel) are shown.
+    property bool managerShown: false
+    property bool pageShown: false
+    readonly property bool _manager: root.managerShown
     // The offers and transfers already told, so that each is told once.
     property var _toldOffers: ({})
     property var _toldEnded: ({})
@@ -205,8 +208,7 @@ Singleton {
         root._toldOffers = told;
     }
 
-    readonly property bool _wanted: root._manager
-        || (PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "bluetooth")
+    readonly property bool _wanted: root._manager || root.pageShown
 
     // The adapter's own name, which its alias stands for: read once the manager opens, where it is shown.
     on_ManagerChanged: if (root._manager && root.adapterName === "")

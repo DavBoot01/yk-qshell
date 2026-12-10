@@ -7,8 +7,7 @@ import qs.containers
 
 // CpuGadget — the processor's load; a click opens the centre panel on its "system" page
 BarChip {
-    panelId:        "center-dropdown"
-    panelContentId: "system"
+    page: "system"
     content: Component {
         CpuWidget {
             opacity: SystemStats.stale ? 0.4 : 1
