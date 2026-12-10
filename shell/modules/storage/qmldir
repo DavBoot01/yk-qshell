@@ -6,3 +6,4 @@ VolumeRow 1.0 VolumeRow.qml
 FormatCard 1.0 FormatCard.qml
 singleton StorageBubble 1.0 StorageBubble.qml
 StorageGadget 1.0 StorageGadget.qml
+StorageIpc 1.0 StorageIpc.qml

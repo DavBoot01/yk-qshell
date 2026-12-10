@@ -4,3 +4,4 @@ ContainersPanel 1.0 ContainersPanel.qml
 ContainerRow 1.0 ContainerRow.qml
 ImageRow 1.0 ImageRow.qml
 ContainersGadget 1.0 ContainersGadget.qml
+ContainersIpc 1.0 ContainersIpc.qml

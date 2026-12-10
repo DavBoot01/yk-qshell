@@ -2,3 +2,4 @@ module qs.modules.screen
 singleton ScreenBubble 1.0 ScreenBubble.qml
 singleton ScreenEditor 1.0 ScreenEditor.qml
 ScreenGadget 1.0 ScreenGadget.qml
+ScreenIpc 1.0 ScreenIpc.qml

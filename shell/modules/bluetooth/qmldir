@@ -13,3 +13,4 @@ TransferPopups 1.0 TransferPopups.qml
 BluetoothWidget  1.0 BluetoothWidget.qml
 BluetoothPanel    1.0 BluetoothPanel.qml
 BluetoothGadget 1.0 BluetoothGadget.qml
+BluetoothIpc 1.0 BluetoothIpc.qml

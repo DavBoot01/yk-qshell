@@ -2,3 +2,4 @@ module qs.modules.printers
 singleton PrintersMenu 1.0 PrintersMenu.qml
 PrintersPanel 1.0 PrintersPanel.qml
 PrintersGadget 1.0 PrintersGadget.qml
+PrintersIpc 1.0 PrintersIpc.qml
