@@ -8,7 +8,6 @@ import Quickshell.Io
 import qs
 import qs.themes
 import qs.services
-import qs.containers
 import qs.modules.bar
 import qs.modules.notifications
 import qs.modules.desktops
@@ -30,6 +29,7 @@ import qs.modules.display
 import qs.modules.updates
 import qs.modules.weather
 import qs.modules.printers
+import qs.main_containers
 
 ShellRoot {
     id: root

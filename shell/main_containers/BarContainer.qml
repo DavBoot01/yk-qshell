@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import qs
 import qs.themes
 import qs.services
+import qs.containers
 
 // BarContainer — the bar: three tabs hanging from the screen's edge, each with its pill.
 //

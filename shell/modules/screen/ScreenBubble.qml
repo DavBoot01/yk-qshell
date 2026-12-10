@@ -6,8 +6,8 @@ import Quickshell
 
 import qs.themes
 import qs.services
-import qs.containers
 import qs.widgets
+import qs.main_containers
 
 // ScreenBubble — a still or a recording of the screen, in a speech bubble (BubblePanel) whose tip points at
 // the bar's screen chip: opened by a click on it, or `qs ipc call screen bubble`.
