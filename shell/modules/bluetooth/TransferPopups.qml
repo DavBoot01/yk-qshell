@@ -163,7 +163,7 @@ PanelWindow {
                 color: Theme.bar.background
                 border.width: card._offer ? 1.5 : 1
                 border.color: card._offer ? Theme.widget.colorWarn
-                            : card._failed ? Theme.colors.critical : Theme.surface.rimColor
+                            : card._failed ? Theme.widget.colorCritical : Theme.surface.rimColor
             }
 
             HoverHandler { id: cardHover }
@@ -183,7 +183,7 @@ PanelWindow {
                     width: 32
                     text: card._failed ? "󰀦" : card._in ? "󰁅" : "󰁝"
                     color: card._offer ? Theme.widget.colorWarn
-                         : card._failed ? Theme.colors.critical : Theme.widget.colorOk
+                         : card._failed ? Theme.widget.colorCritical : Theme.widget.colorOk
                     font.family: Theme.widget.fontFamily
                     font.pixelSize: 22
                     horizontalAlignment: Text.AlignHCenter

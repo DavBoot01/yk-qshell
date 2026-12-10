@@ -1,0 +1,26 @@
+{
+    "name": "Catppuccin Latte",
+    "about": "Catppuccin's light flavour, warm, soft tones for bright places: white tabs and panels, dark text, a violet accent, the chips filled.",
+    "palette": {
+        "base":     "#eff1f5",
+        "surface":  "#ccd0da",
+        "text":     "#4c4f69",
+        "textDim":  "#7c7f93",
+        "primary":  "#8839ef",
+        "outline":  "#acb0be",
+        "shade":    "#4c4f69",
+        "ok":       "#40a02b",
+        "warn":     "#df8e1d",
+        "critical": "#d20f39"
+    },
+    "opacity": {
+        "bar":   0.85,
+        "panel": 0.95
+    },
+    "set": {
+        "bar.chip.filled":      true,
+        "widget.fontSize":      13,
+        "widget.fontSizeSmall": 11,
+        "widget.fontSizeLarge": 15
+    }
+}

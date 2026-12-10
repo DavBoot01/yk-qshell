@@ -1,69 +1,80 @@
-pragma ComponentBehavior: Bound
 import QtQuick
 
-// ThemeBase — the contract every theme must implement.
+// ThemeBase — a theme: its palette, and the typed groups every component reads (Theme.bar.pill.radius,
+// Theme.widget.textColor…), their colours derived from the palette here.
 //
-// Extend this type in a new Theme.qml under themes/<name>/,
-// overriding only the property groups you need to change.
+// A theme is not written in QML: it is a JSON file (see Theme), from which Theme builds a ThemeBase,
+// sets the palette's roles and then every value its "set" names, by path:
 //
-// Every group is a typed object (themes/Theme*.qml) instantiated here with
-// its defaults. A derived theme overrides INDIVIDUAL values with grouped
-// property syntax — everything it does not mention is inherited:
+//   { "palette": { "primary": "#8839ef" }, "set": { "bar.chip.filled": true } }
 //
-//   ThemeBase {
-//       colors.primary:        "#8839ef"
-//       bar.pill.borderColor:  "#8839ef"
-//   }
-//
-// Third-party theme quickstart:
-//   1. Create  themes/<my-theme>/Theme.qml  extending ThemeBase
-//   2. Add     themes/<my-theme>/qmldir     registering the type
-//   3. In      themes/Theme.qml             import the new dir and swap activeTheme
+// So a colour follows the palette unless the theme gives that very value.
 QtObject {
+    id: theme
+
+    // ── Palette ───────────────────────────────────────────────────────────────
+    property ThemePalette palette: ThemePalette {}
+    // A colour of the palette at the opacity given.
+    function tint(c: color, a: real): color { return Qt.rgba(c.r, c.g, c.b, a) }
 
     // ── Colors ────────────────────────────────────────────────────────────────
-    property ThemeColors colors: ThemeColors {}
-
+    property ThemeColors colors: ThemeColors {
+        background: theme.palette.base
+        surface:    theme.palette.surface
+        primary:    theme.palette.primary
+        outline:    theme.palette.outline
+    }
     // ── Corner radii ──────────────────────────────────────────────────────────
     property ThemeRounding rounding: ThemeRounding {}
-
     // ── Bar ───────────────────────────────────────────────────────────────────
-    property ThemeBar bar: ThemeBar {}
-
+    property ThemeBar bar: ThemeBar {
+        background: theme.tint(theme.palette.base, theme.palette.barOpacity)
+        pill.background:  theme.tint(theme.palette.base, 0.70)
+        pill.borderColor: theme.palette.primary
+        chip.background:  theme.tint(theme.palette.base, 0.80)
+        chip.borderColor: theme.palette.primary
+    }
     // ── Center dropdown ───────────────────────────────────────────────────────
     // Overlay panel that slides below the center pill.
-    // Defaults mirror the bar's tabs so the dropdown looks like a natural
-    // extension of the bar.  Override any property independently per theme.
-    property ThemeCenterDropdown centerDropdown: ThemeCenterDropdown {}
-
+    property ThemeCenterDropdown centerDropdown: ThemeCenterDropdown {
+        background: theme.tint(theme.palette.base, theme.palette.panelOpacity)
+    }
     // ── Side panel ────────────────────────────────────────────────────────────
     // Right (and future left) slide-in panel.
-    property ThemeSidePanel sidePanel: ThemeSidePanel {}
-
+    property ThemeSidePanel sidePanel: ThemeSidePanel {
+        background: theme.tint(theme.palette.base, theme.palette.panelOpacity)
+        dimColor:   theme.palette.shade
+    }
     // ── Speech bubble ─────────────────────────────────────────────────────────
     // A small panel whose tip points at what it edits (BubblePanel).
-    property ThemeBubble bubble: ThemeBubble {}
-
+    property ThemeBubble bubble: ThemeBubble {
+        background: theme.tint(theme.palette.base, theme.palette.panelOpacity)
+    }
     // ── Launcher ──────────────────────────────────────────────────────────────
     // The application launcher, a panel in the middle of the screen.
-    property ThemeLauncher launcher: ThemeLauncher {}
-
+    property ThemeLauncher launcher: ThemeLauncher {
+        background:       theme.tint(theme.palette.base, theme.palette.panelOpacity)
+        dimColor:         theme.palette.shade
+        searchBackground: theme.tint(theme.palette.text, 0.06)
+    }
     // ── Surface relief ────────────────────────────────────────────────────────
     // Rim and sheen of the bar's tabs and the panels (flat by default).
     property ThemeSurface surface: ThemeSurface {}
-
     // ── Layout sizes ──────────────────────────────────────────────────────────
     property ThemeSizes sizes: ThemeSizes {}
-
     // ── Animation ─────────────────────────────────────────────────────────────
     property ThemeAnimation animation: ThemeAnimation {}
-
-    // ── Typography ────────────────────────────────────────────────────────────
-    property ThemeFont font: ThemeFont {}
-
     // ── Widget content ────────────────────────────────────────────────────────
-    // Visual properties for the content rendered inside bar chips and panels.
-    // All widgets read exclusively from this group, so the complete widget
-    // appearance can be overridden in one place per theme.
-    property ThemeWidget widget: ThemeWidget {}
+    // What is drawn inside the bar's chips and the panels: text, fills, state colours.
+    property ThemeWidget widget: ThemeWidget {
+        textColor:        theme.palette.text
+        textColorDim:     theme.palette.textDim
+        iconColor:        theme.palette.text
+        subtleBackground: theme.tint(theme.palette.text, 0.04)
+        hoverBackground:  theme.tint(theme.palette.text, 0.06)
+        activeBackground: theme.palette.selection
+        colorOk:          theme.palette.ok
+        colorWarn:        theme.palette.warn
+        colorCritical:    theme.palette.critical
+    }
 }

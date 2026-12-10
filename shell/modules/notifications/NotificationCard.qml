@@ -67,7 +67,7 @@ Item {
         color: card.popup ? Theme.bar.background
              : card.hovered ? Theme.widget.hoverBackground : Theme.widget.subtleBackground
         border.width: card.critical ? 1.5 : (card.popup ? 1 : 0)
-        border.color: card.critical ? Theme.colors.critical : Theme.surface.rimColor
+        border.color: card.critical ? Theme.widget.colorCritical : Theme.surface.rimColor
         Behavior on color { ColorAnimation { duration: 120 } }
     }
 
@@ -103,7 +103,7 @@ Item {
                 anchors.centerIn: parent
                 visible: !icon.visible
                 text: card.critical ? "󰀦" : "󰂚"
-                color: card.critical ? Theme.colors.critical : Theme.colors.primary
+                color: card.critical ? Theme.widget.colorCritical : Theme.colors.primary
                 font.family: Theme.widget.fontFamily
                 font.pixelSize: 22
             }

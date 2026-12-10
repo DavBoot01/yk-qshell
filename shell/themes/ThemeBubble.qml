@@ -1,14 +1,14 @@
 import QtQuick
 
 // Typed theme group — see ThemeBase for how groups compose.
-// Override single values from a theme with grouped syntax, e.g. `bubble.radius: 8`.
+// A theme's "set" gives any value here by its path, e.g. `"bubble.radius": 8`.
 //
 // The speech bubble (BubblePanel): a small panel that comes out of the thing
 // it edits, its tip pointing at it. It wears the surface relief
 // (Theme.surface) like the other panels.
 QtObject {
     // Fill — mirrors the panels'
-    property color background: Qt.rgba(0.12, 0.12, 0.18, 0.92)
+    property color background
     property real  radius:     12
     // Room between the bubble's edge and its content
     property real  padding:    12

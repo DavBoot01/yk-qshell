@@ -1,15 +1,15 @@
 import QtQuick
 
 // Typed theme group — see ThemeBase for how groups compose.
-// Override single values from a theme with grouped syntax, e.g. `bar.pill.filled: true`.
+// A theme's "set" gives any value here by its path, e.g. `"bar.pill.filled": true`.
 //
 // A pill holds a zone's gadgets inside its tab: a layout first, with no chrome of its own unless `filled`.
 QtObject {
     // ── Look ──────────────────────────────────────────────────────────
     // false: no fill, no border, the gadgets only; true: `background` with a `borderColor` border.
     property bool  filled:      false
-    property color background:  Qt.rgba(0.08, 0.04, 0.01, 0.60)
-    property color borderColor: "#fe8019"
+    property color background
+    property color borderColor
     property real  borderWidth: 1
     property real  radius:      14
 

@@ -165,6 +165,28 @@ hl.bind("SUPER + SUPER_L",
     { release = true })
 ```
 
+### Themes
+
+A theme is a JSON file: those that come with the shell are in `shell/themes/` (`base`, `catppuccin-latte`), a
+user's own in `~/.config/yk-qshell/themes/`, where one of the same name takes the shell's place. It gives a
+palette of roles — `base` (the surfaces), `surface`, `text`, `textDim`, `primary`, `outline`, `shade`, `ok`,
+`warn`, `critical`, `selection` — and the opacity of the bar and of the panels; every colour of the shell
+follows from them. Anything else, by its path in `Theme`, goes in `set`:
+
+```json
+{
+    "name": "My theme",
+    "palette": { "base": "#1e1e2e", "text": "#cdd6f4", "primary": "#cba6f7" },
+    "opacity": { "bar": 0.85, "panel": 0.95 },
+    "set":     { "bar.chip.filled": true, "rounding.card": 10 }
+}
+```
+
+What it leaves out is the base theme's; a role or a path it gets wrong is told in the log. A theme is
+applied as soon as its file is saved. `qs ipc call theme set <name>` chooses one, kept in
+`~/.config/yk-qshell/theme.json`; `qs ipc call theme list` lists them. The full contract is
+`shell/themes/Theme.qml` and the groups beside it.
+
 ### Blur
 
 The bar and the panels are translucent black; the blur behind them is Hyprland's, asked for by a layer rule
