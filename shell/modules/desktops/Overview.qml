@@ -162,7 +162,7 @@ Singleton {
         // ── Dim; a click outside the panel closes ─────────────────────────────
         Rectangle {
             anchors.fill: parent
-            color: "#000000"
+            color: Theme.launcher.dimColor
             opacity: root._open ? 0.35 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.animation.duration } }
 

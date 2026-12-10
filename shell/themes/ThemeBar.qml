@@ -1,7 +1,7 @@
 import QtQuick
 
 // Typed theme group — see ThemeBase for how groups compose.
-// Override single values from a theme with grouped syntax, e.g. `bar.background: "#fff"`.
+// A theme's "set" gives any value here by its path, e.g. `"bar.tabRadius": 10`.
 //
 // The bar is three tabs hanging from the screen's edge, one behind each pill (left, centre, right), each
 // flaring into the edge with concave corners; between them the screen shows through. The space of the bar
@@ -10,7 +10,7 @@ import QtQuick
 QtObject {
     // ── Tabs ──────────────────────────────────────────────────────────────
     // Their fill; the panels grown from them take it too.
-    property color background: Qt.rgba(0.12, 0.12, 0.18, 0.85)
+    property color background
     // Convex radius of a tab's two free corners.
     property real  tabRadius:     14
     // Radius of the concave corners where a tab meets the edge.

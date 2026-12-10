@@ -24,7 +24,11 @@ ln -s "$root/shell" "$work/qs"
 cd "$work/qs"
 
 files=("$@")
-[[ ${#files[@]} -gt 0 ]] || mapfile -t files < <(git ls-files --cached --others --exclude-standard '*.qml')
+if [[ ${#files[@]} -eq 0 ]]; then
+    # What git tracks and what it does not yet, less what is deleted and not yet committed.
+    mapfile -t files < <(git ls-files --cached --others --exclude-standard '*.qml' |
+        while read -r f; do [[ -f "$f" ]] && echo "$f"; done)
+fi
 
 args=(-I "$work")
 IFS=: read -ra paths <<< "$imports"

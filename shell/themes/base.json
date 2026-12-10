@@ -1,0 +1,25 @@
+{
+    "name": "Base",
+    "about": "Translucent black, light orange for what is selected, white text, on the bar and on every panel alike. Hyprland blurs the layers behind it (see the README): keep the opacities above the blur rule's ignore_alpha (0.45) and the dim below it.",
+    "palette": {
+        "base":      "#000000",
+        "surface":   "#262626",
+        "text":      "#ffffff",
+        "textDim":   "#b2ffffff",
+        "primary":   "#ffb870",
+        "outline":   "#4d4d4d",
+        "shade":     "#000000",
+        "ok":        "#a6e3a1",
+        "warn":      "#f9e2af",
+        "critical":  "#f38ba8",
+        "selection": "#73ffb870"
+    },
+    "opacity": {
+        "bar":   0.72,
+        "panel": 0.72
+    },
+    "set": {
+        "surface.rimColor": "#24ffffff",
+        "surface.sheen":    0.10
+    }
+}

@@ -517,7 +517,7 @@ Singleton {
                     text: layoutSection.result
                     wrapMode: Text.Wrap
                     elide: Text.ElideNone
-                    color: layoutSection.failed ? Theme.colors.critical : Theme.widget.textColorDim
+                    color: layoutSection.failed ? Theme.widget.colorCritical : Theme.widget.textColorDim
                 }
 
                 function copy(): void {

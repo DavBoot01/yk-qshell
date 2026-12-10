@@ -87,7 +87,9 @@ ShellRoot {
         //   qs ipc call theme list
         IpcHandler {
             target: "theme"
-            function set(name: string): void { Theme.themeName = name }
+            function set(name: string): string {
+                return Theme.select(name) ? "" : `no theme "${name}": ${Theme.names.join(", ")}`
+            }
             function list(): string { return Theme.names.join("\n") }
         }
 
