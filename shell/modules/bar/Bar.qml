@@ -4,9 +4,9 @@ import QtQuick
 import Quickshell.Io
 
 import qs.services
-import qs.containers
 import qs.modules.launcher
 import qs.modules.bar.gadgets
+import qs.main_containers
 
 // Bar — what the bar shows: its gadgets, by zone, and its IPC. The windows, the tabs and the pills are
 // BarContainer's, in containers/.

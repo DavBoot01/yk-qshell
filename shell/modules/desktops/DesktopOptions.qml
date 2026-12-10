@@ -6,7 +6,7 @@ import Quickshell
 
 import qs.themes
 import qs.services
-import qs.containers
+import qs.main_containers
 
 // DesktopOptions — the options of one virtual desktop, in a speech bubble
 // (BubblePanel) whose tip points at the desktop's square in the bar.

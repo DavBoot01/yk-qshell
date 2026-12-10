@@ -6,7 +6,7 @@ import Quickshell
 
 import qs.themes
 import qs.services
-import qs.containers
+import qs.main_containers
 
 // BarOverflow — the gadgets a zone of the bar has no room for, or put there (mode `menu`), in a speech
 // bubble whose tip points at the zone's "…" chip. Each is the gadget itself, with its name: a click on it
