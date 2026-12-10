@@ -21,6 +21,9 @@ import qs.widgets
 // empties a search, then closes.
 FocusScope {
     id: root
+
+    // Done here (a choice made, an action that leaves): whoever shows it closes it.
+    signal done()
     focus: true
 
     readonly property real preferredWidth: 860
@@ -65,7 +68,7 @@ FocusScope {
         else if (event.key === Qt.Key_Backtab) HealthMenu.view = tabs.turned(-1)
         else if ((event.key === Qt.Key_1 || event.key === Qt.Key_2) && event.modifiers & Qt.AltModifier)
             HealthMenu.view = root._views[event.key - Qt.Key_1].id
-        else if (event.key === Qt.Key_Escape) PanelManager.close()
+        else if (event.key === Qt.Key_Escape) root.done()
         else return
         event.accepted = true
     }

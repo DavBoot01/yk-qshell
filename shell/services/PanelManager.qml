@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 
 // PanelManager — central routing layer for overlay panels.
 //
@@ -15,21 +14,19 @@ import Quickshell.Hyprland
 //   same panelId, different contentId → switch content (panel stays open)
 //   different panelId → close current, open new
 //
-// ── Usage from a widget ───────────────────────────────────────────────────────
+// Its callers are the main containers and the containers (BarChip, CenterMenu, BubbleMenu, PageStack,
+// Carousel), never a module: a module's view that is done emits done(), and whoever shows it closes it; a
+// page is told whether it is shown (`shown`).
+//
+// ── Usage from a bar chip ─────────────────────────────────────────────────────
 //   BarChip {
-//       panelId:        "center-dropdown"
+//       panelId:        "center-dropdown"    // a panel with its own pages: no panelContent
 //       panelContentId: "network"
-//       panelContent:   Component { NetworkDetailPanel {} }
 //       …
 //   }
 //
 // ── Usage from a keyboard shortcut / IPC ─────────────────────────────────────
-//   property Component _netContent: Component { NetworkDetailPanel {} }
-//   IpcHandler {
-//       function toggleNetwork(): void {
-//           PanelManager.toggle("center-dropdown", "network", _netContent)
-//       }
-//   }
+//   PanelManager.toggle("side-right", "audio", null, PanelManager.focusedScreen())
 //
 // ── Panel container side ──────────────────────────────────────────────────────
 //   visible: PanelManager.activePanelId === "center-dropdown"
@@ -103,10 +100,8 @@ Singleton {
         return root.activePanelId === panelId && root.activeContentId === contentId
     }
 
-    // The screen of the monitor Hyprland has focused; the first screen without one; null with none.
-    // Read in a binding, it follows the focus.
+    // The screen of the monitor Hyprland has focused (Screens.focused()), for the panels' callers.
     function focusedScreen(): var {
-        return Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
-            ?? Quickshell.screens[0] ?? null
+        return Screens.focused()
     }
 }

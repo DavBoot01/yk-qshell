@@ -26,6 +26,9 @@ import qs.modules.files
 // the devices flow, and the Wi-Fi view scans. Tab and Shift+Tab, or 1 to 6, turn the view; Esc closes.
 FocusScope {
     id: root
+
+    // Done here (a choice made, an action that leaves): whoever shows it closes it.
+    signal done()
     focus: true
 
     readonly property real preferredWidth: 700
@@ -52,7 +55,7 @@ FocusScope {
         else if (event.key === Qt.Key_Backtab) root._turn(-1)
         else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_6 && !(event.modifiers & Qt.ControlModifier))
             NetworkSettings.view = root._views[event.key - Qt.Key_1].id
-        else if (event.key === Qt.Key_Escape) PanelManager.close()
+        else if (event.key === Qt.Key_Escape) root.done()
         else return
         event.accepted = true
     }

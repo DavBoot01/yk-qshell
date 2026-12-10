@@ -21,6 +21,9 @@ import qs.services
 // launcher's menu too.
 FocusScope {
     id: root
+
+    // Done here (a choice made, an action that leaves): whoever shows it closes it.
+    signal done()
     focus: true
 
     readonly property int _columns: Math.max(1, Theme.launcher.favoritesColumns)
@@ -36,7 +39,7 @@ FocusScope {
 
     function _start(entry): void {
         AppLauncher.run(entry)
-        PanelManager.close()
+        root.done()
     }
 
     Keys.onPressed: event => {
@@ -69,7 +72,7 @@ FocusScope {
             break
         case Qt.Key_Escape:
             if (menu.opened) menu.close()
-            else PanelManager.close()
+            else root.done()
             break
         default:
             return

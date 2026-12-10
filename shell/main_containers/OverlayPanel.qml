@@ -264,5 +264,11 @@ PanelWindow {
             focus:           true
             sourceComponent: win._content
         }
+        // A content that is done (a choice made, an action that leaves) closes the panel.
+        Connections {
+            target: contentLoader.item
+            ignoreUnknownSignals: true
+            function onDone(): void { PanelManager.close() }
+        }
     }
 }

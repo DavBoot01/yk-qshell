@@ -23,6 +23,9 @@ import qs.widgets
 // Esc closes.
 FocusScope {
     id: root
+
+    // Done here (a choice made, an action that leaves): whoever shows it closes it.
+    signal done()
     focus: true
 
     readonly property real preferredWidth: 720
@@ -62,7 +65,7 @@ FocusScope {
         if (event.key === Qt.Key_Tab) StorageMenu.view = tabs.turned(1)
         else if (event.key === Qt.Key_Backtab) StorageMenu.view = tabs.turned(-1)
         else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_3) StorageMenu.view = root._views[event.key - Qt.Key_1].id
-        else if (event.key === Qt.Key_Escape) PanelManager.close()
+        else if (event.key === Qt.Key_Escape) root.done()
         else return
         event.accepted = true
     }

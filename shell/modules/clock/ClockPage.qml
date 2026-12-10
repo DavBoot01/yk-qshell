@@ -35,6 +35,9 @@ import qs.modules.weather
 Item {
     id: root
 
+    // Its panel's page shown, the panel open (PageStack tells it).
+    property bool shown: false
+
     readonly property real preferredHeight: layout.implicitHeight + 16
 
     // ── Today ─────────────────────────────────────────────────────────────────
@@ -555,6 +558,7 @@ Item {
         // ── Notifications ────────────────────────────────────────────────────
         NotificationList {
             width: parent.width
+            shown: root.shown
         }
     }
 }

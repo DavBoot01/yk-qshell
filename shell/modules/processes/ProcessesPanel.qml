@@ -25,6 +25,9 @@ import qs.widgets
 // flows and the list is read again every two seconds. Typing searches; Esc empties the search, then closes.
 FocusScope {
     id: root
+
+    // Done here (a choice made, an action that leaves): whoever shows it closes it.
+    signal done()
     focus: true
 
     readonly property real preferredWidth: 1180
@@ -72,7 +75,7 @@ FocusScope {
 
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Escape) {
-            PanelManager.close()
+            root.done()
             event.accepted = true
         }
     }

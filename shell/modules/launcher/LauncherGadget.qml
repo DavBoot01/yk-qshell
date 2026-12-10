@@ -14,7 +14,7 @@ BarChip {
     content: Component {
         LauncherButton {
             iconSource:  AssetUtils.pathDistroLogo(SystemInfo.distroId)
-            onActivated: Launcher.toggle(launcherChip._resolvedScreen)
+            onActivated: Launcher.toggleFavorites(launcherChip._resolvedScreen)
         }
     }
 }

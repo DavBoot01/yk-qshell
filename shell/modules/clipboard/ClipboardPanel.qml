@@ -19,6 +19,9 @@ import qs.widgets
 // from ClipboardService, from the Plugin clipboard.
 FocusScope {
     id: root
+
+    // Done here (a choice made, an action that leaves): whoever shows it closes it.
+    signal done()
     focus: true
 
     readonly property real preferredWidth: 880
@@ -47,7 +50,7 @@ FocusScope {
     function _copy(e: var): void {
         if (!e) return
         ClipboardService.copy(e.id)
-        PanelManager.close()
+        root.done()
     }
 
     function _ago(at: real): string {
@@ -108,7 +111,7 @@ FocusScope {
                     if (!ctrl) return
                     if (root.current) ClipboardService.pin(root.current.id, !root.current.pinned)
                     break
-                case Qt.Key_Escape: PanelManager.close(); break
+                case Qt.Key_Escape: root.done(); break
                 default: return
                 }
                 event.accepted = true

@@ -59,12 +59,12 @@ BarContainer {
     IpcHandler {
         target: "launcher"
 
-        function toggle(): void { Launcher.toggle(Launcher.focusedScreen()) }
+        function toggle(): void { Launcher.toggleFavorites(Launcher.focusedScreen()) }
         function open(): void { Launcher.showFavorites(Launcher.focusedScreen()) }
         function all(): void { Launcher.toggleAll(Launcher.focusedScreen()) }
         // Every application, the field holding `text`: "=" the calculator, ":" emoji, "/" files, ">" actions
         function query(text: string): void { Launcher.showAll(text, Launcher.focusedScreen()) }
-        function close(): void { PanelManager.close() }
+        function close(): void { Launcher.close() }
     }
 
     IpcHandler {

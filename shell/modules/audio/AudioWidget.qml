@@ -15,8 +15,7 @@ import qs.themes
 // fine scrolling is gathered into whole notches. A middle click over it emits
 // muteToggled(): the parent toggles the output's mute.
 //
-// Bind to a BarChip and toggle the right panel via PanelManager
-// (handled by the BarChip / Bar.qml, not here).
+// Held by AudioGadget's BarChip, which opens the side panel on its audio page.
 Item {
     id: root
 
