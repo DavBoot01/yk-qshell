@@ -12,3 +12,4 @@ TabDrawer          1.0 TabDrawer.qml
 PageTabs           1.0 PageTabs.qml
 SideDock           1.0 SideDock.qml
 BubblePanel        1.0 BubblePanel.qml
+CenterMenu         1.0 CenterMenu.qml
