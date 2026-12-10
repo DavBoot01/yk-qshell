@@ -45,7 +45,7 @@ Item {
 
     // The centre tab shows the pages while the panel grows from it (Theme
     // centerDropdown.morph): the dots would say the same twice.
-    readonly property bool _dots: !(Theme.bar.shape === "tabs" && Theme.centerDropdown.morph)
+    readonly property bool _dots: !Theme.centerDropdown.morph
 
     function _indexOf(contentId: string): int {
         const i = root.pages.findIndex(p => p.id === contentId)

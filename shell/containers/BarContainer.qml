@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 
@@ -9,16 +8,11 @@ import qs
 import qs.themes
 import qs.services
 
-// BarContainer — full-width bar with three inner pills.
+// BarContainer — the bar: three tabs hanging from the screen's edge, each with its pill.
 //
-// One PanelWindow per screen spans the full edge.
-// Inside: a strip Rectangle (barStrip) containing three pill-shaped Rectangles
-// (left / center / right).
-//
-// ── Shape ─────────────────────────────────────────────────────────────────────
-// Theme.bar.shape "strip" paints barStrip itself; "tabs" (default) leaves it
-// transparent and paints one BarTab behind each pill, bound to the pill's
-// geometry so it follows the pill's width animation.
+// One PanelWindow per screen spans the full edge. Inside, the strip (barStrip) is the bar's band: it paints
+// nothing itself, and holds the three pills (left / center / right) and one BarTab behind each, bound to
+// its pill's geometry so it follows the pill's width animation.
 //
 // ── Auto-hide ─────────────────────────────────────────────────────────────────
 // Controlled by Theme.bar.autoHide.enabled (default: false = always visible).
@@ -31,7 +25,7 @@ import qs.services
 // The input mask (_maskTarget) always exposes at least hoverRegionHeight pixels
 // at the top of the window so hover events reach the window even when hidden.
 //
-// ── Panels grown from the tabs (shape "tabs", top bar) ─────────────────────
+// ── Panels grown from the tabs (top bar) ────────────────────────────────────
 // The centre tab grows the centre panel out of itself, as a drawer (TabDrawer,
 // Theme.centerDropdown.morph): the pill's chips rise out of the tab while it
 // widens along the bar — as far as the side tabs let it; the panel's page tabs
@@ -58,13 +52,9 @@ Scope {
     // "top" | "bottom"
     property string position: "top"
 
-    // Tabs hang from the edge, so they never float.
-    readonly property bool _tabs:     Theme.bar.shape === "tabs"
-    readonly property bool _floating: Theme.bar.floating && !root._tabs
-
     // Side pills' distance from the screen's sides: room for a side tab's
     // margin, flare and padding when the tabs stand off the corners.
-    readonly property real _sideMargin: root._tabs && !Theme.bar.tabFlushEdges
+    readonly property real _sideMargin: !Theme.bar.tabFlushEdges
         ? Theme.bar.tabEdgeMargin + Theme.bar.tabFlare + Theme.bar.tabPadding
         : Theme.bar.horizontalMargin
 
@@ -76,12 +66,6 @@ Scope {
     // The centre panel's pages, shown in the centre tab while it is open:
     // [{ id, icon, label }]; `id` is the PanelManager content id.
     property var centerTabs: []
-
-    // Per-pill style overrides — forwarded to each BarPill instance.
-    // Defaults to Theme.bar.pill.defaultStyle; override per-pill in Bar.qml.
-    property string leftStyle:   Theme.bar.pill.defaultStyle
-    property string centerStyle: Theme.bar.pill.defaultStyle
-    property string rightStyle:  Theme.bar.pill.defaultStyle
 
     // A right click on the strip where no chip is: the bar's settings (Bar.qml), on that screen.
     signal stripRightClicked(var screen)
@@ -129,19 +113,14 @@ Scope {
 
             // Reserved screen edge height (strut) when the bar is shown.
             readonly property real _reservedHeight: Theme.sizes.barHeight
-                + (root._floating ? Theme.bar.floatingMargin * 2 : 0)
 
             // Window: the strip, and room for its shadow; with a panel grown
             // from a tab, the whole screen, so the panel fits — the input mask
             // keeps to what shows.
-            readonly property bool _morphTop: root._tabs && root.position === "top"
+            readonly property bool _morphTop: root.position === "top"
             implicitHeight: barWindow._morphTop && (Theme.centerDropdown.morph || Theme.sidePanel.morph)
                 ? barWindow._screenHeight
                 : _reservedHeight
-                  + (root._floating && Theme.bar.stripShadowEnabled
-                     ? Theme.bar.stripShadowRadius
-                       + Math.max(Theme.bar.stripShadowOffsetY, 0)
-                     : 0)
 
             // Exclusive zone: reserve screen space only while strip is visible.
             exclusiveZone: barWindow._mustShow ? barWindow._reservedHeight : 0
@@ -314,44 +293,20 @@ Scope {
             }
 
             // ── Strip ─────────────────────────────────────────────────────────
-            Rectangle {
+            Item {
                 id: barStrip
 
-                // Floating: strip is inset from window edges; otherwise flush.
-                x: root._floating ? Theme.bar.floatingMargin : 0
-                width: parent.width - (root._floating ? Theme.bar.floatingMargin * 2 : 0)
+                width: parent.width
                 height: Theme.sizes.barHeight
 
-                // y animates between _shownY (visible) and _hiddenY (off-screen above).
-                readonly property real _shownY:  root._floating
-                    ? Theme.bar.floatingMargin : 0
-                readonly property real _hiddenY: -(barStrip.height
-                    + (root._floating ? Theme.bar.floatingMargin : 0))
-
-                y: barWindow._mustShow ? barStrip._shownY : barStrip._hiddenY
+                // Shown at the edge; hidden, slid off it.
+                y: barWindow._mustShow ? 0 : -barStrip.height
 
                 Behavior on y {
                     NumberAnimation {
                         duration:    Theme.animation.duration
                         easing.type: Easing.OutCubic
                     }
-                }
-
-                color: root._tabs ? "transparent" : Theme.bar.stripBackground
-
-                topLeftRadius:     Theme.bar.stripRadiusTopLeft
-                topRightRadius:    Theme.bar.stripRadiusTopRight
-                bottomLeftRadius:  Theme.bar.stripRadiusBottomLeft
-                bottomRightRadius: Theme.bar.stripRadiusBottomRight
-
-                // Strip drop shadow via MultiEffect
-                layer.enabled: Theme.bar.stripShadowEnabled && !root._tabs
-                layer.effect: MultiEffect {
-                    shadowEnabled:          Theme.bar.stripShadowEnabled
-                    shadowColor:            Theme.bar.stripShadowColor
-                    shadowBlur:             Math.min(Theme.bar.stripShadowRadius / 64.0, 1.0)
-                    shadowHorizontalOffset: Theme.bar.stripShadowOffsetX
-                    shadowVerticalOffset:   Theme.bar.stripShadowOffsetY
                 }
 
                 // ── Strip-level dismiss ───────────────────────────────────────
@@ -370,16 +325,15 @@ Scope {
                     }
                 }
 
-                // ── Tabs (shape "tabs") ───────────────────────────────────────
+                // ── Tabs ──────────────────────────────────────────────────────
                 // Behind the pills; each spans its pill plus padding plus flares.
                 BarTab {
                     readonly property bool _flush: Theme.bar.tabFlushEdges
-                    visible:    root._tabs
                     x:          _flush ? 0 : leftPill.x - Theme.bar.tabPadding - flare
                     width:      leftPill.x + leftPill.width + Theme.bar.tabPadding + flare - x
                     height:     parent.height
                     flareLeft:  !_flush
-                    fillColor:  Theme.bar.tabBackground
+                    fillColor:  Theme.bar.background
                     radius:     Theme.bar.tabRadius
                     flare:      Theme.bar.tabFlare
                     sheen:      Theme.surface.sheen
@@ -388,7 +342,6 @@ Scope {
                     mirrored:   root.position === "bottom"
                 }
                 BarTab {
-                    visible:    root._tabs
                     x:          barWindow._cx - barWindow._cBody / 2 - flare
                     width:      barWindow._cBody + flare * 2
                     bodyHeight: parent.height
@@ -399,7 +352,7 @@ Scope {
                     dropRadius:    radius + (Theme.centerDropdown.bottomLeftRadius - radius) * centerDrawer.drop
                     dropTopRadius: radius
                     dropFillet:    flare
-                    fillColor: Theme.bar.tabBackground
+                    fillColor: Theme.bar.background
                     radius:    Theme.bar.tabRadius
                     flare:     Theme.bar.tabFlare
                     sheen:     Theme.surface.sheen
@@ -409,12 +362,12 @@ Scope {
                 }
                 BarTab {
                     readonly property bool _flush: Theme.bar.tabFlushEdges
-                    visible:    root._tabs && !rightDrawer.shown
+                    visible:    !rightDrawer.shown
                     x:          barWindow._rLeft - flare
                     width:      (_flush ? parent.width : barWindow._rRight + flare) - x
                     height:     parent.height
                     flareRight: !_flush
-                    fillColor:  Theme.bar.tabBackground
+                    fillColor:  Theme.bar.background
                     radius:     Theme.bar.tabRadius
                     flare:      Theme.bar.tabFlare
                     sheen:      Theme.surface.sheen
@@ -431,7 +384,7 @@ Scope {
                     readonly property real _flaresOut: Math.min(1, barWindow._rCorners * 2)
                     readonly property real _cornersIn: Math.max(0, barWindow._rCorners * 2 - 1)
 
-                    visible: root._tabs && rightDrawer.shown
+                    visible: rightDrawer.shown
                     width:   parent.width
                     height:  parent.height + barWindow._rNowHeight
 
@@ -448,7 +401,7 @@ Scope {
                                   + (Theme.sidePanel.cornerRadius - Theme.bar.tabRadius) * barWindow._rGrow
                     fillet:      Theme.bar.tabFlare
 
-                    fillColor: Theme.bar.tabBackground
+                    fillColor: Theme.bar.background
                     sheen:     Theme.surface.sheen
                     rimColor:  Theme.surface.rimColor
                     rimWidth:  Theme.surface.rimWidth
@@ -505,16 +458,14 @@ Scope {
                     }
                 }
 
-                // ── Left pill ─────────────────────────────────────────────────
                 // ── Room for the side pills ───────────────────────────────────
                 // Each side has half the strip, less the centre pill's half, its margin to the screen's side,
                 // and the gap a tab's padding and flares take on either side of the centre's.
-                readonly property real _sideGap: root._tabs
-                    ? Theme.bar.tabPadding * 2 + Theme.bar.tabFlare * 2 + 8
-                    : Theme.bar.horizontalMargin + 8
+                readonly property real _sideGap: Theme.bar.tabPadding * 2 + Theme.bar.tabFlare * 2 + 8
                 readonly property real _sideRoom: Math.floor(barStrip.width / 2 - centerPill.width / 2
                     - root._sideMargin - barStrip._sideGap)
 
+                // ── Left pill ─────────────────────────────────────────────────
                 BarPill {
                     id: leftPill
                     maxWidth: barStrip._sideRoom
@@ -524,7 +475,6 @@ Scope {
                         verticalCenter: parent.verticalCenter
                     }
                     screen:    barWindow.modelData
-                    styleMode: root.leftStyle
                     contentAlign: "left"
                     content:   root.leftContent
                 }
@@ -534,7 +484,6 @@ Scope {
                     id: centerPill
                     anchors.centerIn: parent
                     screen:    barWindow.modelData
-                    styleMode: root.centerStyle
                     content:   root.centerContent
                     // Gives way to the page tabs while the centre panel is open:
                     // rises towards the screen's edge as it fades.
@@ -565,7 +514,6 @@ Scope {
                         verticalCenter: parent.verticalCenter
                     }
                     screen:    barWindow.modelData
-                    styleMode: root.rightStyle
                     contentAlign: "right"
                     content:   root.rightContent
                 }

@@ -32,7 +32,7 @@ QtObject {
 
     // ── Center dropdown ───────────────────────────────────────────────────────
     // Overlay panel that slides below the center pill.
-    // Defaults mirror the bar strip so the dropdown looks like a natural
+    // Defaults mirror the bar's tabs so the dropdown looks like a natural
     // extension of the bar.  Override any property independently per theme.
     property ThemeCenterDropdown centerDropdown: ThemeCenterDropdown {}
 
