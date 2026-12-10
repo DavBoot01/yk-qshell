@@ -2,3 +2,4 @@ module qs.modules.weather
 singleton WeatherMenu 1.0 WeatherMenu.qml
 WeatherPanel 1.0 WeatherPanel.qml
 WeatherStrip 1.0 WeatherStrip.qml
+WeatherGadget 1.0 WeatherGadget.qml

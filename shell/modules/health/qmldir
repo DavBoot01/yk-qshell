@@ -3,3 +3,4 @@ singleton HealthMenu 1.0 HealthMenu.qml
 HealthPanel 1.0 HealthPanel.qml
 ServiceRow 1.0 ServiceRow.qml
 LogRow 1.0 LogRow.qml
+HealthGadget 1.0 HealthGadget.qml

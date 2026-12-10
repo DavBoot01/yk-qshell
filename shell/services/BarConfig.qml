@@ -10,7 +10,8 @@ import Quickshell.Io
 // ── The gadgets ───────────────────────────────────────────────────────────────
 // `gadgets` is the catalogue: every gadget the bar knows, with its name and glyph (the editor's), the zone it
 // starts in, and its priority — which give way first when a zone has no room (0–99, the lowest first; 100
-// never gives way). What a gadget draws, and when it has something to show, is the bar's (modules/bar).
+// never gives way). What a gadget draws is its module's (AudioGadget in modules/audio…); when it has
+// something to show, the bar's catalogue's (main_containers/Bar.qml).
 //
 // ── The layout ────────────────────────────────────────────────────────────────
 // `layout` is { left, center, right }, each the zone's gadgets in order: the catalogue's entry and its `mode`:

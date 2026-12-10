@@ -13,7 +13,7 @@ import qs.modules.printers
 import qs.modules.processes
 import qs.modules.clipboard
 import qs.modules.network
-import qs.modules.bar
+import qs.modules.barconfig
 
 // LauncherTools — what the launcher's field does beside the applications, by what it starts with:
 //

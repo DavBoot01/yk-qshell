@@ -1,0 +1,3 @@
+module qs.modules.barconfig
+singleton BarSettings 1.0 BarSettings.qml
+BarSettingsPanel 1.0 BarSettingsPanel.qml

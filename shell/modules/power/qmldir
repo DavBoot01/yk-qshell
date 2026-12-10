@@ -1,2 +1,5 @@
 module qs.modules.power
 BatteryIndicator 1.0 BatteryIndicator.qml
+PowerPanel        1.0 PowerPanel.qml
+HistoryChart     1.0 HistoryChart.qml
+BatteryGadget 1.0 BatteryGadget.qml

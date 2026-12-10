@@ -1,2 +1,3 @@
 module qs.modules.media
 singleton MediaBubble 1.0 MediaBubble.qml
+MediaGadget 1.0 MediaGadget.qml

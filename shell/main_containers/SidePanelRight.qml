@@ -3,9 +3,15 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.themes
+import qs.containers
+import qs.modules.audio
+import qs.modules.network
+import qs.modules.bluetooth
+import qs.modules.clock
+import qs.modules.power
 
-// SidePanelRight — the panel below the bar's right side: audio, Wi-Fi, Bluetooth, the clock, power
-// (RightPanel), opened by the right chips with PanelManager.toggle("side-right", page, …).
+// SidePanelRight — the panel below the bar's right side: its pages audio, Wi-Fi, Bluetooth, the clock and
+// power, each a module's (PageStack), opened by the right chips with PanelManager.toggle("side-right", page).
 //
 // A window of its own (OverlayPanel), as wide as the theme says whatever the bar's width. Its height fits
 // the page it shows (`preferredHeight`), no less than `minHeight` and no more than `heightFraction` of the
@@ -18,6 +24,24 @@ OverlayPanel {
     align:     "right"
     topInset:  Theme.sizes.barHeight + Theme.sidePanel.gap
     margin:    Theme.sidePanel.margin
+
+    content: Component {
+        PageStack {
+            panelId: "side-right"
+            pages: [
+                { id: "audio",     component: side._audio },
+                { id: "wifi",      component: side._wifi },
+                { id: "bluetooth", component: side._bluetooth },
+                { id: "clock",     component: side._clock },
+                { id: "power",     component: side._power }
+            ]
+        }
+    }
+    property Component _audio:     Component { AudioPanel {} }
+    property Component _wifi:      Component { WiFiPanel {} }
+    property Component _bluetooth: Component { BluetoothPanel {} }
+    property Component _clock:     Component { ClockPage {} }
+    property Component _power:     Component { PowerPanel {} }
 
     readonly property real _screenHeight: side.screen ? side.screen.height : 800
     readonly property real _fit: side.loadedContent && side.loadedContent.preferredHeight > 0

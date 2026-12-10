@@ -90,7 +90,12 @@ PanelWindow {
     property real _progress: 0
 
     // ── Content ───────────────────────────────────────────────────────────────
-    // PanelManager.activeContent, kept here so it outlives the close animation even when another panel has
+    // The panel's own content, where it has one (the side panel's pages, the centre's carousel): shown
+    // whatever PanelManager.activeContent is, the page chosen by PanelManager.activeContentId. Opened with
+    // no content, PanelManager.toggle(panelId, page, null, screen), the panel shows it.
+    property Component content: null
+
+    // What it shows: `content`, else PanelManager.activeContent, kept here so it outlives the close animation even when another panel has
     // already taken over the manager.
     property Component _content: null
 
@@ -100,7 +105,7 @@ PanelWindow {
     Binding {
         target:      win
         property:    "_content"
-        value:       PanelManager.activeContent
+        value:       win.content ?? PanelManager.activeContent
         when:        PanelManager.activePanelId === win.panelId
         restoreMode: Binding.RestoreNone
     }

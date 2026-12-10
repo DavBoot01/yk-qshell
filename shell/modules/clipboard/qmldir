@@ -2,3 +2,4 @@ module qs.modules.clipboard
 singleton ClipboardMenu 1.0 ClipboardMenu.qml
 ClipboardPanel 1.0 ClipboardPanel.qml
 ClipboardWidget  1.0 ClipboardWidget.qml
+ClipboardGadget 1.0 ClipboardGadget.qml
