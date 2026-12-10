@@ -43,9 +43,17 @@ found="$(grep -E '^(Warning|Info): ' <<< "$report" \
   | grep -vE 'not found on type "(QObject|QQuickItem)"|returning QQuickItem|binding of type QObject to QQuickItem' \
   || true)"
 
+status=0
 if [[ -n "$found" ]]; then
   echo "$found"
   echo "lint.sh: $(wc -l <<< "$found") finding(s)" >&2
-  exit 1
+  status=1
+else
+  echo "lint.sh: clean" >&2
 fi
-echo "lint.sh: clean" >&2
+
+# The whole shell: its layers too (scripts/layers.py).
+if [[ $# -eq 0 ]]; then
+  "$root/scripts/layers.py" || status=1
+fi
+exit $status
