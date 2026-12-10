@@ -4,7 +4,6 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.audio
 import qs.modules.common
 
 // AdapterView — the adapter, as Blueman's adapter preferences show it: its name, which other devices see

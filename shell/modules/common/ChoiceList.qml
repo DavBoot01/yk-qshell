@@ -6,15 +6,18 @@ import qs.themes
 import qs.services
 
 // ChoiceList — one choice among a few, opened in place: a line with the current one, which a click opens to
-// the others. What cannot be had now is marked, and may still be chosen, as pavucontrol lets it be.
+// the others, pushing what is below. What cannot be had now (`available: false`) is marked, and may still be
+// chosen, as pavucontrol lets it be; what cannot be chosen at all (`enabled: false`) is dimmed.
 //
-// Props: label (what is chosen: "Port", "Profile"; "" for none), options ([{key, text, available}]),
-//        current (the key of the one chosen), empty (the text when none is)
+// Props: label (what is chosen: "Port", "Profile"; translated here; "" for none), glyph (before the current
+//        one, where there is no label), options ([{key, text, available, enabled}]), current (the key of the
+//        one chosen), empty (the text when none is)
 // Emits: chosen(key)
 Column {
     id: root
 
     property string label:   ""
+    property string glyph:   ""
     property var    options: []
     property var    current: null
     property string empty:   ""
@@ -42,8 +45,8 @@ Column {
         Text {
             id: caption
             anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
-            visible: root.label !== ""
-            text: Translation.tr(root.label)
+            visible: root.label !== "" || root.glyph !== ""
+            text: root.label !== "" ? Translation.tr(root.label) : root.glyph
             color: Theme.widget.textColorDim
             font.family:    Theme.widget.fontFamily
             font.pixelSize: Theme.widget.fontSizeSmall
@@ -54,7 +57,7 @@ Column {
                 right: chevron.left; rightMargin: 6; verticalCenter: parent.verticalCenter
             }
             text: root._current ? root._text(root._current) : root.empty
-            color: root.label !== "" ? Theme.widget.textColor : Theme.widget.textColorDim
+            color: root.label !== "" || root.glyph !== "" ? Theme.widget.textColor : Theme.widget.textColorDim
             font.family:    Theme.widget.fontFamily
             font.pixelSize: Theme.widget.fontSizeSmall
             elide: Text.ElideRight
@@ -83,10 +86,12 @@ Column {
         delegate: Rectangle {
             id: option
             required property var modelData
+            readonly property bool _enabled: option.modelData.enabled !== false
             width:  root.width
+            opacity: option._enabled ? 1 : 0.4
             height: 26
             radius: Theme.rounding.button
-            color: optionHover.containsMouse ? Theme.widget.activeBackground : "transparent"
+            color: optionHover.containsMouse && option._enabled ? Theme.widget.activeBackground : "transparent"
 
             Text {
                 anchors { left: parent.left; leftMargin: 18; right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
@@ -100,6 +105,7 @@ Column {
                 id: optionHover
                 anchors.fill: parent
                 hoverEnabled: true
+                enabled: option._enabled
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     root.open = false

@@ -112,15 +112,15 @@ Singleton {
                 Item {
                     width: parent.width
                     height: cameraChoice.height
-                    Choice {
+                    ChoiceList {
                         id: cameraChoice
                         anchors { left: parent.left; right: panelButton.left; rightMargin: 4 }
                         glyph: "󰄀"
-                        placeholder: "Camera"
+                        empty: Translation.tr("Camera")
                         current: CameraService.camera ? CameraService.camera.device : ""
-                        options: CameraService.devices.map(d => ({ "id": d.device, "label": d.name, "enabled": d.formats.some(f => f.supported) && !CameraService.recordingNow }))
-                        onChosen: id => {
-                            const d = CameraService.devices.find(x => x.device === id)
+                        options: CameraService.devices.map(d => ({ "key": d.device, "text": d.name, "enabled": d.formats.some(f => f.supported) && !CameraService.recordingNow }))
+                        onChosen: key => {
+                            const d = CameraService.devices.find(x => x.device === key)
                             if (d)
                                 CameraService.selectDevice(d)
                         }
@@ -365,13 +365,13 @@ Singleton {
                     }
 
                     Label { label: "Sound" }
-                    Choice {
+                    ChoiceList {
                         width: optionsGrid.width - optionsGrid.labelWidth - optionsGrid.columnSpacing
                         glyph: CameraService.audio === "" ? "󰍭" : "󰍬"
                         current: CameraService.audio
-                        options: [{ "id": "", "label": Translation.tr("None") }, { "id": "default", "label": Translation.tr("The default microphone") }]
-                            .concat(AudioService.inputs.map(i => ({ "id": i.name, "label": i.description })))
-                        onChosen: id => CameraService.setOption("audio", id)
+                        options: [{ "key": "", "text": Translation.tr("None") }, { "key": "default", "text": Translation.tr("The default microphone") }]
+                            .concat(AudioService.inputs.map(i => ({ "key": i.name, "text": i.description })))
+                        onChosen: key => CameraService.setOption("audio", key)
                     }
                 }
 
