@@ -46,7 +46,7 @@ Singleton {
     function open(): void {
         if (!VirtualDesktops.available)
             return
-        root._screen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+        root._screen = PanelManager.focusedScreen()
         root._open = true
     }
     function close(): void {

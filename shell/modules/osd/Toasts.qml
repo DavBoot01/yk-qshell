@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 
 import qs.themes
@@ -42,7 +41,7 @@ PanelWindow {
 
     property int timeout: 4500
 
-    screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+    screen: PanelManager.focusedScreen()
 
     WlrLayershell.namespace: "myshell:toasts"
     WlrLayershell.layer: WlrLayer.Overlay

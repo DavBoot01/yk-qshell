@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 
 import qs.services
 
@@ -55,10 +54,8 @@ Singleton {
         root.queried(query)
     }
 
-    // The monitor Hyprland has focused, where a key binding was pressed; the
-    // first screen without one.
+    // The monitor Hyprland has focused, where a key binding was pressed; the first screen without one.
     function focusedScreen(): var {
-        return Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
-            ?? (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
+        return PanelManager.focusedScreen()
     }
 }

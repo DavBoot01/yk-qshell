@@ -1,11 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 
-import qs
 import qs.themes
 import qs.widgets
 import qs.services
@@ -92,8 +89,7 @@ BarContainer {
 
         function toggle(name: string): void {
             // On the monitor Hyprland has focused, as every other panel opened from a key.
-            const screen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
-                ?? (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
+            const screen = PanelManager.focusedScreen()
             switch (name) {
             case "system":
             case "sensors":

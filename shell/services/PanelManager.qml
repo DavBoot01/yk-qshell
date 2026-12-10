@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 
 // PanelManager — central routing layer for overlay panels.
 //
@@ -59,8 +60,8 @@ Singleton {
     Component.onCompleted: {
         // Populate with first screen so PanelWindow has a valid screen from startup.
         // Quickshell.screens is always populated by the time singletons initialize.
-        if (activeScreen === null && Quickshell.screens.values.length > 0)
-            activeScreen = Quickshell.screens.values[0]
+        if (activeScreen === null)
+            activeScreen = Quickshell.screens[0] ?? null
     }
 
     // ── Public API ────────────────────────────────────────────────────────────
@@ -79,9 +80,21 @@ Singleton {
     }
 
     function toggle(panelId, contentId, content, screen) {
-        if (root.activePanelId === panelId && root.activeContentId === contentId)
+        if (root.isOpen(panelId, contentId))
             root.close()
         else
             root.open(panelId, contentId, content, screen)
+    }
+
+    // Whether `contentId` is shown in `panelId`.
+    function isOpen(panelId: string, contentId: string): bool {
+        return root.activePanelId === panelId && root.activeContentId === contentId
+    }
+
+    // The screen of the monitor Hyprland has focused; the first screen without one; null with none.
+    // Read in a binding, it follows the focus.
+    function focusedScreen(): var {
+        return Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
+            ?? Quickshell.screens[0] ?? null
     }
 }

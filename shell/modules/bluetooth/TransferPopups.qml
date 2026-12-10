@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 
 import qs.themes
@@ -20,7 +19,7 @@ PanelWindow {
 
     property int timeout: 8000
 
-    screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+    screen: PanelManager.focusedScreen()
 
     WlrLayershell.namespace: "myshell:bluetooth-files"
     WlrLayershell.layer: WlrLayer.Overlay
