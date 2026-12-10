@@ -10,13 +10,12 @@
 #     QQuickItem.
 # Everything else is reported, and the script fails when anything is.
 #
-# Usage: lint.sh [<QML import path>] [file.qml…]
-#   the import path defaults to QML_IMPORT_PATH, else ~/.local/lib/qt6/qml; with no files, every QML file
-#   of the shell is linted.
+# Usage: lint.sh [file.qml…]
+#   files as paths under shell/; with none, every QML file of the shell is linted. The import path that holds
+#   Yoke/Interface is QML_IMPORT_PATH, else ~/.local/lib/qt6/qml, where the README installs it.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-imports="${1:-${QML_IMPORT_PATH:-$HOME/.local/lib/qt6/qml}}"
-shift || true
+imports="${QML_IMPORT_PATH:-$HOME/.local/lib/qt6/qml}"
 qmllint="$(command -v /usr/lib/qt6/bin/qmllint || command -v qmllint6 || command -v qmllint)"
 
 work="$(mktemp -d)"

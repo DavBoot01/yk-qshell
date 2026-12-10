@@ -93,6 +93,9 @@ Scope {
             id: barWindow
             required property ShellScreen modelData
             screen: modelData
+            // The screen's size; 0 once the screen is gone, while the window is let go.
+            readonly property real _screenWidth:  barWindow.modelData?.width ?? 0
+            readonly property real _screenHeight: barWindow.modelData?.height ?? 0
 
             WlrLayershell.namespace:     "myshell:bar"
             WlrLayershell.layer:         WlrLayer.Top
@@ -133,7 +136,7 @@ Scope {
             // keeps to what shows.
             readonly property bool _morphTop: root._tabs && root.position === "top"
             implicitHeight: barWindow._morphTop && (Theme.centerDropdown.morph || Theme.sidePanel.morph)
-                ? barWindow.modelData.height
+                ? barWindow._screenHeight
                 : _reservedHeight
                   + (root._floating && Theme.bar.stripShadowEnabled
                      ? Theme.bar.stripShadowRadius
@@ -157,11 +160,11 @@ Scope {
             // the panel or as the side tabs allow.
             readonly property real _cRest: centerPill.width + Theme.bar.tabPadding * 2
             readonly property real _cFullWidth: Math.max(
-                Math.min(barWindow.modelData.width * Theme.centerDropdown.widthFraction,
+                Math.min(barWindow._screenWidth * Theme.centerDropdown.widthFraction,
                          Theme.centerDropdown.maxWidth),
                 Theme.centerDropdown.minWidth, barWindow._cRest)
             readonly property real _cFullHeight: Math.min(
-                Math.round(barWindow.modelData.height / 4), Theme.sizes.centerDropdownMaxHeight)
+                Math.round(barWindow._screenHeight / 4), Theme.sizes.centerDropdownMaxHeight)
             readonly property real _cRoom: 2 * (Math.min(
                     barWindow._cx - (leftPill.x + leftPill.width),
                     rightPill.x - barWindow._cx)
@@ -200,8 +203,8 @@ Scope {
             // Its height fits the page it shows (`preferredHeight`), between
             // a floor and a ceiling; a change of page animates to the new one.
             readonly property real _rMaxHeight: Math.min(
-                barWindow.modelData.height - barStrip.y - barStrip.height - barWindow._rGap,
-                Math.round(barWindow.modelData.height * Theme.sidePanel.heightFraction))
+                barWindow._screenHeight - barStrip.y - barStrip.height - barWindow._rGap,
+                Math.round(barWindow._screenHeight * Theme.sidePanel.heightFraction))
             readonly property real _rFit: rightContent.item && rightContent.item.preferredHeight > 0
                 ? rightContent.item.preferredHeight + Theme.sidePanel.padding * 2 : 0
             readonly property real _rTargetHeight: Math.min(barWindow._rMaxHeight,
