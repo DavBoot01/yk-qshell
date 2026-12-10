@@ -80,7 +80,7 @@ scripts/run.sh ~/.local/lib/qt6/qml
 
 The first run builds each Plugin from the tag `app/plugins.yaml` records.
 
-Before a commit, `scripts/lint.sh` (with the same import path, or `QML_IMPORT_PATH`) and `scripts/i18n.py`
+Before a commit, `scripts/lint.sh` (with that import path in `QML_IMPORT_PATH`, where it is not the one above) and `scripts/i18n.py`
 should both be clean. A text is written in English, as the key `Translation.tr` takes, and its Italian goes in
 `shell/translations/it_IT.json`.
 
