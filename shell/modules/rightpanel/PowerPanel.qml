@@ -6,9 +6,9 @@ import QtQuick.Controls.Basic as QC
 import qs.themes
 import qs.services
 import qs.modules.audio
-import qs.modules.bluetooth
 import qs.modules.session
 import qs.modules.display
+import qs.modules.common
 
 // PowerPanel — the power page of the right panel, opened by the battery chip and the brightness chip:
 //
@@ -284,6 +284,8 @@ Item {
             Repeater {
                 model: list._others
                 delegate: Item {
+                    id: other
+
                     required property var modelData
                     width: list.width
                     height: 22
@@ -291,16 +293,16 @@ Item {
                         anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                         width: parent.width - 60
                         elide: Text.ElideRight
-                        text: ({ "phone": "󰏲", "mouse": "󰍽", "keyboard": "󰌌", "headset": "󰋎", "headphones": "󰋋", "gaming-input": "󰊴", "tablet": "󰓶", "pen": "󰏪" }[modelData.kind] ?? "󰂑")
-                              + "  " + ([modelData.vendor, modelData.model].filter(x => !!x).join(" ") || modelData.id)
+                        text: ({ "phone": "󰏲", "mouse": "󰍽", "keyboard": "󰌌", "headset": "󰋎", "headphones": "󰋋", "gaming-input": "󰊴", "tablet": "󰓶", "pen": "󰏪" }[other.modelData.kind] ?? "󰂑")
+                              + "  " + ([other.modelData.vendor, other.modelData.model].filter(x => !!x).join(" ") || other.modelData.id)
                         color: Theme.widget.textColor
                         font.family: Theme.widget.fontFamily
                         font.pixelSize: Theme.widget.fontSizeSmall
                     }
                     Text {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                        text: Math.round(modelData.percentage) + "%"
-                        color: modelData.percentage <= 15 ? Theme.widget.colorCritical : Theme.widget.textColorDim
+                        text: Math.round(other.modelData.percentage) + "%"
+                        color: other.modelData.percentage <= 15 ? Theme.widget.colorCritical : Theme.widget.textColorDim
                         font.family: Theme.widget.fontFamily
                         font.pixelSize: Theme.widget.fontSizeSmall
                     }

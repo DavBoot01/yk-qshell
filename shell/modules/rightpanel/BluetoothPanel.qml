@@ -6,6 +6,7 @@ import QtQuick.Controls.Basic as QC
 import qs.themes
 import qs.services
 import qs.modules.bluetooth
+import qs.modules.common
 
 // BluetoothPanel — the adapter, a pairing or a file offered waiting for the person, the files moving and
 // those that just moved, the paired devices and those in range.

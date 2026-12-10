@@ -252,7 +252,7 @@ Item {
                     id: vpnSwitch
                     anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
                     width: 34; height: 18; radius: 9
-                    color: vpn.up ? Theme.colors.primary : Qt.rgba(1, 1, 1, 0.12)
+                    color: vpn.up ? Theme.colors.primary : Theme.colors.outline
                     Rectangle {
                         width: 14; height: 14; radius: 7
                         anchors.verticalCenter: parent.verticalCenter

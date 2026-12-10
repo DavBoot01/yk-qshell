@@ -5,7 +5,7 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.bluetooth
+import qs.modules.common
 
 // DevicesView — the radios, and every device the manager knows with its state; one opened at a time, to its
 // addresses and its actions (NetworkPanel, view Devices).

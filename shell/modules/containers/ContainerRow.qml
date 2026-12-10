@@ -5,7 +5,6 @@ import QtQuick
 import qs.themes
 import qs.services
 import qs.modules.common
-import qs.modules.bluetooth
 
 // ContainerRow — one container: its state as a dot, its name, its image and what the engine says of it, its
 // ports; opened, its last lines of output, read again on demand, what the engine records of it — when it

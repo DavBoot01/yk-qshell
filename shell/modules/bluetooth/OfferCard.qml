@@ -4,6 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
+import qs.modules.common
 
 // OfferCard — the files a device offers, waiting for the person: for each, who offers it, its name and its
 // size, and the answer. Hidden while no file waits. A file no one answers is refused by the Plugin after

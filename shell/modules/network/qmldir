@@ -2,7 +2,6 @@ module qs.modules.network
 singleton NetworkMenu 1.0 NetworkMenu.qml
 singleton Glyphs 1.0 Glyphs.qml
 NetworkPanel 1.0 NetworkPanel.qml
-Field 1.0 Field.qml
 DevicesView 1.0 DevicesView.qml
 WifiView 1.0 WifiView.qml
 ProfilesView 1.0 ProfilesView.qml

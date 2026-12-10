@@ -6,7 +6,6 @@ import QtQuick.Controls.Basic as QC
 import qs.themes
 import qs.services
 import qs.modules.common
-import qs.modules.bluetooth
 
 // BarSettingsPanel — the bar, arranged: its three zones side by side, each with its gadgets in order. Each
 // gadget is moved along its zone and into the next with ← →, and set to one of four ways:
@@ -194,7 +193,7 @@ FocusScope {
                                 readonly property bool last: col.index === 2 && row.index === col.items.length - 1
                                 width: parent.width
                                 height: 36
-                                radius: 8
+                                radius: Theme.rounding.card
                                 color: rowHover.hovered ? Theme.widget.hoverBackground : "transparent"
                                 opacity: root._drag?.id === row.e.id ? 0.25 : row.e.mode === "off" ? 0.5 : 1
                                 HoverHandler { id: rowHover }
@@ -324,7 +323,7 @@ FocusScope {
         y: root._at.y - height / 2
         width: ghost.implicitWidth + 20
         height: 30
-        radius: 8
+        radius: Theme.rounding.card
         color: Theme.widget.activeBackground
         border.width: 1
         border.color: Theme.colors.primary

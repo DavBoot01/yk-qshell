@@ -5,7 +5,6 @@ import QtQuick
 import qs.themes
 import qs.services
 import qs.modules.common
-import qs.modules.bluetooth
 
 // LogRow — one entry of the journal: when, how urgent, who wrote it, and its message on one line; opened,
 // the message whole and who wrote it — the unit, the program, its pid — and a button for the journal of

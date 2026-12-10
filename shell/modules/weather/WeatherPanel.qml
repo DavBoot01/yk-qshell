@@ -6,7 +6,6 @@ import QtQuick.Controls.Basic as QC
 import qs.themes
 import qs.services
 import qs.modules.common
-import qs.modules.bluetooth
 
 // WeatherPanel — the weather, in the middle of the screen (WeatherMenu, contentId "weather"), in two views:
 //
@@ -141,7 +140,7 @@ FocusScope {
                             required property var modelData
                             width: 52
                             height: 74
-                            radius: 8
+                            radius: Theme.rounding.card
                             color: Theme.widget.subtleBackground
                             Column {
                                 anchors.centerIn: parent
@@ -303,7 +302,7 @@ FocusScope {
                 required property var modelData
                 width: parent.width
                 height: 36
-                radius: 8
+                radius: Theme.rounding.card
                 color: placeHover.containsMouse ? Theme.widget.activeBackground : Theme.widget.subtleBackground
                 Text {
                     anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }

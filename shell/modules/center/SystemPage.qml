@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.themes
 import qs.services
-import qs.modules.bluetooth
 import qs.modules.processes
 import qs.modules.storage
 import qs.modules.health
@@ -11,6 +10,7 @@ import qs.modules.containers
 import qs.modules.updates
 import qs.modules.display
 import qs.modules.printers
+import qs.modules.common
 
 // SystemPage — CPU and RAM detail view.
 //
@@ -98,6 +98,8 @@ Item {
                 Repeater {
                     model: SystemStats.cpuCores
                     delegate: Item {
+                        id: core
+
                         required property var modelData  // core % [0-100]
                         required property int index
 
@@ -118,9 +120,9 @@ Item {
                         Rectangle {
                             anchors.bottom:       parent.bottom
                             width:                parent.width
-                            height:               Math.max(4, parent.height * (modelData / 100))
+                            height:               Math.max(4, parent.height * (core.modelData / 100))
                             radius:               2
-                            color:                root._loadColor(modelData)
+                            color:                root._loadColor(core.modelData)
 
                             Behavior on height { NumberAnimation { duration: Theme.animation.duration } }
                             Behavior on color  { ColorAnimation  { duration: Theme.animation.duration } }

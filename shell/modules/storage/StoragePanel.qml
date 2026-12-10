@@ -6,7 +6,6 @@ import QtQuick.Controls.Basic as QC
 import qs.themes
 import qs.services
 import qs.modules.common
-import qs.modules.bluetooth
 
 // StoragePanel — the host's storage, in the middle of the screen (StorageMenu, contentId "storage"), as a
 // desktop's disks tool has it, in three views:

@@ -5,8 +5,6 @@ import QtQuick
 import qs.themes
 import qs.services
 import qs.modules.common
-import qs.modules.bluetooth
-import qs.modules.network
 
 // VolumeRow — one volume of a drive: its name, filesystem and size, where it is mounted and how full it is,
 // and what can be done with it — open it, mount or unmount it, unlock an encrypted one with its passphrase
@@ -34,7 +32,7 @@ Rectangle {
 
     implicitHeight: column.implicitHeight + 16
     radius: Theme.rounding.button
-    color: hover.containsMouse ? Theme.widget.hoverBackground : "transparent"
+    color: hover.hovered ? Theme.widget.hoverBackground : "transparent"
 
     HoverHandler { id: hover }
 

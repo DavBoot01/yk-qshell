@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.bluetooth
+import qs.modules.common
 
 // HotspotView — the host as an access point, through its Wi-Fi (NetworkPanel, view Hotspot): a name, a
 // passphrase of 8 characters at least, a band. While it is up the Wi-Fi joins no other network.
