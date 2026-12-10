@@ -2,7 +2,6 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 
 import qs.themes
 import qs.services
@@ -22,9 +21,9 @@ import qs.containers
 // or removes this one (where the number of desktops can change and hyprland-vdm
 // does not manage it with spare desktops; either closes the bubble), and picks
 // the monitor profile (automatic, or one that applies to the monitors; closes
-// the bubble), shows every monitor's slot and desktop (DesktopOverlay.identify), or opens the overview of
+// the bubble: MonitorOptions), shows every monitor's slot and desktop (DesktopOverlay.identify), or opens the overview of
 // the desktops and their windows (Overview.open); either closes the bubble.
-// It arranges the monitors by hand (hyprland-vdm 0.8): *Arrange monitors* stops
+// It arranges the monitors by hand (hyprland-vdm 0.8, MonitorOptions): *Arrange monitors* stops
 // hyprland-vdm's profiles and opens wdisplays; then *Copy profile* puts the
 // profile for the monitors as they are on the clipboard, to paste into
 // hyprland.lua, and *Cancel* puts the monitors back. The bubble stays open.
@@ -63,52 +62,6 @@ BubbleMenu {
     readonly property var _entry: VirtualDesktops.desktops.find(d => d.index === root._desktop) ?? null
     readonly property string _name: root._entry?.name ?? ""
     readonly property bool _usable: VirtualDesktops.available && root._entry !== null
-
-    // ── A button of the bubble ────────────────────────────────────────────────
-    component Action: Rectangle {
-        id: action
-        property string text: ""
-        property bool   selected: false
-        signal clicked()
-
-        implicitWidth:  label.implicitWidth + 20
-        implicitHeight: 28
-        radius: Theme.rounding.button
-        opacity: action.enabled ? 1 : 0.45
-        color: action.selected ? Theme.widget.activeBackground
-             : hover.containsMouse && action.enabled ? Theme.widget.hoverBackground
-             : Theme.widget.subtleBackground
-        Behavior on color { ColorAnimation { duration: 120 } }
-
-        Text {
-            id: label
-            anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
-            verticalAlignment:   Text.AlignVCenter
-            horizontalAlignment: Text.AlignHCenter
-            text:  action.text
-            elide: Text.ElideRight
-            color: Theme.widget.textColor
-            font.family:    Theme.widget.fontFamily
-            font.pixelSize: Theme.widget.fontSizeSmall
-        }
-
-        MouseArea {
-            id: hover
-            anchors.fill: parent
-            hoverEnabled: true
-            enabled:      action.enabled
-            cursorShape:  Qt.PointingHandCursor
-            onClicked:    action.clicked()
-        }
-    }
-
-    component Caption: Text {
-        width: parent ? parent.width : 0
-        color: Theme.widget.textColorDim
-        font.family:    Theme.widget.fontFamily
-        font.pixelSize: Theme.widget.fontSizeSmall
-        elide: Text.ElideRight
-    }
 
     // ── The bubble ────────────────────────────────────────────────────────────
     content: Component {
@@ -164,7 +117,7 @@ BubbleMenu {
                         font.bold:      true
                         elide: Text.ElideRight
                     }
-                    Caption {
+                    OptionNote {
                         text: {
                             const e = root._entry
                             if (!VirtualDesktops.available)
@@ -186,7 +139,7 @@ BubbleMenu {
                 width: parent.width
                 spacing: 4
 
-                Caption { text: Translation.tr("Name") }
+                OptionNote { text: Translation.tr("Name") }
 
                 Rectangle {
                     width: parent.width; height: 30
@@ -242,7 +195,7 @@ BubbleMenu {
                     }
                 }
 
-                Caption {
+                OptionNote {
                     text: Translation.tr("Enter renames, Escape cancels")
                     visible: nameField.activeFocus && nameField.edited
                 }
@@ -253,13 +206,13 @@ BubbleMenu {
                 width: parent.width
                 spacing: 4
 
-                Caption { text: Translation.tr("Focused window") }
+                OptionNote { text: Translation.tr("Focused window") }
 
                 Row {
                     width: parent.width
                     spacing: 6
 
-                    Action {
+                    OptionButton {
                         width: (parent.width - parent.spacing) / 2
                         enabled: root._usable
                         text: Translation.tr("Move here")
@@ -268,7 +221,7 @@ BubbleMenu {
                             root.close()
                         }
                     }
-                    Action {
+                    OptionButton {
                         width: (parent.width - parent.spacing) / 2
                         enabled: root._usable
                         text: Translation.tr("Move and follow")
@@ -292,7 +245,7 @@ BubbleMenu {
                 readonly property string layout: root._entry?.properties?.layout ?? ""
                 readonly property var runtime: root._entry?.runtime ?? []
 
-                Caption {
+                OptionNote {
                     text: Translation.tr("Layout") + ": "
                         + (layoutPick.layout !== "" ? layoutPick.layout : Translation.tr("Hyprland's"))
                         + (layoutPick.runtime.length > 0 ? " · " + Translation.tr("until the next reload") : "")
@@ -304,7 +257,7 @@ BubbleMenu {
 
                     Repeater {
                         model: ["dwindle", "master", "scrolling", "monocle"]
-                        delegate: Action {
+                        delegate: OptionButton {
                             required property string modelData
                             text: modelData
                             selected: layoutPick.layout === modelData
@@ -312,7 +265,7 @@ BubbleMenu {
                         }
                     }
 
-                    Action {
+                    OptionButton {
                         visible: layoutPick.runtime.length > 0
                         text: Translation.tr("As configured")
                         onClicked: VirtualDesktops.resetProperties(root._desktop, [])
@@ -343,7 +296,7 @@ BubbleMenu {
                     return ""
                 }
 
-                Caption {
+                OptionNote {
                     text: Translation.tr("Desktops") + ": " + VirtualDesktops.count
                         + (countSection.hint !== "" ? " · " + countSection.hint : "")
                 }
@@ -352,7 +305,7 @@ BubbleMenu {
                     width: parent.width
                     spacing: 6
 
-                    Action {
+                    OptionButton {
                         width: (parent.width - parent.spacing) / 2
                         enabled: VirtualDesktops.canCreate
                         text: Translation.tr("Add a desktop")
@@ -361,7 +314,7 @@ BubbleMenu {
                             root.close()
                         }
                     }
-                    Action {
+                    OptionButton {
                         width: (parent.width - parent.spacing) / 2
                         enabled: root._usable && VirtualDesktops.canDestroy
                         text: Translation.tr("Remove this one")
@@ -373,182 +326,10 @@ BubbleMenu {
                 }
             }
 
-            // ── Monitor profile ───────────────────────────────────────────────
-            Column {
-                id: profileSection
+            // ── The monitors: their profile, and arranging them by hand ─────────
+            MonitorOptions {
                 width: parent.width
-                spacing: 4
-                visible: VirtualDesktops.available
-
-                readonly property var current: VirtualDesktops.profile
-                readonly property bool forced: current?.forced ?? false
-
-                Caption {
-                    text: Translation.tr("Monitor profile") + ": "
-                        + (!profileSection.current || !profileSection.current.name ? Translation.tr("none")
-                           : profileSection.current.name + " ("
-                             + Translation.tr(profileSection.forced ? "forced" : "automatic") + ")")
-                }
-
-                Flow {
-                    width: parent.width
-                    spacing: 6
-
-                    Action {
-                        text: Translation.tr("Overview")
-                        onClicked: {
-                            root.close()
-                            Overview.open()
-                        }
-                    }
-
-                    Action {
-                        text: Translation.tr("Identify monitors")
-                        onClicked: {
-                            root.close()
-                            DesktopOverlay.identify()
-                        }
-                    }
-
-                    Action {
-                        text: Translation.tr("Automatic")
-                        selected: !profileSection.forced
-                        onClicked: {
-                            VirtualDesktops.setProfile("auto")
-                            root.close()
-                        }
-                    }
-
-                    // The profiles that do not apply to the monitors connected
-                    // show, but cannot be chosen.
-                    Repeater {
-                        model: VirtualDesktops.profiles
-                        delegate: Action {
-                            required property var modelData
-                            text: modelData.name
-                            enabled: modelData.applicable
-                            selected: profileSection.forced
-                                && profileSection.current.name === modelData.name
-                            onClicked: {
-                                VirtualDesktops.setProfile(modelData.name)
-                                root.close()
-                            }
-                        }
-                    }
-                }
-            }
-
-            // ── Arranging the monitors by hand ────────────────────────────────
-            // hyprland-vdm applies no profile while the monitors are arranged
-            // with another tool; the profile for them is copied, to be pasted
-            // into hyprland.lua. Reloading the configuration ends the editing.
-            Column {
-                id: layoutSection
-                width: parent.width
-                spacing: 4
-                visible: VirtualDesktops.available && VirtualDesktops.profile !== null
-
-                property string result: ""
-                property bool   failed: false
-
-                Connections {
-                    target: VirtualDesktops
-                    function onEditingChanged(): void {
-                        layoutSection.result = ""
-                        if (VirtualDesktops.editing)
-                            profileName.text = VirtualDesktops.profile?.name ?? ""
-                    }
-                }
-
-                Caption {
-                    text: VirtualDesktops.editing ? Translation.tr("Arranging the monitors by hand")
-                                                  : Translation.tr("Monitor layout")
-                    color: VirtualDesktops.editing ? Theme.colors.primary : Theme.widget.textColorDim
-                }
-
-                Action {
-                    visible: !VirtualDesktops.editing
-                    text: Translation.tr("Arrange monitors")
-                    onClicked: {
-                        VirtualDesktops.editLayout()
-                        Quickshell.execDetached(["wdisplays"])
-                    }
-                }
-
-                Rectangle {
-                    visible: VirtualDesktops.editing
-                    width: parent.width; height: 30
-                    radius: Theme.rounding.button
-                    color: Theme.widget.subtleBackground
-                    border.width: 1
-                    border.color: profileName.activeFocus ? Theme.colors.primary : "transparent"
-
-                    TextInput {
-                        id: profileName
-                        anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                        verticalAlignment: TextInput.AlignVCenter
-                        clip: true
-                        color: Theme.widget.textColor
-                        selectionColor: Theme.widget.activeBackground
-                        selectedTextColor: Theme.widget.textColor
-                        font.family:    Theme.widget.fontFamily
-                        font.pixelSize: Theme.widget.fontSize
-                        maximumLength: 64
-                        onAccepted: layoutSection.copy()
-
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: profileName.text === ""
-                            text: Translation.tr("Profile name")
-                            color: Theme.widget.textColorDim
-                            font: profileName.font
-                        }
-                    }
-                }
-
-                Row {
-                    visible: VirtualDesktops.editing
-                    width: parent.width
-                    spacing: 6
-
-                    Action {
-                        width: (parent.width - parent.spacing) / 2
-                        enabled: profileName.text.trim() !== ""
-                        text: Translation.tr("Copy profile")
-                        onClicked: layoutSection.copy()
-                    }
-                    Action {
-                        width: (parent.width - parent.spacing) / 2
-                        text: Translation.tr("Cancel")
-                        onClicked: VirtualDesktops.cancelLayout()
-                    }
-                }
-
-                Caption {
-                    visible: layoutSection.result !== ""
-                    text: layoutSection.result
-                    wrapMode: Text.Wrap
-                    elide: Text.ElideNone
-                    color: layoutSection.failed ? Theme.widget.colorCritical : Theme.widget.textColorDim
-                }
-
-                function copy(): void {
-                    const name = profileName.text.trim()
-                    if (name === "")
-                        return
-                    VirtualDesktops.capture(name, r => {
-                        layoutSection.failed = r.error !== undefined
-                        if (layoutSection.failed) {
-                            layoutSection.result = r.error
-                            return
-                        }
-                        Quickshell.clipboardText = r.text
-                        const w = r.warnings.length
-                        layoutSection.result = Translation.tr("Copied: paste it into hyprland.lua and reload")
-                            + (w > 0 ? " · " + w + " " + Translation.tr(w === 1 ? "warning" : "warnings")
-                                       + ": " + r.warnings[0] : "")
-                    })
-                }
+                onDone: root.close()
             }
 
             // ── Session ───────────────────────────────────────────────────────
@@ -559,11 +340,11 @@ BubbleMenu {
                 spacing: 4
                 visible: VirtualDesktops.pending > 0
 
-                Caption {
+                OptionNote {
                     text: Translation.tr("Windows waiting for their place") + ": " + VirtualDesktops.pending
                 }
 
-                Action {
+                OptionButton {
                     text: Translation.tr("Forget them")
                     onClicked: {
                         VirtualDesktops.forgetPlaces()
