@@ -2,12 +2,11 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 
 import qs.themes
 import qs.services
 import qs.widgets
-import qs.main_containers
+import qs.containers
 
 // StorageBubble — the drives at a glance, in a speech bubble (BubblePanel) whose tip points at the bar's
 // disks chip: opened by a right click on it.
@@ -18,12 +17,15 @@ import qs.main_containers
 // Every drive, not its partitions: what it is, its size, where its volumes are mounted, or that it holds
 // the system; a drive with volumes mounted that are not the system's is unmounted with one click, all of
 // them at once. At the foot, the disks manager. Everything goes through StorageService.
-Singleton {
+BubbleMenu {
     id: root
 
-    readonly property bool opened: bubble.opened
+    contentId: "storage-bubble"
+    bodyWidth: 400
 
-    function open(anchor: Item): void { bubble.open(anchor) }
+    readonly property bool opened: root.shown
+
+    function open(anchor: Item): void { root.show(anchor) }
 
     // The bar's disks chips, one a screen: `qs ipc call storage bubble` opens the bubble at the focused
     // screen's.
@@ -31,17 +33,17 @@ Singleton {
     function register(chip: Item): void { root.chips = root.chips.concat([chip]) }
     function unregister(chip: Item): void { root.chips = root.chips.filter(c => c !== chip) }
     function openOn(screenName: string): string {
-        if (bubble.opened) {
-            bubble.close()
+        if (root.shown) {
+            root.hide()
             return "closed"
         }
         const chip = root.chips.find(c => c._resolvedScreen?.name === screenName) ?? root.chips[0]
         if (!chip)
             return "no disks chip in the bar"
-        bubble.open(chip)
+        root.show(chip)
         return "opened"
     }
-    function close(): void { bubble.close() }
+    function close(): void { root.hide() }
 
     // The drives, the plugged-in first, then by their device.
     readonly property var _drives: StorageService.drives.slice().sort((a, b) =>
@@ -62,11 +64,7 @@ Singleton {
         return root._devices(driveId).filter(d => (d.mountpoints ?? []).length > 0 && !d.hint_system)
     }
 
-    BubblePanel {
-        id: bubble
-        panelId:   "storage-bubble"
-        bodyWidth: 400
-
+    content: Component {
         Column {
             width: parent.width
             spacing: 10
@@ -188,8 +186,8 @@ Singleton {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        const screen = bubble.screen
-                        bubble.close()
+                        const screen = PanelManager.activeScreen
+                        root.hide()
                         StorageMenu.open(screen, "drives")
                     }
                 }

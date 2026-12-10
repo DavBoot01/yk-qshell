@@ -47,6 +47,9 @@ ShellRoot {
         // Middle-of-the-screen panel (the launcher) — content comes from PanelManager
         CenterOverlay {}
 
+        // The speech bubble — content comes from PanelManager, through a module's BubbleMenu
+        BubblePanel {}
+
         // Notifications over the screen as they come, from the Plugin that is the session's server
         NotificationPopups {}
 

@@ -6,7 +6,7 @@ import Quickshell
 
 import qs.themes
 import qs.services
-import qs.main_containers
+import qs.containers
 
 // DesktopOptions — the options of one virtual desktop, in a speech bubble
 // (BubblePanel) whose tip points at the desktop's square in the bar.
@@ -36,23 +36,26 @@ import qs.main_containers
 //
 // A singleton, so the bar reaches it without wiring through shell.qml; its
 // window is made at the first reference and stays hidden until open().
-Singleton {
+BubbleMenu {
     id: root
 
+    contentId: "desktop-options"
+    bodyWidth: 300
+
     // ── API ───────────────────────────────────────────────────────────────────
-    readonly property bool opened: bubble.opened
+    readonly property bool opened: root.shown
     readonly property int  desktop: root._desktop
 
+    // The bubble's content takes the name to edit as it opens, and again for another desktop's square.
     function open(anchor: Item, desktop: int): void {
         root._desktop = desktop
-        nameField.reset()
-        bubble.open(anchor)
-        nameField.forceActiveFocus()
-        nameField.selectAll()
+        root.show(anchor)
+        root.asked()
     }
+    signal asked()
 
     function close(): void {
-        bubble.close()
+        root.hide()
     }
 
     // ── State ─────────────────────────────────────────────────────────────────
@@ -60,8 +63,6 @@ Singleton {
     readonly property var _entry: VirtualDesktops.desktops.find(d => d.index === root._desktop) ?? null
     readonly property string _name: root._entry?.name ?? ""
     readonly property bool _usable: VirtualDesktops.available && root._entry !== null
-
-    on_NameChanged: if (!nameField.edited) nameField.reset()
 
     // ── A button of the bubble ────────────────────────────────────────────────
     component Action: Rectangle {
@@ -110,13 +111,24 @@ Singleton {
     }
 
     // ── The bubble ────────────────────────────────────────────────────────────
-    BubblePanel {
-        id: bubble
-        panelId:   "desktop-options"
-        bodyWidth: 300
-
+    content: Component {
         Column {
+            id: options
             width: parent.width
+
+            // The name, ready to be typed over: as it opens, for another desktop, and when it changes
+            // elsewhere (unless it is being edited).
+            function _ask(): void {
+                nameField.reset()
+                nameField.forceActiveFocus()
+                nameField.selectAll()
+            }
+            Component.onCompleted: _ask()
+            Connections {
+                target: root
+                function onAsked(): void { options._ask() }
+                function on_NameChanged(): void { if (!nameField.edited) nameField.reset() }
+            }
             spacing: 12
 
             // ── Header: the number and the name ───────────────────────────────

@@ -2,40 +2,42 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 
 import qs.themes
 import qs.services
-import qs.main_containers
+import qs.containers
 
 // BarOverflow — the gadgets a zone of the bar has no room for, or put there (mode `menu`), in a speech
 // bubble whose tip points at the zone's "…" chip. Each is the gadget itself, with its name: a click on it
 // does what it does in the bar — opens its panel, its own bubble —, which closes this one.
 //
 //   BarOverflow.toggle(chip, zone)      the zone: a BarZone, whose `behind` the bubble follows while open
-Singleton {
+BubbleMenu {
     id: root
 
-    readonly property bool opened: bubble.opened
+    contentId: "bar-overflow"
+    bodyWidth: 300
+
+    readonly property bool opened: root.shown
     property var _zone: null
 
     function toggle(anchor: Item, zone: var): void {
-        if (bubble.opened && root._zone === zone) {
-            bubble.close()
+        if (root.shown && root._zone === zone) {
+            root.hide()
             return
         }
         root._zone = zone
-        bubble.open(anchor)
+        root.show(anchor)
     }
-    function close(): void { bubble.close() }
+    function close(): void { root.hide() }
 
     // The bar's zones, every monitor's: `qs ipc call bar more <zone>` opens the focused monitor's.
     property var zones: []
     function register(z: Item): void { root.zones = root.zones.concat([z]) }
     function unregister(z: Item): void { root.zones = root.zones.filter(x => x !== z) }
     function openOn(screenName: string, zoneName: string): string {
-        if (bubble.opened) {
-            bubble.close()
+        if (root.shown) {
+            root.hide()
             return "closed"
         }
         const z = root.zones.find(x => x.zone === zoneName && x.screenName === screenName)
@@ -47,11 +49,7 @@ Singleton {
         return "opened: " + z.behind.map(e => e.id).join(", ")
     }
 
-    BubblePanel {
-        id: bubble
-        panelId: "bar-overflow"
-        bodyWidth: 300
-
+    content: Component {
         Column {
             width: parent.width
             spacing: 4
