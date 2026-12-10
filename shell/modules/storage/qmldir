@@ -5,3 +5,4 @@ DriveCard 1.0 DriveCard.qml
 VolumeRow 1.0 VolumeRow.qml
 FormatCard 1.0 FormatCard.qml
 singleton StorageBubble 1.0 StorageBubble.qml
+StorageGadget 1.0 StorageGadget.qml

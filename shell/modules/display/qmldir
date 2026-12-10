@@ -3,3 +3,5 @@ singleton DisplayMenu 1.0 DisplayMenu.qml
 DisplayPanel 1.0 DisplayPanel.qml
 MonitorCard 1.0 MonitorCard.qml
 BrightnessWidget 1.0 BrightnessWidget.qml
+KeyboardGadget 1.0 KeyboardGadget.qml
+BrightnessGadget 1.0 BrightnessGadget.qml

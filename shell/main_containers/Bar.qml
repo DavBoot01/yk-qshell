@@ -4,22 +4,43 @@ import QtQuick
 import Quickshell.Io
 
 import qs.services
-import qs.modules.launcher
-import qs.modules.bar.gadgets
 import qs.main_containers
-import qs.modules.bar
+import qs.modules.barconfig
+import qs.modules.audio
+import qs.modules.bluetooth
+import qs.modules.camera
+import qs.modules.clipboard
+import qs.modules.clock
+import qs.modules.desktops
+import qs.modules.display
+import qs.modules.health
+import qs.modules.launcher
+import qs.modules.media
+import qs.modules.network
+import qs.modules.oci
+import qs.modules.power
+import qs.modules.printers
+import qs.modules.screen
+import qs.modules.sensors
+import qs.modules.session
+import qs.modules.storage
+import qs.modules.system
+import qs.modules.tray
+import qs.modules.updates
+import qs.modules.weather
 
 // Bar — what the bar shows: its gadgets, by zone, and its IPC. The windows, the tabs and the pills are
 // BarContainer's, in containers/.
 //
 // ── The gadgets ───────────────────────────────────────────────────────────────
-// Every gadget is a file of modules/bar/gadgets, and `catalog` says when each has something to show and
+// Every gadget is its module's (AudioGadget in modules/audio…), and `catalog` says when each has something to show and
 // something to say. Which zone each goes in, in what order and how (auto, always, in the "…" bubble, off) is
 // BarConfig's, kept in ~/.config/yk-qshell/bar.json and changed in the bar's settings (BarSettings); each
 // zone (BarZone) lays its gadgets out, and where its monitor leaves too little room, puts those of lowest
 // priority behind a "…" (BarOverflow).
 //
-// The panels the gadgets share, the centre carousel and the right panel, are BarPanels'.
+// The panels the gadgets open hold their own pages (CenterDropdown, SidePanelRight): a gadget names the
+// panel and the page.
 //
 // ── IPC ───────────────────────────────────────────────────────────────────────
 // Panels can be toggled from the compositor (opens on the focused screen):
@@ -56,14 +77,14 @@ BarContainer {
             case "system":
             case "sensors":
             case "network":
-                PanelManager.toggle("center-dropdown", name, BarPanels.carousel, screen)
+                PanelManager.toggle("center-dropdown", name, null, screen)
                 break
             case "audio":
             case "wifi":
             case "bluetooth":
             case "clock":
             case "power":
-                PanelManager.toggle("side-right", name, BarPanels.rightPanel, screen)
+                PanelManager.toggle("side-right", name, null, screen)
                 break
             default:
                 console.warn("[Bar] Unknown panel:", name)
@@ -74,7 +95,7 @@ BarContainer {
     }
 
     // ── The gadgets ───────────────────────────────────────────────────────────
-    // Each one in modules/bar/gadgets, drawn where BarConfig puts it (BarZone) and in the "…" bubble
+    // Each one its module's, drawn where BarConfig puts it (BarZone) and in the "…" bubble
     // (BarOverflow).
     property Component _launcher:    Component { LauncherGadget {} }
     property Component _desktops:    Component { DesktopsGadget {} }

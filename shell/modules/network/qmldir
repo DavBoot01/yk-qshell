@@ -9,3 +9,8 @@ HotspotView 1.0 HotspotView.qml
 ActivityView 1.0 ActivityView.qml
 WiFiWidget       1.0 WiFiWidget.qml
 NetworkWidget    1.0 NetworkWidget.qml
+WiFiPanel       1.0 WiFiPanel.qml
+NetworkListItem 1.0 NetworkListItem.qml
+NetworkPage    1.0 NetworkPage.qml
+NetworkGadget 1.0 NetworkGadget.qml
+WifiGadget 1.0 WifiGadget.qml

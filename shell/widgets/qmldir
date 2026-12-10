@@ -13,3 +13,5 @@ DimText 1.0 DimText.qml
 PillButton 1.0 PillButton.qml
 Field 1.0 Field.qml
 ChoiceList 1.0 ChoiceList.qml
+GlyphLabel 1.0 GlyphLabel.qml
+FlatButton 1.0 FlatButton.qml

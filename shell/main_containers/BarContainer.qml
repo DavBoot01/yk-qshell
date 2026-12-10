@@ -46,7 +46,7 @@ Scope {
         ? Theme.bar.tabEdgeMargin + Theme.bar.tabFlare + Theme.bar.tabPadding
         : Theme.bar.horizontalMargin
 
-    // Content slots — bind in modules/bar/Bar.qml
+    // Content slots — bound in Bar.qml
     property Component leftContent:   null
     property Component centerContent: null
     property Component rightContent:  null

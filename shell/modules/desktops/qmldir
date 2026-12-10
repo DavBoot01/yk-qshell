@@ -6,3 +6,5 @@ singleton Wallpapers 1.0 Wallpapers.qml
 WindowThumb 1.0 WindowThumb.qml
 DesktopIndicator 1.0 DesktopIndicator.qml
 ScratchpadIndicator 1.0 ScratchpadIndicator.qml
+DesktopsGadget 1.0 DesktopsGadget.qml
+ScratchpadsGadget 1.0 ScratchpadsGadget.qml

@@ -9,3 +9,5 @@ VolumeSlider    1.0 VolumeSlider.qml
 MuteButton      1.0 MuteButton.qml
 LevelMeter      1.0 LevelMeter.qml
 AudioWidget      1.0 AudioWidget.qml
+AudioPanel      1.0 AudioPanel.qml
+AudioGadget 1.0 AudioGadget.qml

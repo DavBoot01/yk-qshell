@@ -1,2 +1,5 @@
 module qs.modules.clock
 DateTimeView     1.0 DateTimeView.qml
+ClockPage         1.0 ClockPage.qml
+CalCell           1.0 CalCell.qml
+ClockGadget 1.0 ClockGadget.qml

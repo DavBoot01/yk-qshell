@@ -6,3 +6,4 @@ ControlRow 1.0 ControlRow.qml
 RangeSlider 1.0 RangeSlider.qml
 ProfilesPage 1.0 ProfilesPage.qml
 singleton CameraBubble 1.0 CameraBubble.qml
+CameraGadget 1.0 CameraGadget.qml

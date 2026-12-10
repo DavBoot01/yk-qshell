@@ -1,3 +1,6 @@
 module qs.modules.system
 CpuWidget        1.0 CpuWidget.qml
 RamWidget        1.0 RamWidget.qml
+SystemPage     1.0 SystemPage.qml
+CpuGadget 1.0 CpuGadget.qml
+RamGadget 1.0 RamGadget.qml

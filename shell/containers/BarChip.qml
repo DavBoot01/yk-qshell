@@ -12,15 +12,14 @@ import qs.services
 // Multiple chips coexist inside the same pill, each with its own chrome.
 //
 // ── Panel trigger (optional) ──────────────────────────────────────────────────
-// Set panelId + panelContentId + panelContent to make the chip open/close an
-// overlay panel when clicked.  The chip automatically highlights when its panel
-// is the active one.
+// Set panelId + panelContentId to make the chip open/close an overlay panel on that page when clicked;
+// panelContent too where the panel has no content of its own (the centre overlay). The chip automatically
+// highlights when its panel is the active one.
 //
 //   BarChip {
-//       panelId:        "center-dropdown"
-//       panelContentId: "network"
-//       panelContent:   Component { NetworkDetailPanel {} }
-//       content: Component { NetworkWidget { … } }
+//       panelId:        "side-right"
+//       panelContentId: "audio"
+//       content: Component { AudioWidget { … } }
 //   }
 //
 // ── Look ──────────────────────────────────────────────────────────────────────
@@ -58,7 +57,7 @@ Item {
     signal clicked()
 
     // True when this chip's panel slot is currently the active one.
-    readonly property bool panelActive: panelContent !== null
+    readonly property bool panelActive: panelId !== ""
         && PanelManager.activePanelId   === root.panelId
         && PanelManager.activeContentId === root.panelContentId
 
@@ -103,7 +102,7 @@ Item {
     // Enabled only when a PanelManager panel is wired.
     MouseArea {
         anchors.fill: parent
-        enabled:      root.panelContent !== null || root.takesClick
+        enabled:      root.panelId !== "" || root.takesClick
         cursorShape:  Qt.PointingHandCursor
         hoverEnabled: true
         acceptedButtons: root.takesRightClick ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
