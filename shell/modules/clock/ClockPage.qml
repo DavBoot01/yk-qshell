@@ -23,7 +23,7 @@ import qs.modules.weather
 // Enter zooms in.
 //
 // The days shown are asked of Calendar, the unit calendar of the application: a day with events carries a
-// dot, and below the calendar the selected day's agenda lists them.
+// dot (MonthGrid), and below the calendar the selected day's agenda lists them (Agenda).
 //
 // Every view takes the same height, so the panel does not resize as you move.
 // Opening the page brings it back to today.
@@ -70,21 +70,6 @@ Item {
     on_GridStartChanged: Calendar.show(_gridStart, 42)
     Component.onCompleted: Calendar.show(_gridStart, 42)
 
-    // The selected day's events, whole days first.
-    readonly property var _agenda: {
-        const list = Calendar.eventsOn(selected).slice()
-        list.sort((a, b) => (b.all_day - a.all_day) || (a.start - b.start))
-        return list
-    }
-
-    function _when(e: var): string {
-        if (e.all_day)
-            return Translation.tr("All day")
-        const s = new Date(e.start), t = new Date(e.end)
-        const fmt = d => Qt.formatTime(d, "HH:mm")
-        return e.end > e.start ? fmt(s) + " – " + fmt(t) : fmt(s)
-    }
-
     readonly property int _blockStart: shownYear - ((shownYear % 12) + 12) % 12
     readonly property bool _atToday: view === "days" && shownYear === _ty && shownMonth === _tm
         && _same(selected, _ty, _tm, _td)
@@ -95,14 +80,6 @@ Item {
 
     function _cap(s: string): string {
         return s.length ? s.charAt(0).toLocaleUpperCase() + s.slice(1) : s
-    }
-
-    // ISO 8601 week of a date.
-    function _week(y: int, m: int, d: int): int {
-        const t = new Date(Date.UTC(y, m, d))
-        t.setUTCDate(t.getUTCDate() + 3 - (t.getUTCDay() + 6) % 7)
-        const jan4 = new Date(Date.UTC(t.getUTCFullYear(), 0, 4))
-        return 1 + Math.round(((t - jan4) / 86400000 - 3 + (jan4.getUTCDay() + 6) % 7) / 7)
     }
 
     // ── Moving ────────────────────────────────────────────────────────────────
@@ -352,84 +329,17 @@ Item {
                 }
 
                 // ── Days ─────────────────────────────────────────────────────
-                Column {
-                    visible: root.view === "days"
-                    width:   parent.width
-                    spacing: 2
-
-                    Row {
-                        Text {
-                            width:  body._weekW
-                            height: body._cellH
-                            text:   "#"
-                            color:  Theme.widget.textColorDim
-                            opacity: 0.6
-                            font.family:    Theme.widget.fontFamily
-                            font.pixelSize: Theme.widget.fontSizeSmall - 1
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment:   Text.AlignVCenter
-                        }
-                        Repeater {
-                            model: 7
-                            Text {
-                                required property int index
-                                width:  body._cellW
-                                height: body._cellH
-                                // Qt counts days from Sunday = 0; the week starts on Monday.
-                                text:   root._cap(root._loc.dayName((index + 1) % 7, Locale.ShortFormat)).slice(0, 2)
-                                color:  Theme.widget.textColorDim
-                                font.family:    Theme.widget.fontFamily
-                                font.pixelSize: Theme.widget.fontSizeSmall
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment:   Text.AlignVCenter
-                            }
-                        }
-                    }
-
-                    Repeater {
-                        model: 6
-                        Row {
-                            id: week
-                            required property int index
-                            // The Monday this row starts on.
-                            readonly property var monday: {
-                                const first = new Date(root.shownYear, root.shownMonth, 1)
-                                const offset = (first.getDay() + 6) % 7
-                                return new Date(root.shownYear, root.shownMonth, 1 - offset + index * 7)
-                            }
-
-                            Text {
-                                width:  body._weekW
-                                height: body._cellH
-                                text:   root._week(week.monday.getFullYear(), week.monday.getMonth(), week.monday.getDate())
-                                color:  Theme.widget.textColorDim
-                                opacity: 0.6
-                                font.family:    Theme.widget.fontFamily
-                                font.pixelSize: Theme.widget.fontSizeSmall - 1
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment:   Text.AlignVCenter
-                            }
-
-                            Repeater {
-                                model: 7
-                                CalCell {
-                                    required property int index
-                                    readonly property var date: new Date(week.monday.getFullYear(),
-                                                                         week.monday.getMonth(),
-                                                                         week.monday.getDate() + index)
-                                    width:    body._cellW
-                                    height:   body._cellH
-                                    round:    true
-                                    text:     String(date.getDate())
-                                    outside:  date.getMonth() !== root.shownMonth
-                                    current:  root._same(date, root._ty, root._tm, root._td)
-                                    chosen:   root._same(root.selected, date.getFullYear(), date.getMonth(), date.getDate())
-                                    marked:   Calendar.eventsOn(date).length > 0
-                                    onClicked: root.select(date)
-                                }
-                            }
-                        }
-                    }
+                MonthGrid {
+                    visible:  root.view === "days"
+                    width:    parent.width
+                    year:     root.shownYear
+                    month:    root.shownMonth
+                    today:    root._today
+                    selected: root.selected
+                    weekWidth:  body._weekW
+                    cellWidth:  body._cellW
+                    cellHeight: body._cellH
+                    onPicked: date => root.select(date)
                 }
 
                 // ── Months and years ─────────────────────────────────────────
@@ -465,94 +375,9 @@ Item {
         }
 
         // ── The selected day's agenda ────────────────────────────────────────
-        Text {
+        Agenda {
             width: parent.width
-            visible: Calendar.ready || Calendar.error !== ""
-            text: root._cap(root.selected.toLocaleDateString(root._loc, "dddd d MMMM"))
-            color: Theme.widget.textColor
-            font.family: Theme.widget.fontFamily
-            font.pixelSize: Theme.widget.fontSize
-            font.bold: true
-        }
-
-        Text {
-            width: parent.width
-            visible: Calendar.error !== "" || (Calendar.ready && root._agenda.length === 0)
-            text: Calendar.error !== "" ? Calendar.error : Translation.tr("No events")
-            color: Theme.widget.textColorDim
-            wrapMode: Text.Wrap
-            font.family: Theme.widget.fontFamily
-            font.pixelSize: Theme.widget.fontSizeSmall
-        }
-
-        Flickable {
-            id: agenda
-            width: parent.width
-            height: Math.min(contentHeight, 168)
-            visible: root._agenda.length > 0
-            contentHeight: agendaList.implicitHeight
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-
-            // A day's agenda opens at the first event not yet over, whole days aside.
-            function _toPresent(): void {
-                const list = root._agenda
-                let i = list.findIndex(e => !e.all_day && e.end > DateTime.now)
-                const item = i > 0 ? agendaRepeater.itemAt(i) : null
-                contentY = item ? Math.max(0, Math.min(item.y, contentHeight - height)) : 0
-            }
-            onContentHeightChanged: _toPresent()
-            Connections {
-                target: root
-                function on_AgendaChanged(): void { Qt.callLater(agenda._toPresent) }
-            }
-
-            Column {
-                id: agendaList
-                width: agenda.width
-                spacing: 6
-                Repeater {
-                    id: agendaRepeater
-                    model: root._agenda
-                    Row {
-                        id: entry
-                        required property var modelData
-                        readonly property bool current: !modelData.all_day && modelData.start <= DateTime.now && DateTime.now < modelData.end
-                        width: agendaList.width
-                        spacing: 8
-
-                        Rectangle {
-                            width: 3
-                            height: entryText.implicitHeight
-                            radius: 1.5
-                            color: Theme.colors.primary
-                            opacity: entry.current ? 1 : 0.45
-                        }
-                        Column {
-                            id: entryText
-                            width: parent.width - 11
-                            Text {
-                                width: parent.width
-                                text: entry.modelData.title || Translation.tr("(no title)")
-                                elide: Text.ElideRight
-                                color: entry.current ? Theme.colors.primary : Theme.widget.textColor
-                                font.family: Theme.widget.fontFamily
-                                font.pixelSize: Theme.widget.fontSizeSmall
-                                font.bold: entry.current
-                            }
-                            Text {
-                                width: parent.width
-                                text: root._when(entry.modelData)
-                                    + (entry.modelData.location ? " · " + entry.modelData.location : "")
-                                elide: Text.ElideRight
-                                color: Theme.widget.textColorDim
-                                font.family: Theme.widget.fontFamily
-                                font.pixelSize: Theme.widget.fontSizeSmall - 1
-                            }
-                        }
-                    }
-                }
-            }
+            day:   root.selected
         }
 
         // ── Notifications ────────────────────────────────────────────────────

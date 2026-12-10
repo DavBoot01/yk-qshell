@@ -4,3 +4,4 @@ ProcessesPanel 1.0 ProcessesPanel.qml
 ProcessRow 1.0 ProcessRow.qml
 TrendBox 1.0 TrendBox.qml
 ProcessesIpc 1.0 ProcessesIpc.qml
+HostGlance 1.0 HostGlance.qml
