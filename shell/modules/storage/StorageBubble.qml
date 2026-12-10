@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 
 import qs.themes
 import qs.services
@@ -186,7 +187,8 @@ BubbleMenu {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        const screen = PanelManager.activeScreen
+                        // The bubble's own screen, Quickshell's attached window's.
+                        const screen = footArea.QsWindow.window?.screen ?? null
                         root.hide()
                         StorageMenu.open(screen, "drives")
                     }

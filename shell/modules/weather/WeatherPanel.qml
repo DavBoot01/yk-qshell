@@ -17,6 +17,9 @@ import qs.widgets
 // view; Esc closes.
 FocusScope {
     id: root
+
+    // Done here (a choice made, an action that leaves): whoever shows it closes it.
+    signal done()
     focus: true
 
     readonly property real preferredWidth: 720
@@ -38,7 +41,7 @@ FocusScope {
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Tab) WeatherMenu.view = tabs.turned(1)
         else if (event.key === Qt.Key_Backtab) WeatherMenu.view = tabs.turned(-1)
-        else if (event.key === Qt.Key_Escape) PanelManager.close()
+        else if (event.key === Qt.Key_Escape) root.done()
         else return
         event.accepted = true
     }

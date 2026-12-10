@@ -20,6 +20,9 @@ import qs.widgets
 // empties the search, then closes.
 FocusScope {
     id: root
+
+    // Done here (a choice made, an action that leaves): whoever shows it closes it.
+    signal done()
     focus: true
 
     readonly property real preferredWidth: 720
@@ -51,7 +54,7 @@ FocusScope {
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Tab) UpdatesMenu.view = tabs.turned(1)
         else if (event.key === Qt.Key_Backtab) UpdatesMenu.view = tabs.turned(-1)
-        else if (event.key === Qt.Key_Escape) PanelManager.close()
+        else if (event.key === Qt.Key_Escape) root.done()
         else return
         event.accepted = true
     }
@@ -118,7 +121,7 @@ FocusScope {
                     text: "Upgrade"
                     on: UpdatesService.count > 0
                     enabled: UpdatesService.count > 0
-                    onClicked: { PanelManager.close(); UpdatesService.upgrade() }
+                    onClicked: { root.done(); UpdatesService.upgrade() }
                 }
             }
         }
@@ -206,7 +209,7 @@ FocusScope {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: { PanelManager.close(); UpdatesService.openLink(item.modelData.link) }
+                        onClicked: { root.done(); UpdatesService.openLink(item.modelData.link) }
                     }
                 }
             }

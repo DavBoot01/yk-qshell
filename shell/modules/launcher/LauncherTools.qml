@@ -211,7 +211,7 @@ Singleton {
     property var _next: null
     function run(item: var): void {
         root._next = item.run
-        PanelManager.close()
+        Launcher.close()
         later.restart()
     }
     Timer {

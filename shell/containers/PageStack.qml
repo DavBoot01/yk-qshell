@@ -10,6 +10,9 @@ import qs.services
 // from one opening to the next. The panel gives its pages in `pages` ({ id, component }); the first is
 // shown for an id none has.
 //
+// A page knows nothing of the panel: one with a `shown` property is told whether it is the one shown,
+// the panel open; its `done()` signal closes the panel.
+//
 // `preferredHeight` is the shown page's: the panel fits it.
 Item {
     id: root
@@ -46,8 +49,26 @@ Item {
             id: pageRepeater
             model: root.pages
             delegate: Loader {
+                id: pageLoader
+                required property int index
                 required property var modelData
                 sourceComponent: modelData.component
+
+                readonly property bool shown: PanelManager.activePanelId === root.panelId
+                    && root.pages.findIndex(p => p.id === PanelManager.activeContentId) === pageLoader.index
+                Binding {
+                    target:   pageLoader.item
+                    property: "shown"
+                    value:    pageLoader.shown
+                    when:     pageLoader.item !== null && "shown" in pageLoader.item
+                }
+
+                // A page that is done (a choice made, an action that leaves) closes the panel.
+                Connections {
+                    target: pageLoader.item
+                    ignoreUnknownSignals: true
+                    function onDone(): void { PanelManager.close() }
+                }
             }
         }
     }

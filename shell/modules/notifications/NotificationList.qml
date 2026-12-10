@@ -15,6 +15,16 @@ Column {
 
     spacing: 10
 
+    // In sight, its page shown and the panel open: the popups give way to it while it is.
+    property bool shown: false
+    Binding {
+        target: NotificationView
+        property: "listShown"
+        value: true
+        when: list.shown
+        restoreMode: Binding.RestoreBindingOrValue
+    }
+
     // The groups opened, by key, and whether do-not-disturb's durations show.
     property var _open: ({})
     property bool _dndMenu: false

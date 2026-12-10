@@ -47,7 +47,7 @@ Singleton {
     function open(): void {
         if (!VirtualDesktops.available)
             return
-        root._screen = PanelManager.focusedScreen()
+        root._screen = Screens.focused()
         root._open = true
     }
     function close(): void {

@@ -21,6 +21,9 @@ import qs.widgets
 // a monitor, its gadgets of lowest priority go behind a "…" by themselves; the priority is shown beside each.
 FocusScope {
     id: root
+
+    // Done here (a choice made, an action that leaves): whoever shows it closes it.
+    signal done()
     focus: true
 
     readonly property real preferredWidth: 1020
@@ -66,7 +69,7 @@ FocusScope {
         return m[(m.indexOf(mode) + 1) % m.length]
     }
 
-    Keys.onEscapePressed: PanelManager.close()
+    Keys.onEscapePressed: root.done()
 
     Item {
         id: header

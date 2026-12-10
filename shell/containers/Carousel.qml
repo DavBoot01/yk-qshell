@@ -7,7 +7,8 @@ import qs.services
 // Carousel — a horizontal pager for a panel's pages (the CenterDropdown's).
 //
 // The panel gives its pages in `pages` ({ id, component }) and its own `panelId`; page map, count, dots
-// and loaders all derive from them. The active page is driven by PanelManager.activeContentId.
+// and loaders all derive from them. The active page is driven by PanelManager.activeContentId. A page's
+// `done()` signal closes the panel.
 //
 // ── Navigation ────────────────────────────────────────────────────────────────
 //   • Clicking a bar chip calls PanelManager.toggle/open → activeContentId changes
@@ -81,6 +82,13 @@ Item {
                 width:           root.width
                 height:          pagesRow.height
                 sourceComponent: pageLoader.modelData.component
+
+                // A page that is done (a choice made, an action that leaves) closes the panel.
+                Connections {
+                    target: pageLoader.item
+                    ignoreUnknownSignals: true
+                    function onDone(): void { PanelManager.close() }
+                }
             }
         }
     }

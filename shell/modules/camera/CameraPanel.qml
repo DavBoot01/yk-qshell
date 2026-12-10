@@ -21,6 +21,9 @@ import qs.widgets
 // and its light with it. Tab and Shift+Tab turn the view; M turns the mirror; Esc closes.
 FocusScope {
     id: root
+
+    // Done here (a choice made, an action that leaves): whoever shows it closes it.
+    signal done()
     focus: true
 
     readonly property real preferredWidth: 1280
@@ -46,7 +49,7 @@ FocusScope {
     Component.onDestruction: CameraService.want(false)
 
     Keys.onPressed: event => {
-        if (event.key === Qt.Key_Escape) PanelManager.close()
+        if (event.key === Qt.Key_Escape) root.done()
         else if (event.key === Qt.Key_M) root.mirror = !root.mirror
         else if (event.key === Qt.Key_Tab) CameraMenu.view = tabs.turned(1)
         else if (event.key === Qt.Key_Backtab) CameraMenu.view = tabs.turned(-1)

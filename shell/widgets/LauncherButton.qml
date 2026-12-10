@@ -7,7 +7,7 @@ import qs.themes
 
 // Generic launcher trigger button.
 // Emit `activated` when clicked; the parent is responsible for wiring
-// this signal (the bar's launcher chip calls Launcher.toggle).
+// this signal (the bar's launcher chip calls Launcher.toggleFavorites).
 // Set `iconSource` to an image URL; if empty the icon area is hidden.
 // Set `iconColor` to tint the SVG; defaults to Theme.widget.iconColor.
 // Set `iconColor: "transparent"` to preserve the original SVG colors.

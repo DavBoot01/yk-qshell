@@ -21,6 +21,9 @@ import qs.services
 // Left and Right, or 1 to 6, choose; Enter acts; Esc closes.
 FocusScope {
     id: root
+
+    // Done here (a choice made, an action that leaves): whoever shows it closes it.
+    signal done()
     focus: true
 
     readonly property real preferredWidth: 760
@@ -49,7 +52,7 @@ FocusScope {
 
     function _run(id: string): void {
         root._pending = ""
-        PanelManager.close()
+        root.done()
         switch (id) {
         case "lock": LockService.lock(); break
         case "logout": SessionService.logout(); break

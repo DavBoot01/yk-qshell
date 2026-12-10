@@ -27,6 +27,9 @@ import qs.widgets
 Item {
     id: root
 
+    // Done here (a choice made, an action that leaves): whoever shows it closes it.
+    signal done()
+
     implicitWidth:  parent ? parent.width  : 0
     implicitHeight: parent ? parent.height : 0
 
@@ -82,7 +85,9 @@ Item {
     property int _span: 6 * 3600
     property var _points: []
 
-    readonly property bool _open: PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "power"
+    // Its panel's page shown, the panel open (PageStack tells it).
+    property bool shown: false
+    readonly property bool _open: root.shown
 
     function _askHistory(): void {
         if (!Battery.present || !Battery.hasHistory)
@@ -379,13 +384,13 @@ Item {
                 PillButton {
                     glyph: "󰌾"
                     text: "Lock"
-                    onClicked: { PanelManager.close(); LockService.lock() }
+                    onClicked: { root.done(); LockService.lock() }
                 }
                 PillButton {
                     glyph: "󰒲"
                     text: "Suspend"
                     enabled: SessionService.may("suspend")
-                    onClicked: { PanelManager.close(); SessionService.suspend() }
+                    onClicked: { root.done(); SessionService.suspend() }
                 }
                 PillButton {
                     glyph: "󰐥"

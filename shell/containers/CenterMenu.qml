@@ -33,9 +33,15 @@ Singleton {
 
     function toggle(screen): void {
         if (root.opened)
-            PanelManager.close()
+            root.close()
         else
             root.open(screen)
+    }
+
+    // Closes the panel, where it is the one shown.
+    function close(): void {
+        if (root.opened)
+            PanelManager.close()
     }
 
     function open(screen, view, detail): void {

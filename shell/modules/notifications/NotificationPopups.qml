@@ -33,8 +33,7 @@ Item {
     property var _byId: ({})
     ListModel { id: popups }
 
-    readonly property bool _panelShows: PanelManager.activePanelId === "side-right"
-        && PanelManager.activeContentId === "clock"
+    readonly property bool _panelShows: NotificationView.listShown
 
     function _remove(id: int): void {
         for (let i = 0; i < popups.count; i++) {

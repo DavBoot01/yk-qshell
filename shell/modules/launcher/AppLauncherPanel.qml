@@ -24,6 +24,9 @@ import qs.services
 // selected.
 FocusScope {
     id: root
+
+    // Done here (a choice made, an action that leaves): whoever shows it closes it.
+    signal done()
     focus: true
 
     readonly property string mode: LauncherTools.mode(search.text)
@@ -59,7 +62,7 @@ FocusScope {
 
     function _start(entry): void {
         AppLauncher.run(entry)
-        PanelManager.close()
+        root.done()
     }
 
     // ── Search ────────────────────────────────────────────────────────────────
@@ -151,7 +154,7 @@ FocusScope {
                 case Qt.Key_Escape:
                     // An open menu closes first.
                     if (menu.opened) menu.close()
-                    else PanelManager.close()
+                    else root.done()
                     break
                 default:
                     return
