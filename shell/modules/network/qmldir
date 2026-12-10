@@ -14,3 +14,4 @@ NetworkListItem 1.0 NetworkListItem.qml
 NetworkPage    1.0 NetworkPage.qml
 NetworkGadget 1.0 NetworkGadget.qml
 WifiGadget 1.0 WifiGadget.qml
+NetworkIpc 1.0 NetworkIpc.qml

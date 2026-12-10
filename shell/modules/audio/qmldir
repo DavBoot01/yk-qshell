@@ -11,3 +11,4 @@ LevelMeter      1.0 LevelMeter.qml
 AudioWidget      1.0 AudioWidget.qml
 AudioPanel      1.0 AudioPanel.qml
 AudioGadget 1.0 AudioGadget.qml
+MixerIpc 1.0 MixerIpc.qml

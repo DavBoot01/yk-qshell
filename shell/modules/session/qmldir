@@ -2,3 +2,4 @@ module qs.modules.session
 singleton SessionMenu 1.0 SessionMenu.qml
 SessionPanel 1.0 SessionPanel.qml
 PowerGadget 1.0 PowerGadget.qml
+SessionIpc 1.0 SessionIpc.qml

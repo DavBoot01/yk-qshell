@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
 
+import qs
 import qs.services
 import qs.main_containers
 import qs.modules.barconfig
@@ -53,6 +54,27 @@ BarContainer {
     id: bar
     position: "top"
     onStripRightClicked: screen => BarSettings.toggle(screen)
+
+    // ── The bar's own IPC ─────────────────────────────────────────────────────
+    //   qs ipc call bar toggle | open | close          shown or hidden
+    //   qs ipc call bar settings                       the bar's settings
+    //   qs ipc call bar more <zone>                    the gadgets behind a zone's "…"
+    //   qs ipc call bar mode <id> <auto|always|menu|off>
+    //   qs ipc call bar layout                         the layout as BarConfig holds it
+    IpcHandler {
+        target: "bar"
+        function toggle(): void { GlobalStates.barOpen = !GlobalStates.barOpen }
+        function open():   void { GlobalStates.barOpen = true }
+        function close():  void { GlobalStates.barOpen = false }
+        // Its settings; the gadgets behind a zone's "…"; a gadget's way; the layout as BarConfig holds it.
+        function settings(): void { BarSettings.toggle(Screens.focused()) }
+        function more(zone: string): string { return BarOverflow.openOn(Screens.focused()?.name ?? "", zone) }
+        function mode(id: string, mode: string): void { BarConfig.setMode(id, mode) }
+        function layout(): string {
+            return BarConfig.zones.map(z => z + ": " + BarConfig.layout[z]
+                .map(e => e.id + (e.mode === "auto" ? "" : "=" + e.mode)).join(" ")).join("\n")
+        }
+    }
 
     // The launcher (modules/launcher): the favourites first, every application
     // once something is typed; on the monitor Hyprland has focused.

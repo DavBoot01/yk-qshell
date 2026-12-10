@@ -8,3 +8,4 @@ DesktopIndicator 1.0 DesktopIndicator.qml
 ScratchpadIndicator 1.0 ScratchpadIndicator.qml
 DesktopsGadget 1.0 DesktopsGadget.qml
 ScratchpadsGadget 1.0 ScratchpadsGadget.qml
+DesktopsIpc 1.0 DesktopsIpc.qml

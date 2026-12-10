@@ -5,3 +5,6 @@ MonitorCard 1.0 MonitorCard.qml
 BrightnessWidget 1.0 BrightnessWidget.qml
 KeyboardGadget 1.0 KeyboardGadget.qml
 BrightnessGadget 1.0 BrightnessGadget.qml
+BrightnessIpc 1.0 BrightnessIpc.qml
+DisplayIpc 1.0 DisplayIpc.qml
+KeyboardIpc 1.0 KeyboardIpc.qml
