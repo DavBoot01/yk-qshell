@@ -5,7 +5,7 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // BarSettingsPanel — the bar, arranged: its three zones side by side, each with its gadgets in order. Each
 // gadget is moved along its zone and into the next with ← →, and set to one of four ways:

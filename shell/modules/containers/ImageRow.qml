@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // ImageRow — one image: its tags, its size, when it was built, how many containers use it; and remove, which
 // asks twice, and forces where containers still use it only when asked a third time.

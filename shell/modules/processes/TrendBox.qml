@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.themes
-import qs.modules.common
+import qs.widgets
 
 // TrendBox — a few figures over time in one frame, as btop draws the network: a title, each figure's
 // colour, name and present value, and their graphs over one another, scaled to the highest reading shown

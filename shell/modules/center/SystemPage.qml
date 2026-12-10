@@ -10,7 +10,7 @@ import qs.modules.containers
 import qs.modules.updates
 import qs.modules.display
 import qs.modules.printers
-import qs.modules.common
+import qs.widgets
 
 // SystemPage — CPU and RAM detail view.
 //

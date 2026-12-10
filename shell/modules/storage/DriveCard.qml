@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // DriveCard — one drive: what it is, its maker's size, its bus, whether it is failing; its volumes one under
 // the other (VolumeRow); and, for one that is plugged in and taken out, eject and power off — which unmount

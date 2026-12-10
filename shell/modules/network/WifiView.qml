@@ -5,7 +5,7 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // WifiView — the networks in range, the strongest first, the one joined on top (NetworkPanel, view Wi-Fi).
 // A click joins a network: a saved one at once, an open one at once, a secured one once its passphrase is

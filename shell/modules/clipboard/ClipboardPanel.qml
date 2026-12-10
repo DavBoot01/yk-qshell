@@ -5,7 +5,7 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // ClipboardPanel — the clipboard's history in the middle of the screen (ClipboardMenu, contentId
 // "clipboard"): a search over what was copied, the entries newest first with the pinned ones on top, and

@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // VolumeRow — one volume of a drive: its name, filesystem and size, where it is mounted and how full it is,
 // and what can be done with it — open it, mount or unmount it, unlock an encrypted one with its passphrase

@@ -7,7 +7,7 @@ import Quickshell
 import qs.themes
 import qs.services
 import qs.containers
-import qs.modules.common
+import qs.widgets
 
 // CameraBubble — the camera at hand, in a speech bubble (BubblePanel) whose tip points at the bar's camera
 // chip: opened by a right click on it, or `qs ipc call camera bubble`.

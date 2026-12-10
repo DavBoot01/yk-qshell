@@ -6,7 +6,7 @@ import QtQuick.Controls.Basic as QC
 import qs.themes
 import qs.services
 import qs.modules.files
-import qs.modules.common
+import qs.widgets
 
 // ManagerPanel — the whole of Bluetooth, in the middle of the screen (BluetoothManager, contentId
 // "bluetooth"), as Blueman's manager has it, in three views:

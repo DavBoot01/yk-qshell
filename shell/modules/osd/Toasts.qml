@@ -6,7 +6,7 @@ import Quickshell.Wayland
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 import qs.modules.storage
 import qs.modules.health
 import qs.modules.processes

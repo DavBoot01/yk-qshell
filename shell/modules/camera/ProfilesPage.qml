@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // ProfilesPage — the profiles of the camera captured: its controls as they are now, saved under a name;
 // each applied with one click, the one the camera holds now marked, and one of them, where it is marked so,

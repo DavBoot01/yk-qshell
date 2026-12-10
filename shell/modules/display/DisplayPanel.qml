@@ -5,7 +5,7 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 import qs.modules.audio
 
 // DisplayPanel — the screen and the keyboard, in the middle of the screen (DisplayMenu, contentId

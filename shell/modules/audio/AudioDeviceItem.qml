@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // AudioDeviceItem — one output or input: what it is, its name, whether it is the default, its mute and
 // its volume; with `showPorts`, the port it is on, which a click opens to the others. A click on the name

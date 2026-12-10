@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // AudioCardItem — one card in the mixer's configuration: what it is, its name, and the profile it runs,
 // which a click opens to the others — duplex or output only, stereo or surround, a headset's playback or

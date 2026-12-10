@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // ServiceRow — one service: its state as a dot, its name and description, whether it starts at boot; opened,
 // what systemd says of it — since when, its main process, its memory and tasks, its restarts, where its

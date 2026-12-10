@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // ProcessRow — one process in the list: its name, pid, owner, CPU and memory; opened, the whole of it — its
 // command line, when it started, its cgroup, its I/O — and what can be done to it: end it, kill it, pause and

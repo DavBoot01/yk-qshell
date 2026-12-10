@@ -7,7 +7,7 @@ import Quickshell
 import qs.themes
 import qs.services
 import qs.containers
-import qs.modules.common
+import qs.widgets
 
 // StorageBubble — the drives at a glance, in a speech bubble (BubblePanel) whose tip points at the bar's
 // disks chip: opened by a right click on it.
