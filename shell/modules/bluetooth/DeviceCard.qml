@@ -5,6 +5,7 @@ import QtQuick
 import qs.themes
 import qs.services
 import qs.modules.audio
+import qs.modules.common
 
 // DeviceCard — one paired device in the Bluetooth manager, as Blueman's device menu and its properties
 // show it. On a line: what it is, its name, its emblems, its battery and its connection. Opened by a click:

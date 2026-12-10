@@ -6,7 +6,6 @@ import QtQuick.Controls.Basic as QC
 import qs.themes
 import qs.services
 import qs.modules.common
-import qs.modules.bluetooth
 
 // CameraPanel — the cameras, in the middle of the screen (CameraMenu, contentId "camera"), as a camera
 // application has them:

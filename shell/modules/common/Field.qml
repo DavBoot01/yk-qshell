@@ -5,7 +5,7 @@ import QtQuick
 import qs.themes
 import qs.services
 
-// Field — a labelled line of text, as the network manager's forms have it: its label dim above, the line in
+// Field — a labelled line of text, as the managers' forms have it: its label dim above, the line in
 // a rounded box below; `secret` hides what is typed, `hint` shows while it is empty.
 Column {
     id: root

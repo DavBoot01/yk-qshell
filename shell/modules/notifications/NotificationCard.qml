@@ -65,7 +65,7 @@ Item {
         anchors.fill: parent
         radius: 16
         color: card.popup ? Theme.bar.tabBackground
-             : card.hovered ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.045)
+             : card.hovered ? Theme.widget.hoverBackground : Theme.widget.subtleBackground
         border.width: card.critical ? 1.5 : (card.popup ? 1 : 0)
         border.color: card.critical ? Theme.colors.critical : Theme.surface.rimColor
         Behavior on color { ColorAnimation { duration: 120 } }
@@ -248,7 +248,7 @@ Item {
                 width: parent.width
                 height: 32
                 radius: 10
-                color: Qt.rgba(1, 1, 1, 0.06)
+                color: Theme.widget.subtleBackground
                 border.width: 1
                 border.color: replyInput.activeFocus ? Theme.colors.primary : Theme.surface.rimColor
 

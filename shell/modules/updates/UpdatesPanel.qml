@@ -6,7 +6,6 @@ import QtQuick.Controls.Basic as QC
 import qs.themes
 import qs.services
 import qs.modules.common
-import qs.modules.bluetooth
 
 // UpdatesPanel — what waits to be installed, in the middle of the screen (UpdatesMenu, contentId
 // "updates"), in two views:
@@ -180,7 +179,7 @@ FocusScope {
                     readonly property bool _fresh: modelData.at > UpdatesService.lastUpgrade
                     width: list.width
                     height: newsColumn.implicitHeight + 16
-                    radius: 8
+                    radius: Theme.rounding.card
                     color: newsHover.containsMouse ? Theme.widget.activeBackground : Theme.widget.subtleBackground
                     Column {
                         id: newsColumn

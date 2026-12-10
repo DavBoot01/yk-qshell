@@ -7,8 +7,6 @@ import qs.themes
 import qs.services
 import qs.modules.common
 import qs.modules.audio
-import qs.modules.bluetooth
-import qs.modules.network
 
 // DisplayPanel — the screen and the keyboard, in the middle of the screen (DisplayMenu, contentId
 // "display"), in four views:
@@ -307,7 +305,7 @@ FocusScope {
                         readonly property bool _active: kb.draft === null && index === KeyboardService.active
                         width: kb.width
                         height: 40
-                        radius: 8
+                        radius: Theme.rounding.card
                         color: _active ? Theme.widget.activeBackground : Theme.widget.subtleBackground
                         Text {
                             anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
@@ -369,7 +367,7 @@ FocusScope {
                         required property var modelData
                         width: kb.width
                         height: 34
-                        radius: 8
+                        radius: Theme.rounding.card
                         color: addHover.containsMouse ? Theme.widget.activeBackground : "transparent"
                         Text {
                             anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }

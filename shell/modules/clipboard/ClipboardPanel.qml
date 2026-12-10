@@ -5,7 +5,7 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.bluetooth
+import qs.modules.common
 
 // ClipboardPanel — the clipboard's history in the middle of the screen (ClipboardMenu, contentId
 // "clipboard"): a search over what was copied, the entries newest first with the pinned ones on top, and
@@ -127,7 +127,7 @@ FocusScope {
     // ── The entries ───────────────────────────────────────────────────────────
     ListView {
         id: list
-        anchors { top: field.bottom; topMargin: 14; left: parent.left; bottom: footer.top; bottomMargin: 10 }
+        anchors { top: field.bottom; topMargin: 14; left: parent.left; bottom: actions.top; bottomMargin: 10 }
         width: 380
         clip: true
         model: root.results
@@ -248,7 +248,7 @@ FocusScope {
 
     // ── Footer ────────────────────────────────────────────────────────────────
     Item {
-        id: footer
+        id: actions
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: 30
 

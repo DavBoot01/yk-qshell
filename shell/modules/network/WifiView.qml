@@ -5,7 +5,7 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.bluetooth
+import qs.modules.common
 
 // WifiView — the networks in range, the strongest first, the one joined on top (NetworkPanel, view Wi-Fi).
 // A click joins a network: a saved one at once, an open one at once, a secured one once its passphrase is
@@ -33,7 +33,7 @@ Item {
     }
 
     Row {
-        id: top
+        id: header
         anchors { top: parent.top; left: parent.left }
         spacing: 6
         PillButton {
@@ -49,10 +49,10 @@ Item {
         }
     }
     Text {
-        anchors { right: parent.right; verticalCenter: top.verticalCenter }
+        anchors { right: parent.right; verticalCenter: header.verticalCenter }
         text: WiFiService.connectingTo !== "" ? "󰔟  " + Translation.tr("Joining") + " " + WiFiService.connectingTo
             : WiFiService.connectError !== "" ? "󰀨  " + WiFiService.connectError : ""
-        width: parent.width - top.width - 20
+        width: parent.width - header.width - 20
         horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
         color: WiFiService.connectError !== "" ? Theme.widget.colorCritical : Theme.widget.textColorDim
@@ -63,7 +63,7 @@ Item {
     // A hidden network: its name, its security, its passphrase.
     Column {
         id: hidden
-        anchors { top: top.bottom; topMargin: root._hidden ? 10 : 0; left: parent.left; right: parent.right }
+        anchors { top: header.bottom; topMargin: root._hidden ? 10 : 0; left: parent.left; right: parent.right }
         visible: root._hidden
         height: root._hidden ? implicitHeight : 0
         spacing: 6

@@ -8,3 +8,5 @@ Caption 1.0 Caption.qml
 Segments 1.0 Segments.qml
 HistoryGraph 1.0 HistoryGraph.qml
 DimText 1.0 DimText.qml
+PillButton 1.0 PillButton.qml
+Field 1.0 Field.qml

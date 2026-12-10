@@ -5,7 +5,7 @@ import QtQuick
 import qs.themes
 import qs.services
 
-// PillButton — a small button of the Bluetooth page and manager: a glyph, a word, or both. `on` marks it
+// PillButton — a small button, as the managers and the pages have them: a glyph, a word, or both. `on` marks it
 // as a switch that is on; `danger` colours what cannot be undone.
 //
 // Props: glyph, text (translated here), on, danger, enabled

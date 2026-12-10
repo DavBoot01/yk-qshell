@@ -6,7 +6,6 @@ import QtQuick.Controls.Basic as QC
 import qs.themes
 import qs.services
 import qs.modules.common
-import qs.modules.bluetooth
 
 // HealthPanel — the host's services and its journal, in the middle of the screen (HealthMenu, contentId
 // "health"), in two views:

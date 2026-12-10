@@ -6,7 +6,6 @@ import QtQuick.Controls.Basic as QC
 import qs.themes
 import qs.services
 import qs.modules.common
-import qs.modules.bluetooth
 
 // PrintersPanel — the printers and their queue, in the middle of the screen (PrintersMenu, contentId
 // "printers"), in two views:
@@ -161,7 +160,7 @@ FocusScope {
                     required property var modelData
                     width: list.width
                     height: 40
-                    radius: 8
+                    radius: Theme.rounding.card
                     color: Theme.widget.subtleBackground
                     Text {
                         anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }

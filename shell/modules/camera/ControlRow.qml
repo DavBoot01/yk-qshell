@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.bluetooth
+import qs.modules.common
 
 // ControlRow — one control of the camera, as its kind asks: a slider for a number, a switch for on and
 // off, the choices of a menu, a button. Its name, its value, and a way back to its default where it is

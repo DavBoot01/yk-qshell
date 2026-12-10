@@ -6,7 +6,6 @@ import QtQuick.Controls.Basic as QC
 import qs.themes
 import qs.services
 import qs.modules.common
-import qs.modules.bluetooth
 
 // ProcessesPanel — the host's processes, in the middle of the screen (ProcessesMenu, contentId "processes"),
 // as a task manager has them:
