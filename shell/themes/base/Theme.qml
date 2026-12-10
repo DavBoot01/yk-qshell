@@ -15,7 +15,7 @@ ThemeBase {
     // Hyprland blurs the myshell:* layers behind it (see the README). Keep it
     // above the rule's ignore_alpha (0.45) and the side panel's dim below it,
     // so the panels are blurred and the dimmed screen is not.
-    bar.stripBackground:       Qt.rgba(0, 0, 0, 0.72)
+    bar.background:            Qt.rgba(0, 0, 0, 0.72)
     centerDropdown.background: Qt.rgba(0, 0, 0, 0.72)
     sidePanel.background:      Qt.rgba(0, 0, 0, 0.72)
     bubble.background:         Qt.rgba(0, 0, 0, 0.72)

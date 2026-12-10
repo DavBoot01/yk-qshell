@@ -13,13 +13,12 @@ OverlayPanel {
     panelId: "center-dropdown"
     edge:    "top"
 
-    // With the bar drawn as tabs, the centre tab grows this panel out of itself
-    // (BarContainer); this window serves the strip shape alone.
-    active: !(Theme.bar.shape === "tabs" && Theme.centerDropdown.morph)
+    // Where the centre tab grows this panel out of itself (Theme.centerDropdown.morph, BarContainer), this
+    // window is not needed.
+    active: !Theme.centerDropdown.morph
 
-    // Panel rests below the bar (strip + floating margins).
+    // Panel rests below the bar.
     topInset: Theme.sizes.barHeight
-        + (Theme.bar.floating ? Theme.bar.floatingMargin * 2 : 0)
 
     panelWidth:  Theme.sizes.centerDropdownWidth
     panelHeight: Math.min(

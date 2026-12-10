@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import QtQuick.Effects
 
 import qs.themes
 import qs.services
@@ -24,11 +23,8 @@ import qs.services
 //       content: Component { NetworkWidget { … } }
 //   }
 //
-// ── Style modes ───────────────────────────────────────────────────────────────
-//   "solid"       — filled Rectangle + border
-//   "blur"        — tinted fill + layer.effect blur hint + border
-//   "outline"     — transparent fill, border only
-//   "transparent" — no fill, no border, content only (default)
+// ── Look ──────────────────────────────────────────────────────────────────────
+//   No chrome of its own unless `filled` (Theme.bar.chip.filled): then a background and a border.
 //
 // ── Sizing ────────────────────────────────────────────────────────────────────
 //   Width  = contentLoader.implicitWidth + horizontalPadding * 2
@@ -39,9 +35,8 @@ Item {
     required property Component content
 
     // ── Visual style ──────────────────────────────────────────────────────────
-    property string styleMode:         Theme.bar.chip.defaultStyle
+    property bool   filled:            Theme.bar.chip.filled
     property color  background:        Theme.bar.chip.background
-    property real   backgroundOpacity: Theme.bar.chip.backgroundOpacity
     property color  borderColor:       Theme.bar.chip.borderColor
     property real   borderWidth:       Theme.bar.chip.borderWidth
     property real   radius:            Theme.bar.chip.radius
@@ -81,20 +76,10 @@ Item {
         anchors.fill: parent
         radius: root.radius
 
-        color: (root.styleMode === "solid" || root.styleMode === "blur")
-               ? Qt.rgba(root.background.r, root.background.g, root.background.b,
-                         root.backgroundOpacity)
-               : "transparent"
-
-        border.color: root.styleMode !== "transparent" ? root.borderColor : "transparent"
-        border.width: root.styleMode !== "transparent" ? root.borderWidth : 0
-
-        layer.enabled: root.styleMode === "blur"
-        layer.effect: MultiEffect {
-            blurEnabled: true
-            blurMax:     Theme.bar.chip.blurRadius
-            blur:        1.0
-        }
+        visible: root.filled
+        color: root.background
+        border.color: root.borderColor
+        border.width: root.borderWidth
     }
 
     // Active-state overlay — visible when this chip's panel is open.

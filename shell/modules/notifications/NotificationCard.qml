@@ -64,7 +64,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: 16
-        color: card.popup ? Theme.bar.tabBackground
+        color: card.popup ? Theme.bar.background
              : card.hovered ? Theme.widget.hoverBackground : Theme.widget.subtleBackground
         border.width: card.critical ? 1.5 : (card.popup ? 1 : 0)
         border.color: card.critical ? Theme.colors.critical : Theme.surface.rimColor

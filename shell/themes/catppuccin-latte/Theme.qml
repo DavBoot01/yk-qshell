@@ -17,15 +17,13 @@ ThemeBase {
     colors.textSurfaceVariant: "#7c7f93"
     colors.outline:            "#acb0be"
 
-    // ── Bar — white strip, violet accent ──────────────────────────────────────
-    bar.stripBackground:       Qt.rgba(0.94, 0.95, 0.96, 0.85)
-    bar.stripShadowColor:      Qt.rgba(0, 0, 0, 0.15)
+    // ── Bar — white tabs, violet accent ───────────────────────────────────────
+    bar.background:            Qt.rgba(0.94, 0.95, 0.96, 0.85)
 
     bar.pill.background:       Qt.rgba(1, 1, 1, 0.70)
     bar.pill.borderColor:      "#8839ef"
-    bar.pill.shadowColor:      Qt.rgba(0, 0, 0, 0.20)
 
-    bar.chip.defaultStyle:     "solid"
+    bar.chip.filled:           true
     bar.chip.background:       Qt.rgba(1, 1, 1, 0.80)
     bar.chip.borderColor:      "#8839ef"
 

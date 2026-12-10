@@ -160,7 +160,7 @@ PanelWindow {
             Rectangle {
                 anchors.fill: parent
                 radius: 16
-                color: Theme.bar.tabBackground
+                color: Theme.bar.background
                 border.width: card._offer ? 1.5 : 1
                 border.color: card._offer ? Theme.widget.colorWarn
                             : card._failed ? Theme.colors.critical : Theme.surface.rimColor

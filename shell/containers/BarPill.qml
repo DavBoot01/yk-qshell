@@ -1,17 +1,11 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 
 import qs.themes
 
-// BarPill — a single pill-shaped container with configurable style mode.
-//
-// Style modes (styleMode property):
-//   "solid"       — filled Rectangle at backgroundOpacity + border
-//   "blur"        — tinted fill (backgroundOpacity) + layer.effect blur hint + border
-//   "outline"     — transparent fill, border only
-//   "transparent" — no fill, no border, content only
+// BarPill — the container of a zone's gadgets, inside its tab: no chrome of its own unless `filled`
+// (Theme.bar.pill.filled), then a background and a border.
 //
 // Sizing:
 //   Height is fixed: Theme.sizes.barHeight − Theme.bar.pill.verticalMargin * 2
@@ -24,7 +18,6 @@ import qs.themes
 // Usage:
 //   BarPill {
 //       content: Component { Text { text: "Hello" } }
-//       styleMode: "outline"
 //   }
 Item {
     id: root
@@ -37,10 +30,9 @@ Item {
     // the correct screen to PanelManager when opening overlay panels.
     property var screen: null
 
-    // Style knobs — all default from Theme.bar.pill.*
-    property string styleMode:         Theme.bar.pill.defaultStyle
+    // Look — all default from Theme.bar.pill.*
+    property bool   filled:            Theme.bar.pill.filled
     property color  background:        Theme.bar.pill.background
-    property real   backgroundOpacity: Theme.bar.pill.backgroundOpacity
     property color  borderColor:       Theme.bar.pill.borderColor
     property real   borderWidth:       Theme.bar.pill.borderWidth
     property real   radius:            Theme.bar.pill.radius
@@ -106,26 +98,10 @@ Item {
         anchors.fill: parent
         radius: root.radius
 
-        // solid / blur → filled; outline / transparent → no fill
-        color: (root.styleMode === "solid" || root.styleMode === "blur")
-               ? Qt.rgba(root.background.r, root.background.g, root.background.b,
-                         root.backgroundOpacity)
-               : "transparent"
-
-        // transparent → no border; all others → border visible
-        border.color: root.styleMode !== "transparent" ? root.borderColor : "transparent"
-        border.width: root.styleMode !== "transparent" ? root.borderWidth : 0
-
-        // blur mode: render pill to its own layer so the compositor can detect
-        // the region for blur, and add a QML-side blur hint via MultiEffect.
-        // Activate compositor blur with a Hyprland layerrule:
-        //   layerrule = blur, ^(myshell:bar)$
-        layer.enabled: root.styleMode === "blur"
-        layer.effect: MultiEffect {
-            blurEnabled: true
-            blurMax:     Theme.bar.pill.blurRadius
-            blur:        1.0
-        }
+        visible: root.filled
+        color: root.background
+        border.color: root.borderColor
+        border.width: root.borderWidth
     }
 
     // ── Content ───────────────────────────────────────────────────────────────
