@@ -8,7 +8,7 @@ import qs.services
 import qs.modules.audio
 import qs.modules.session
 import qs.modules.display
-import qs.modules.common
+import qs.widgets
 
 // PowerPanel — the power page of the right panel, opened by the battery chip and the brightness chip:
 //

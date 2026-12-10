@@ -16,3 +16,15 @@ CircularGauge    1.0 CircularGauge.qml
 ScratchpadIndicator   1.0 ScratchpadIndicator.qml
 BrightnessWidget 1.0 BrightnessWidget.qml
 ClipboardWidget  1.0 ClipboardWidget.qml
+singleton Format 1.0 Format.qml
+ViewTabs 1.0 ViewTabs.qml
+Banner 1.0 Banner.qml
+Meter 1.0 Meter.qml
+SearchBox 1.0 SearchBox.qml
+Caption 1.0 Caption.qml
+Segments 1.0 Segments.qml
+HistoryGraph 1.0 HistoryGraph.qml
+DimText 1.0 DimText.qml
+PillButton 1.0 PillButton.qml
+Field 1.0 Field.qml
+ChoiceList 1.0 ChoiceList.qml

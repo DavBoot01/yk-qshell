@@ -5,7 +5,7 @@ import Quickshell
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // AudioStreamItem — one application playing or recording: its icon, its name and what it plays, its mute
 // and its volume, and the output it plays on (the input it records from), which a click opens to move it

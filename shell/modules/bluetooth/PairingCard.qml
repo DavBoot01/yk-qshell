@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // PairingCard — a pairing waiting for the person: the code to confirm or to type on the device, or a field
 // for the PIN or the passkey the device asks for, and the answer. Hidden while no pairing waits.

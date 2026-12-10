@@ -5,7 +5,7 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // ProfilesView — every saved profile, the active first, then the last used (NetworkPanel, view Profiles).
 // One opened at a time: its settings as the manager holds them, and the form of what can be changed of it.

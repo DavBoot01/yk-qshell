@@ -3,13 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.themes
-import qs.services
 
 // ScratchpadIndicator — the scratchpads of hyprland-vdm (0.10), one pill each, for the current desktop.
 //
-// Every desktop has each scratchpad declared with vdm.scratchpad; the pills are those of the desktop shown
-// (VirtualDesktops.current), and say whether each is open on a monitor or holds windows. Reads
-// VirtualDesktops directly.
+// Every desktop has each scratchpad declared with vdm.scratchpad; the pills are those of the desktop shown,
+// and say whether each is open on a monitor or holds windows. Given them (`scratchpads`); what is done with
+// a click it tells (toggle, moveWindow).
 //
 // ── Visual states ─────────────────────────────────────────────────────────────
 //   open      — filled with the accent colour: the scratchpad shows on a monitor
@@ -22,13 +21,18 @@ import qs.services
 //   hides the chip.
 //
 // ── Interactions ──────────────────────────────────────────────────────────────
-//   Left click  → VirtualDesktops.toggleScratchpad(name): summon it on the focused monitor, or dismiss it
-//   Right click → VirtualDesktops.moveToScratchpad(name, ""): put the focused window into it, or take it
-//                 back out when it is in it
+//   Left click  → toggle(name): summon it on the focused monitor, or dismiss it
+//   Right click → moveWindow(name): put the focused window into it, or take it back out when it is in it
 Item {
     id: root
 
-    readonly property bool _shown: VirtualDesktops.available && VirtualDesktops.scratchpads.length > 0
+    // { name, open, windows } each: open, shown on a monitor; windows, how many it holds.
+    property var scratchpads: []
+
+    signal toggle(string name)
+    signal moveWindow(string name)
+
+    readonly property bool _shown: root.scratchpads.length > 0
     readonly property real _height: Theme.widget.fontSizeSmall + 7
 
     visible:        root._shown
@@ -41,20 +45,15 @@ Item {
         anchors.centerIn: parent
 
         Repeater {
-            model: VirtualDesktops.scratchpads
+            model: root.scratchpads
 
-            // { name, exec }
             delegate: Item {
                 id: pill
 
                 required property var modelData
 
-                readonly property int desktop: VirtualDesktops.current?.index ?? 0
-                readonly property bool open: VirtualDesktops.slots.some(s => s.scratchpad
-                    && s.scratchpad.name === pill.modelData.name && s.scratchpad.desktop === pill.desktop)
-                readonly property int windows: (VirtualDesktops.current?.scratchpads ?? [])
-                    .find(p => p.name === pill.modelData.name)?.windows ?? 0
-                readonly property bool held: pill.windows > 0
+                readonly property bool open: pill.modelData.open
+                readonly property bool held: pill.modelData.windows > 0
 
                 implicitWidth:  label.implicitWidth + 12
                 implicitHeight: root._height
@@ -108,9 +107,9 @@ Item {
 
                     onClicked: event => {
                         if (event.button === Qt.RightButton)
-                            VirtualDesktops.moveToScratchpad(pill.modelData.name, "")
+                            root.moveWindow(pill.modelData.name)
                         else
-                            VirtualDesktops.toggleScratchpad(pill.modelData.name)
+                            root.toggle(pill.modelData.name)
                     }
                 }
             }

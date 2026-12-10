@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // AdapterView — the adapter, as Blueman's adapter preferences show it: its name, which other devices see
 // and which can be changed; its power; its visibility — hidden, always visible, or visible for a few

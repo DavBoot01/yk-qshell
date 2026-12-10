@@ -3,13 +3,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.themes
-import qs.services
 
 // DesktopIndicator — the virtual desktops of hyprland-vdm, one square each.
 //
 // A single indicator for the whole session: every monitor switches desktop
 // together, so the bar shows it once, not per screen. Each square carries the
-// desktop's number (not its name). Reads VirtualDesktops directly.
+// desktop's number (not its name). Given the desktops (`desktops`, VirtualDesktops' records); what is
+// done with a click or the wheel it tells (switchTo, step, optionsRequested).
 //
 // ── Visual states ─────────────────────────────────────────────────────────────
 //   active    — filled with the accent colour, number in the background colour
@@ -18,22 +18,28 @@ import qs.services
 //   hover     — hover background on the squares that are not active
 //
 // ── Unavailable ───────────────────────────────────────────────────────────────
-//   Until a record arrives, or while Hyprland / hyprland-vdm is missing
-//   (VirtualDesktops.available false), the indicator has no squares and no
-//   size: nothing is shown. Bar.qml also hides the chip, so no empty slot.
+//   With no desktops (`desktops` empty: no record yet, or no Hyprland or
+//   hyprland-vdm), the indicator has no squares and no size: nothing is
+//   shown. Bar.qml also hides the chip, so no empty slot.
 //
 // ── Interactions ──────────────────────────────────────────────────────────────
-//   Left click  → VirtualDesktops.switchTo(index)
+//   Left click  → switchTo(index)
 //   Right click → optionsRequested(index, square)  (the options bubble)
-//   Wheel       → down: next(), up: prev() — as Hyprland's default
+//   Wheel       → step(+1) down, step(-1) up — as Hyprland's default
 //                 mouse_down / mouse_up binds. One step per notch; a touchpad's
 //                 fine scrolling is gathered into whole notches.
 Item {
     id: root
 
+    // { index, name, windows, occupied, active } each.
+    property var desktops: []
+
+    signal switchTo(int desktop)
+    // +1 the next desktop, -1 the one before.
+    signal step(int by)
     signal optionsRequested(int desktop, Item anchor)
 
-    readonly property bool _shown: VirtualDesktops.available && VirtualDesktops.count > 0
+    readonly property bool _shown: root.desktops.length > 0
 
     // Side of a square: the widget font with a little room around the digits.
     readonly property real _side: Theme.widget.fontSizeSmall + 7
@@ -52,12 +58,8 @@ Item {
             if (steps === 0)
                 return
             root._wheel -= steps * 120
-            for (let i = 0; i < Math.abs(steps); ++i) {
-                if (steps > 0)
-                    VirtualDesktops.prev()
-                else
-                    VirtualDesktops.next()
-            }
+            for (let i = 0; i < Math.abs(steps); ++i)
+                root.step(steps > 0 ? -1 : 1)
         }
     }
 
@@ -67,9 +69,8 @@ Item {
         anchors.centerIn: parent
 
         Repeater {
-            model: VirtualDesktops.desktops
+            model: root.desktops
 
-            // { index, name, windows, occupied, active }
             delegate: Item {
                 id: square
 
@@ -133,7 +134,7 @@ Item {
                         if (event.button === Qt.RightButton)
                             root.optionsRequested(square.modelData.index, square)
                         else
-                            VirtualDesktops.switchTo(square.modelData.index)
+                            root.switchTo(square.modelData.index)
                     }
                 }
             }

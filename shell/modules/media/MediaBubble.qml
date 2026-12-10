@@ -7,7 +7,7 @@ import Quickshell
 import qs.themes
 import qs.services
 import qs.containers
-import qs.modules.common
+import qs.widgets
 
 // MediaBubble — the player at hand, in a speech bubble (BubblePanel) whose tip points at the bar's media
 // chip: opened by a click on it, or `qs ipc call media bubble`.

@@ -5,7 +5,7 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // UpdatesPanel — what waits to be installed, in the middle of the screen (UpdatesMenu, contentId
 // "updates"), in two views:

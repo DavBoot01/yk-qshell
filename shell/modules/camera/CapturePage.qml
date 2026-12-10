@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // CapturePage — which camera, and how it captures: the cameras of the host, the one captured marked; its
 // formats the Plugin captures; their sizes, the largest first; their rates. A choice takes effect at

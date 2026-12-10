@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // FormatCard — a volume of a removable drive formatted anew, as the Plugin wants it done: the filesystem and
 // the label chosen, the plan asked and shown — what will be erased, and what stands in the way — and only

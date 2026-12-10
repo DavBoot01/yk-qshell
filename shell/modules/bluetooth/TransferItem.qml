@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // TransferItem — one file sent or received, in the manager's Files view: which way, its name and the
 // device, how far it is, and what can be done with it — give it up while it moves, open the folder of a

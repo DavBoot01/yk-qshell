@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // BluetoothListItem — one device, on a line: what it is, its name, its state — trusted, blocked, connected,
 // its battery — the strength of its signal while a discovery hears it, and the action that fits it:

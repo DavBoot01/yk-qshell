@@ -5,7 +5,7 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.common
+import qs.widgets
 
 // ContainersPanel — the host's containers, in the middle of the screen (ContainersMenu, contentId
 // "containers"), in two views:
