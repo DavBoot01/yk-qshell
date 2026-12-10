@@ -26,22 +26,9 @@ import qs.containers
 // The input mask (_maskTarget) always exposes at least hoverRegionHeight pixels
 // at the top of the window so hover events reach the window even when hidden.
 //
-// ── Panels grown from the tabs (top bar) ────────────────────────────────────
-// The centre tab grows the centre panel out of itself, as a drawer (TabDrawer,
-// Theme.centerDropdown.morph): the pill's chips rise out of the tab while it
-// widens along the bar — as far as the side tabs let it; the panel's page tabs
-// (`centerTabs`, PageTabs) rise into it; the panel drops from the tab in its
-// outline (BarTab's drop); its content fades in last.
-//
-// The right panel grows out of the right tab's outer bottom corner, as if the
-// bar burst open there: in one outline with the tab (SideDock), its width and
-// height grow from the corner, flush with the tab's right side and standing off
-// the screen's; the tab's flares give way to convex corners, so the open panel
-// is one card rounded alike all round; its content comes in last, drifting out
-// of the corner (Theme.sidePanel.morph). It dims the screen behind it.
-//
-// Closing runs either backwards. The window spans the screen while either can
-// open; the input mask follows what shows.
+// ── Panels ────────────────────────────────────────────────────────────────────
+// A chip opens its panel in a window of its own (OverlayPanel: CenterDropdown, SidePanelRight); the bar
+// never changes shape for it, and holds no keyboard.
 //
 // ── Blur ──────────────────────────────────────────────────────────────────────
 // Compositor-side blur. Enable in Hyprland:
@@ -64,10 +51,6 @@ Scope {
     property Component centerContent: null
     property Component rightContent:  null
 
-    // The centre panel's pages, shown in the centre tab while it is open:
-    // [{ id, icon, label }]; `id` is the PanelManager content id.
-    property var centerTabs: []
-
     // A right click on the strip where no chip is: the bar's settings (Bar.qml), on that screen.
     signal stripRightClicked(var screen)
 
@@ -84,7 +67,7 @@ Scope {
 
             WlrLayershell.namespace:     "myshell:bar"
             WlrLayershell.layer:         WlrLayer.Top
-            WlrLayershell.keyboardFocus: centerDrawer.open || rightDrawer.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
             color: "transparent"
 
@@ -115,135 +98,16 @@ Scope {
             // Reserved screen edge height (strut) when the bar is shown.
             readonly property real _reservedHeight: Theme.sizes.barHeight
 
-            // Window: the strip, and room for its shadow; with a panel grown
-            // from a tab, the whole screen, so the panel fits — the input mask
-            // keeps to what shows.
-            readonly property bool _morphTop: root.position === "top"
-            implicitHeight: barWindow._morphTop && (Theme.centerDropdown.morph || Theme.sidePanel.morph)
-                ? barWindow._screenHeight
-                : _reservedHeight
+            implicitHeight: barWindow._reservedHeight
 
             // Exclusive zone: reserve screen space only while strip is visible.
             exclusiveZone: barWindow._mustShow ? barWindow._reservedHeight : 0
 
-            // ── Centre panel, grown from the centre tab ───────────────────────
-            TabDrawer {
-                id: centerDrawer
-                panelId: "center-dropdown"
-                screen:  barWindow.modelData
-                style:   Theme.centerDropdown
-                morphs: barWindow._morphTop && Theme.centerDropdown.morph
-            }
-
-            readonly property real _cx: centerPill.x + centerPill.width / 2
-            // The centre tab's body: at rest around its pill, open as wide as
-            // the panel or as the side tabs allow.
-            readonly property real _cRest: centerPill.width + Theme.bar.tabPadding * 2
-            readonly property real _cFullWidth: Math.max(
-                Math.min(barWindow._screenWidth * Theme.centerDropdown.widthFraction,
-                         Theme.centerDropdown.maxWidth),
-                Theme.centerDropdown.minWidth, barWindow._cRest)
-            readonly property real _cFullHeight: Math.min(
-                Math.round(barWindow._screenHeight / 4), Theme.sizes.centerDropdownMaxHeight)
-            readonly property real _cRoom: 2 * (Math.min(
-                    barWindow._cx - (leftPill.x + leftPill.width),
-                    rightPill.x - barWindow._cx)
-                - Theme.bar.tabPadding - Theme.bar.tabFlare * 2 - Theme.centerDropdown.tabGap)
-            readonly property real _cOpen: Math.max(barWindow._cRest,
-                Math.min(barWindow._cFullWidth, barWindow._cRoom))
-            readonly property real _cBody: barWindow._cRest
-                + (barWindow._cOpen - barWindow._cRest) * centerDrawer.widen
-            readonly property real _cDropWidth: barWindow._cBody
-                + (barWindow._cFullWidth - barWindow._cBody) * centerDrawer.drop
-            readonly property real _cDropHeight: barWindow._cFullHeight * centerDrawer.drop
-
-            // ── Right panel, slid in and locked into the right tab ────────────
-            TabDrawer {
-                id: rightDrawer
-                panelId: "side-right"
-                screen:  barWindow.modelData
-                style:   Theme.sidePanel
-                morphs: barWindow._morphTop && Theme.sidePanel.morph
-            }
-            readonly property real _rGrow:    rightDrawer.stage(Theme.sidePanel.growStage)
-            readonly property real _rGrowW:   rightDrawer.stage(Theme.sidePanel.widthStage)
-            readonly property real _rCorners: rightDrawer.stage(Theme.sidePanel.cornersStage)
-            readonly property real _rContent: rightDrawer.stage(Theme.sidePanel.contentStage)
-
-            // The right tab at rest, in the strip's coordinates.
-            readonly property real _rLeft:  rightPill.x - Theme.bar.tabPadding
-            readonly property real _rRight: Theme.bar.tabFlushEdges
-                ? barStrip.width : rightPill.x + rightPill.width + Theme.bar.tabPadding
-            // The panel: flush with the tab's right side, standing off the
-            // screen's side as the tab does and off its bottom by as much, at
-            // least as wide as the tab.
-            readonly property real _rGap: barStrip.width - barWindow._rRight
-            readonly property real _rWidth: Math.max(Theme.sizes.sidebarWidth,
-                barWindow._rRight - barWindow._rLeft)
-            // Its height fits the page it shows (`preferredHeight`), between
-            // a floor and a ceiling; a change of page animates to the new one.
-            readonly property real _rMaxHeight: Math.min(
-                barWindow._screenHeight - barStrip.y - barStrip.height - barWindow._rGap,
-                Math.round(barWindow._screenHeight * Theme.sidePanel.heightFraction))
-            readonly property real _rFit: rightContent.item && rightContent.item.preferredHeight > 0
-                ? rightContent.item.preferredHeight + Theme.sidePanel.padding * 2 : 0
-            readonly property real _rTargetHeight: Math.min(barWindow._rMaxHeight,
-                Math.max(Theme.sidePanel.minHeight, barWindow._rFit))
-            property real _rHeight: barWindow._rTargetHeight
-            Behavior on _rHeight {
-                enabled: rightDrawer.open && rightDrawer.t >= 1
-                NumberAnimation { duration: Theme.animation.durationLong; easing.type: Easing.OutCubic }
-            }
-            // Growing out of the tab's outer bottom corner: from the corner's
-            // own size to the panel's.
-            readonly property real _rNowWidth: Theme.bar.tabRadius
-                + (barWindow._rWidth - Theme.bar.tabRadius) * barWindow._rGrowW
-            readonly property real _rNowHeight: barWindow._rHeight * barWindow._rGrow
-
-            Shortcut {
-                sequence:    "Escape"
-                enabled:     centerDrawer.open || rightDrawer.open
-                onActivated: PanelManager.close()
-            }
-
             // ── Input mask ────────────────────────────────────────────────────
             // _maskTarget dynamically covers the visible strip area.
             // When hidden it shrinks to a thin hover zone so cursor events still
-            // reach the window and can trigger the reveal. While a panel grown
-            // from a tab shows, the screen below the bar takes the clicks too,
-            // so one outside the panel closes it.
-            mask: Region {
-                item: _maskTarget
-                Region { item: _panelMask }
-            }
-
-            Item {
-                id: _panelMask
-                y:      barStrip.y + barStrip.height
-                width:  parent.width
-                height: centerDrawer.shown || rightDrawer.shown ? parent.height - y : 0
-            }
-
-            // The right panel dims the screen behind it, the bar included.
-            Rectangle {
-                anchors.fill: parent
-                visible: rightDrawer.shown && Theme.sidePanel.dimOpacity > 0
-                color:   Theme.sidePanel.dimColor
-                opacity: barWindow._rGrow * Theme.sidePanel.dimOpacity
-            }
-
-            MouseArea {
-                anchors.fill: _panelMask
-                enabled:      centerDrawer.shown || rightDrawer.shown
-                onClicked: mouse => {
-                    for (const area of [centerArea, rightArea]) {
-                        const p = mapToItem(area, mouse.x, mouse.y)
-                        if (area.visible && area.contains(Qt.point(p.x, p.y)))
-                            return
-                    }
-                    PanelManager.close()
-                }
-            }
+            // reach the window and can trigger the reveal.
+            mask: Region { item: _maskTarget }
 
             Item {
                 id: _maskTarget
@@ -343,29 +207,21 @@ Scope {
                     mirrored:   root.position === "bottom"
                 }
                 BarTab {
-                    x:          barWindow._cx - barWindow._cBody / 2 - flare
-                    width:      barWindow._cBody + flare * 2
-                    bodyHeight: parent.height
-                    height:     parent.height + dropHeight
-
-                    dropHeight:    barWindow._cDropHeight
-                    dropWidth:     barWindow._cDropWidth
-                    dropRadius:    radius + (Theme.centerDropdown.bottomLeftRadius - radius) * centerDrawer.drop
-                    dropTopRadius: radius
-                    dropFillet:    flare
-                    fillColor: Theme.bar.background
-                    radius:    Theme.bar.tabRadius
-                    flare:     Theme.bar.tabFlare
-                    sheen:     Theme.surface.sheen
-                    rimColor:  Theme.surface.rimColor
-                    rimWidth:  Theme.surface.rimWidth
-                    mirrored:  root.position === "bottom"
+                    x:          centerPill.x - Theme.bar.tabPadding - flare
+                    width:      centerPill.width + (Theme.bar.tabPadding + flare) * 2
+                    height:     parent.height
+                    fillColor:  Theme.bar.background
+                    radius:     Theme.bar.tabRadius
+                    flare:      Theme.bar.tabFlare
+                    sheen:      Theme.surface.sheen
+                    rimColor:   Theme.surface.rimColor
+                    rimWidth:   Theme.surface.rimWidth
+                    mirrored:   root.position === "bottom"
                 }
                 BarTab {
                     readonly property bool _flush: Theme.bar.tabFlushEdges
-                    visible:    !rightDrawer.shown
-                    x:          barWindow._rLeft - flare
-                    width:      (_flush ? parent.width : barWindow._rRight + flare) - x
+                    x:          rightPill.x - Theme.bar.tabPadding - flare
+                    width:      (_flush ? parent.width : rightPill.x + rightPill.width + Theme.bar.tabPadding + flare) - x
                     height:     parent.height
                     flareRight: !_flush
                     fillColor:  Theme.bar.background
@@ -375,88 +231,6 @@ Scope {
                     rimColor:   Theme.surface.rimColor
                     rimWidth:   Theme.surface.rimWidth
                     mirrored:   root.position === "bottom"
-                }
-
-                // Open: tab and panel in one outline, the panel growing out
-                // of the tab's outer bottom corner.
-                SideDock {
-                    // The flares give way to convex corners like the panel's:
-                    // flares out over the first half, corners in over the second.
-                    readonly property real _flaresOut: Math.min(1, barWindow._rCorners * 2)
-                    readonly property real _cornersIn: Math.max(0, barWindow._rCorners * 2 - 1)
-
-                    visible: rightDrawer.shown
-                    width:   parent.width
-                    height:  parent.height + barWindow._rNowHeight
-
-                    bodyHeight:  parent.height
-                    bodyLeft:    barWindow._rLeft
-                    bodyRight:   barWindow._rRight
-                    radius:      Theme.bar.tabRadius
-                    leftFlare:   Theme.bar.tabFlare * (1 - _flaresOut)
-                    rightFlare:  (Theme.bar.tabFlushEdges ? 0 : Theme.bar.tabFlare) * (1 - _flaresOut)
-                    topCorner:   Theme.sidePanel.cornerRadius * _cornersIn
-                    panelWidth:  barWindow._rNowWidth
-                    panelHeight: barWindow._rNowHeight
-                    cornerRadius: Theme.bar.tabRadius
-                                  + (Theme.sidePanel.cornerRadius - Theme.bar.tabRadius) * barWindow._rGrow
-                    fillet:      Theme.bar.tabFlare
-
-                    fillColor: Theme.bar.background
-                    sheen:     Theme.surface.sheen
-                    rimColor:  Theme.surface.rimColor
-                    rimWidth:  Theme.surface.rimWidth
-                }
-
-                // ── Panels' content ───────────────────────────────────────────
-                // The rectangle a drop covers now; the content keeps its
-                // panel's full size, is clipped by it, and fades in last.
-                Item {
-                    id: centerArea
-                    visible: centerDrawer.shown
-                    clip:    true
-                    width:   barWindow._cDropWidth
-                    height:  barWindow._cDropHeight
-                    x:       barWindow._cx - width / 2
-                    y:       parent.height
-                    z:       1
-
-                    Loader {
-                        width:   barWindow._cFullWidth - 32
-                        height:  barWindow._cFullHeight - 32
-                        x:       (parent.width - width) / 2
-                        y:       16 + (1 - centerDrawer.content) * Theme.centerDropdown.contentRise
-                        opacity: centerDrawer.content
-                        active:  centerDrawer.panelContent !== null
-                        sourceComponent: centerDrawer.panelContent
-                    }
-                }
-
-                // The right panel's content keeps the panel's full size,
-                // anchored to the corner it grows from, is clipped by what has
-                // grown, and comes in last, drifting out of that corner.
-                Item {
-                    id: rightArea
-                    visible: rightDrawer.shown
-                    clip:    true
-                    x:       barWindow._rRight - width
-                    y:       parent.height
-                    width:   barWindow._rNowWidth
-                    height:  barWindow._rNowHeight
-                    z:       1
-
-                    Loader {
-                        id:      rightContent
-                        width:   barWindow._rWidth - Theme.sidePanel.padding * 2
-                        height:  barWindow._rHeight - Theme.sidePanel.padding * 2
-                        x:       parent.width - width - Theme.sidePanel.padding
-                                 + (1 - barWindow._rContent) * Theme.sidePanel.contentDrift
-                        y:       Theme.sidePanel.padding
-                                 - (1 - barWindow._rContent) * Theme.sidePanel.contentDrift
-                        opacity: barWindow._rContent
-                        active:  rightDrawer.panelContent !== null
-                        sourceComponent: rightDrawer.panelContent
-                    }
                 }
 
                 // ── Room for the side pills ───────────────────────────────────
@@ -486,23 +260,6 @@ Scope {
                     anchors.centerIn: parent
                     screen:    barWindow.modelData
                     content:   root.centerContent
-                    // Gives way to the page tabs while the centre panel is open:
-                    // rises towards the screen's edge as it fades.
-                    opacity:   1 - centerDrawer.chips
-                    enabled:   centerDrawer.chips < 0.5
-                    visible:   opacity > 0
-                    transform: Translate { y: -centerDrawer.chips * Theme.centerDropdown.swapRise }
-                }
-
-                // ── Page tabs, where the chips were ───────────────────────────
-                PageTabs {
-                    x:      barWindow._cx - width / 2
-                    width:  barWindow._cBody
-                    height: parent.height
-                    z:      2
-                    drawer: centerDrawer
-                    pages:  root.centerTabs
-                    rise:   Theme.centerDropdown.swapRise
                 }
 
                 // ── Right pill ────────────────────────────────────────────────

@@ -5,9 +5,6 @@ import QtQuick
 QtObject {
     // Total bar area height reserved at the screen edge.
     // Must equal bar.pill.verticalMargin * 2 + (pill height desired).
-    // Used by side panels and dropdowns as their top offset.
+    // The panels below the bar hang from it.
     property real barHeight: 44
-    property real sidebarWidth: 320
-    property real centerDropdownWidth: 480
-    property real centerDropdownMaxHeight: 400
 }

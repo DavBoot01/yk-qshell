@@ -32,13 +32,6 @@ BarContainer {
     position: "top"
     onStripRightClicked: screen => BarSettings.toggle(screen)
 
-    // The centre panel's pages, as the centre tab shows them while it is open.
-    centerTabs: [
-        { id: "system",  icon: "󰻠", label: "System"  },
-        { id: "sensors", icon: "󰔏", label: "Sensors" },
-        { id: "network", icon: "󰛳", label: "Network" }
-    ]
-
     // The launcher (modules/launcher): the favourites first, every application
     // once something is typed; on the monitor Hyprland has focused.
     IpcHandler {

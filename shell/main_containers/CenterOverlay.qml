@@ -14,13 +14,12 @@ import qs.themes
 //   PanelManager.toggle("center-overlay", "apps",      Component { AppLauncherPanel {} }, screen)
 //   PanelManager.toggle("center-overlay", "favorites", Component { FavoritesPanel {} },   screen)
 //
-// Unlike the centre dropdown and the right panel, it never grows out of the
-// bar: it is the same window whatever the bar's shape.
+// From one face of the launcher to the other, the panel grows or shrinks to the new one (OverlayPanel).
 OverlayPanel {
     id: overlay
 
     panelId: "center-overlay"
-    edge:    "center"
+    placement: "center"
 
     readonly property real _screenWidth:  overlay.screen ? overlay.screen.width  : 1280
     readonly property real _screenHeight: overlay.screen ? overlay.screen.height : 800
@@ -41,17 +40,6 @@ OverlayPanel {
         : Math.round(Math.max(Theme.launcher.minHeight,
             Math.min(Theme.launcher.maxHeight, overlay._screenHeight * Theme.launcher.heightFraction)))
     scaleFrom: Theme.launcher.scaleFrom
-
-    // From one face of the launcher to the other, the panel grows or shrinks
-    // to the new one; opening and closing keep their own animation.
-    Behavior on panelWidth {
-        enabled: overlay._progress >= 1
-        NumberAnimation { duration: Theme.animation.durationLong; easing.type: Easing.OutCubic }
-    }
-    Behavior on panelHeight {
-        enabled: overlay._progress >= 1
-        NumberAnimation { duration: Theme.animation.durationLong; easing.type: Easing.OutCubic }
-    }
 
     panelColor:        Theme.launcher.background
     topLeftRadius:     Theme.launcher.radius
