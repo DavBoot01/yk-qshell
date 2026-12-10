@@ -49,7 +49,7 @@ the application one at a time; until a service has, it reads the system as `my-q
 | `app/` | The Yoke application, made with `yoke-compose`: its Plugins (`plugins.yaml`, `manifests/`) and the channel `shell`, a local socket that no unit is launched for. It admits more than one client, since Quickshell reloading the shell attaches the new one before the old has let go |
 | `shell/` | The Quickshell configuration. `services/Yoke.qml` holds the one attachment to the channel; `services/StreamJoin.qml` joins a Plugin's present to what its stream brings after, by the sequence the Plugin states, and the services are built on the two |
 | `scripts/run.sh` | Installs the application as the instance `yk-qshell`, with the person's calendars, starts it, grants its Plugins what they declare, and starts the shell beside it |
-| `scripts/lint.sh` | Lints the shell with `qmllint`, as Quickshell loads it (the module `qs`), leaving out what qmllint cannot know of Quickshell's types |
+| `scripts/lint.sh` | Lints the shell with `qmllint`, as Quickshell loads it (the module `qs`), leaving out what qmllint cannot know of Quickshell's types; run on the whole shell, it checks its layers too (`scripts/layers.py`) |
 | `scripts/layers.py` | Checks the shell's layers (below): a file that imports a layer above its own, a widget or a container using a service it may not, a window outside the main containers |
 | `scripts/i18n.py` | Checks `shell/translations/` against the QML: a text shown through `Translation.tr` that a dictionary misses, a key no QML holds any more (`--prune` drops those) |
 
