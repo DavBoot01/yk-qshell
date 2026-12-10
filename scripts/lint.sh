@@ -24,7 +24,7 @@ ln -s "$root/shell" "$work/qs"
 cd "$work/qs"
 
 files=("$@")
-[[ ${#files[@]} -gt 0 ]] || mapfile -t files < <(git ls-files '*.qml')
+[[ ${#files[@]} -gt 0 ]] || mapfile -t files < <(git ls-files --cached --others --exclude-standard '*.qml')
 
 args=(-I "$work")
 IFS=: read -ra paths <<< "$imports"
