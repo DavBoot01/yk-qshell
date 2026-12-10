@@ -37,7 +37,7 @@ import Quickshell.Hyprland
 //   // so the content survives the close animation even if another panel opens.
 //
 // ── Panel ids ─────────────────────────────────────────────────────────────────
-//   "center-dropdown", "side-right", "side-left", "center-overlay"
+//   "center-dropdown", "side-right", "center-overlay", "bubble"
 //   Only one panel is open at a time: opening one closes the others.
 Singleton {
     id: root
@@ -64,7 +64,19 @@ Singleton {
             activeScreen = Quickshell.screens[0] ?? null
     }
 
+    // The speech bubble's (BubblePanel, panel "bubble"): what it points at, and its body's width.
+    property Item bubbleAnchor: null
+    property real bubbleWidth:  280
+
     // ── Public API ────────────────────────────────────────────────────────────
+
+    // Shows `content` in the speech bubble, pointing at `anchor`; the bubble finds its screen.
+    function openBubble(contentId: string, content: Component, anchor: Item, width: real): void {
+        root.bubbleAnchor = anchor
+        root.bubbleWidth  = width
+        root.open("bubble", contentId, content, null)
+    }
+
 
     function open(panelId, contentId, content, screen) {
         root.activeScreen    = screen ?? root.activeScreen

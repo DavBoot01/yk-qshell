@@ -8,16 +8,12 @@ import Quickshell.Wayland
 import qs.themes
 import qs.services
 
-// BubblePanel — a small panel shaped as a speech bubble, whose tip points at
-// the thing it edits.
-//
-//   BubblePanel {
-//       id: bubble
-//       panelId: "desktop-options"
-//       bodyWidth: 280
-//       Column { … }            // the content; its height sizes the bubble
-//   }
-//   bubble.open(someItem)       // someItem: any Item in any shell window
+// BubblePanel — the speech bubble: a small panel whose tip points at the thing
+// it edits. One for the shell (shell.qml); a module shows its content in it
+// through a BubbleMenu, which asks PanelManager (panel "bubble") with the
+// content, the item to point at (bubbleAnchor) and the body's width
+// (bubbleWidth). The content is made as the bubble opens, in a column as wide
+// as the body, and let go once it has closed; its height sizes the bubble.
 //
 // ── Placement ─────────────────────────────────────────────────────────────────
 //   On the anchor's screen. Below the anchor when it sits in the top half of
@@ -28,15 +24,15 @@ import qs.services
 //
 // ── Window ────────────────────────────────────────────────────────────────────
 //   One layer-shell window over the whole screen (layer Overlay, namespace
-//   "myshell:<panelId>", so Hyprland blurs it like the other panels; the
+//   "myshell:bubble", so Hyprland blurs it like the other panels; the
 //   transparent rest falls under the blur rule's ignore_alpha). While open it
 //   takes the whole screen's input and the keyboard (Exclusive), so a text
 //   field in it gets the keys at once; while it closes, only the bubble's.
 //
 // ── Dismiss ───────────────────────────────────────────────────────────────────
 //   Escape (a key the content does not take), a press outside the bubble,
-//   another panel opening, or close() from the content. It joins PanelManager
-//   as `panelId`, so opening it closes any other panel, and the other way round.
+//   another panel opening, or the module's hide(). Another bubble asked for
+//   while it is open takes its place at once.
 //
 // ── Motion ────────────────────────────────────────────────────────────────────
 //   It grows out of its tip: from Theme.bubble.fromScale, sliding
@@ -45,32 +41,49 @@ import qs.services
 PanelWindow {
     id: win
 
-    // Its name in PanelManager and in the blur namespace.
-    property string panelId: "bubble"
+    readonly property string panelId: "bubble"
     // The body's width; its height is the content's.
     property real bodyWidth: 280
 
-    // The content: what is declared inside the BubblePanel.
-    default property alias content: contentArea.data
-
-    // ── API ───────────────────────────────────────────────────────────────────
     readonly property bool opened: win._opened
-    // What it points at; set by open().
-    readonly property Item anchorItem: win._anchor
 
-    signal dismissed()
+    // ── Following PanelManager ────────────────────────────────────────────────
+    // What is shown: the content id, and the content made from PanelManager's Component.
+    property string _shownId: ""
+    property Item _item: null
 
-    function open(anchor: Item): void {
-        if (!anchor)
+    function _sync(): void {
+        const wanted = PanelManager.activePanelId === win.panelId
+        if (!wanted) {
+            win.close()
+            return
+        }
+        if (win._opened && win._shownId === PanelManager.activeContentId)
+            return
+        win._open(PanelManager.bubbleAnchor, PanelManager.activeContentId, PanelManager.activeContent,
+                  PanelManager.bubbleWidth)
+    }
+    Connections {
+        target: PanelManager
+        function onActivePanelIdChanged(): void { Qt.callLater(win._sync) }
+        function onActiveContentIdChanged(): void { Qt.callLater(win._sync) }
+    }
+
+    function _open(anchor: Item, id: string, content: Component, width: real): void {
+        if (!anchor || !content)
             return
         win._anchor = anchor
+        win.bodyWidth = width
         win._place()
         win._opened = true
-        PanelManager.open(win.panelId, "", null, win.screen)
         closing.stop()
         opening.duration = Theme.bubble.openDuration * (1 - win._p)
         opening.restart()
+        // The keyboard first, so a content that takes it as it is made keeps it.
         scope.forceActiveFocus()
+        win._drop()
+        win._shownId = id
+        win._item = content.createObject(contentArea)
     }
 
     function close(): void {
@@ -82,6 +95,13 @@ PanelWindow {
         opening.stop()
         closing.duration = Theme.bubble.closeDuration * win._p
         closing.restart()
+    }
+
+    function _drop(): void {
+        if (win._item)
+            win._item.destroy()
+        win._item = null
+        win._shownId = ""
     }
 
     // ── State ─────────────────────────────────────────────────────────────────
@@ -129,7 +149,7 @@ PanelWindow {
     // ── Window ────────────────────────────────────────────────────────────────
     screen: PanelManager.activeScreen
 
-    WlrLayershell.namespace:     "myshell:" + win.panelId
+    WlrLayershell.namespace:     "myshell:bubble"
     WlrLayershell.layer:         WlrLayer.Overlay
     WlrLayershell.keyboardFocus: win._opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
@@ -142,14 +162,6 @@ PanelWindow {
 
     mask: Region { item: win._opened ? scope : bubble }
 
-    Connections {
-        target: PanelManager
-        function onActivePanelIdChanged(): void {
-            if (PanelManager.activePanelId !== win.panelId)
-                win.close()
-        }
-    }
-
     NumberAnimation {
         id: opening
         target: win; property: "_p"; to: 1
@@ -159,7 +171,7 @@ PanelWindow {
         id: closing
         target: win; property: "_p"; to: 0
         easing.type: Easing.InCubic
-        onFinished: win.dismissed()
+        onFinished: win._drop()
     }
 
     // ── Geometry ──────────────────────────────────────────────────────────────

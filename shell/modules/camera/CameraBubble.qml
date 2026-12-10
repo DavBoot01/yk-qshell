@@ -2,12 +2,11 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 
 import qs.themes
 import qs.services
 import qs.widgets
-import qs.main_containers
+import qs.containers
 
 // CameraBubble — the camera at hand, in a speech bubble (BubblePanel) whose tip points at the bar's camera
 // chip: opened by a right click on it, or `qs ipc call camera bubble`.
@@ -20,26 +19,31 @@ import qs.main_containers
 //
 // Space takes a still; R starts or stops a recording; Esc closes. A recording goes on with the bubble shut:
 // the chip in the bar shows its time. Everything goes through CameraService.
-Singleton {
+BubbleMenu {
     id: root
 
-    readonly property bool opened: bubble.opened
+    contentId: "camera-bubble"
+    bodyWidth: 340
+    // The camera runs while the bubble shows it.
+    onShownChanged: CameraService.want(root.shown)
 
-    function open(anchor: Item): void { bubble.open(anchor) }
-    function close(): void { bubble.close() }
+    readonly property bool opened: root.shown
+
+    function open(anchor: Item): void { root.show(anchor) }
+    function close(): void { root.hide() }
 
     property var chips: []
     function register(chip: Item): void { root.chips = root.chips.concat([chip]) }
     function unregister(chip: Item): void { root.chips = root.chips.filter(c => c !== chip) }
     function openOn(screenName: string): string {
-        if (bubble.opened) {
-            bubble.close()
+        if (root.shown) {
+            root.hide()
             return "closed"
         }
         const chip = root.chips.find(c => c._resolvedScreen?.name === screenName) ?? root.chips[0]
         if (!chip)
             return "no camera chip in the bar"
-        bubble.open(chip)
+        root.show(chip)
         return "opened"
     }
 
@@ -55,7 +59,7 @@ Singleton {
             root.lastKind = kind
             root.lastError = ""
             if (kind === "photo")
-                flash.restart()
+                root.photoSaved()
         }
         function onFailed(kind: string, line: string): void { root.lastError = line }
     }
@@ -77,18 +81,16 @@ Singleton {
 
     readonly property var _delays: [0, 3, 5, 10].map(n => ({ "id": n, "label": n === 0 ? "0" : n + "s" }))
 
-    BubblePanel {
-        id: bubble
-        panelId:   "camera-bubble"
-        bodyWidth: 340
+    // A still written: the bubble's shutter flashes.
+    signal photoSaved()
 
-        onOpenedChanged: {
-            CameraService.want(bubble.opened)
-            if (bubble.opened)
-                keys.forceActiveFocus()
-        }
-
+    content: Component {
         FocusScope {
+            Component.onCompleted: keys.forceActiveFocus()
+            Connections {
+                target: root
+                function onPhotoSaved(): void { flash.restart() }
+            }
             id: keys
             width: parent.width
             implicitHeight: body.implicitHeight
@@ -96,7 +98,7 @@ Singleton {
             focus: true
 
             Keys.onPressed: event => {
-                if (event.key === Qt.Key_Escape) bubble.close()
+                if (event.key === Qt.Key_Escape) root.hide()
                 else if (event.key === Qt.Key_Space) CameraService.photo()
                 else if (event.key === Qt.Key_R) CameraService.recordingNow ? CameraService.stopRecording() : CameraService.startRecording()
                 else return
@@ -144,7 +146,7 @@ Singleton {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                bubble.close()
+                                root.hide()
                                 CameraMenu.open(CameraMenu.focusedScreen(), "camera")
                             }
                         }
@@ -179,7 +181,7 @@ Singleton {
                     property int front: 0
                     Connections {
                         target: CameraService
-                        enabled: bubble.opened
+                        enabled: root.shown
                         function onPictureChanged(): void {
                             if (CameraService.picture !== "")
                                 pictures.itemAt(1 - frame.front).source = CameraService.picture

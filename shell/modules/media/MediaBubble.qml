@@ -2,12 +2,11 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 
 import qs.themes
 import qs.services
 import qs.widgets
-import qs.main_containers
+import qs.containers
 
 // MediaBubble — the player at hand, in a speech bubble (BubblePanel) whose tip points at the bar's media
 // chip: opened by a click on it, or `qs ipc call media bubble`.
@@ -19,26 +18,29 @@ import qs.main_containers
 //
 // Space plays or pauses; ← and → go back and on by ten seconds; Esc closes. Everything goes through
 // MediaService.
-Singleton {
+BubbleMenu {
     id: root
 
-    readonly property bool opened: bubble.opened
+    contentId: "media-bubble"
+    bodyWidth: 360
 
-    function open(anchor: Item): void { bubble.open(anchor) }
-    function close(): void { bubble.close() }
+    readonly property bool opened: root.shown
+
+    function open(anchor: Item): void { root.show(anchor) }
+    function close(): void { root.hide() }
 
     property var chips: []
     function register(chip: Item): void { root.chips = root.chips.concat([chip]) }
     function unregister(chip: Item): void { root.chips = root.chips.filter(c => c !== chip) }
     function openOn(screenName: string): string {
-        if (bubble.opened) {
-            bubble.close()
+        if (root.shown) {
+            root.hide()
             return "closed"
         }
         const chip = root.chips.find(c => c._resolvedScreen?.name === screenName) ?? root.chips[0]
         if (!chip || !chip.visible)
             return "no media chip in the bar"
-        bubble.open(chip)
+        root.show(chip)
         return "opened"
     }
 
@@ -75,14 +77,9 @@ Singleton {
         }
     }
 
-    BubblePanel {
-        id: bubble
-        panelId:   "media-bubble"
-        bodyWidth: 360
-
-        onOpenedChanged: if (bubble.opened) keys.forceActiveFocus()
-
+    content: Component {
         FocusScope {
+            Component.onCompleted: keys.forceActiveFocus()
             id: keys
             width: parent.width
             implicitHeight: body.implicitHeight
@@ -92,7 +89,7 @@ Singleton {
             readonly property var p: MediaService.player
 
             Keys.onPressed: event => {
-                if (event.key === Qt.Key_Escape) bubble.close()
+                if (event.key === Qt.Key_Escape) root.hide()
                 else if (event.key === Qt.Key_Space) MediaService.playPause("")
                 else if (event.key === Qt.Key_Left) MediaService.seekBy(-10)
                 else if (event.key === Qt.Key_Right) MediaService.seekBy(10)

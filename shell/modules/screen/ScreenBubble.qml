@@ -2,12 +2,11 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 
 import qs.themes
 import qs.services
 import qs.widgets
-import qs.main_containers
+import qs.containers
 
 // ScreenBubble — a still or a recording of the screen, in a speech bubble (BubblePanel) whose tip points at
 // the bar's screen chip: opened by a click on it, or `qs ipc call screen bubble`.
@@ -21,13 +20,16 @@ import qs.main_containers
 //
 // Space takes a still; R starts or stops a recording; Esc closes. A recording goes on with the bubble shut:
 // the chip in the bar shows its time, and a click on it stops it. Everything goes through ScreenService.
-Singleton {
+BubbleMenu {
     id: root
 
-    readonly property bool opened: bubble.opened
+    contentId: "screen-bubble"
+    bodyWidth: 330
 
-    function open(anchor: Item): void { bubble.open(anchor) }
-    function close(): void { bubble.close() }
+    readonly property bool opened: root.shown
+
+    function open(anchor: Item): void { root.show(anchor) }
+    function close(): void { root.hide() }
 
     property var chips: []
     function register(chip: Item): void { root.chips = root.chips.concat([chip]) }
@@ -36,20 +38,20 @@ Singleton {
         return root.chips.find(c => c._resolvedScreen?.name === screenName) ?? root.chips[0] ?? null
     }
     function openOn(screenName: string): string {
-        if (bubble.opened) {
-            bubble.close()
+        if (root.shown) {
+            root.hide()
             return "closed"
         }
         const chip = root.chipOn(screenName)
         if (!chip)
             return "no screen chip in the bar"
-        bubble.open(chip)
+        root.show(chip)
         return "opened"
     }
 
     // The screen the bubble was opened on: the still of "this screen".
     function screenName(): string {
-        const a = bubble.anchorItem
+        const a = root.anchorItem
         return a && a._resolvedScreen ? a._resolvedScreen.name : ""
     }
 
@@ -60,7 +62,7 @@ Singleton {
 
     function take(): void {
         const name = root.screenName()
-        bubble.close()
+        root.hide()
         ScreenService.shot(name)
     }
     function record(): void {
@@ -71,7 +73,7 @@ Singleton {
         if (!ScreenService.canRecord)
             return
         const name = root.screenName()
-        bubble.close()
+        root.hide()
         ScreenService.startRecording(name)
     }
 
@@ -127,14 +129,9 @@ Singleton {
 
     readonly property var _delays: [0, 3, 5, 10].map(n => ({ "id": n, "label": n === 0 ? "0" : n + "s" }))
 
-    BubblePanel {
-        id: bubble
-        panelId:   "screen-bubble"
-        bodyWidth: 330
-
-        onOpenedChanged: if (bubble.opened) keys.forceActiveFocus()
-
+    content: Component {
         FocusScope {
+            Component.onCompleted: keys.forceActiveFocus()
             id: keys
             width: parent.width
             implicitHeight: body.implicitHeight
@@ -142,7 +139,7 @@ Singleton {
             focus: true
 
             Keys.onPressed: event => {
-                if (event.key === Qt.Key_Escape) bubble.close()
+                if (event.key === Qt.Key_Escape) root.hide()
                 else if (event.key === Qt.Key_Space) root.take()
                 else if (event.key === Qt.Key_R) root.record()
                 else return
