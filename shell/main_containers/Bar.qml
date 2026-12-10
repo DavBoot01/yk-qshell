@@ -7,6 +7,7 @@ import qs.services
 import qs.modules.launcher
 import qs.modules.bar.gadgets
 import qs.main_containers
+import qs.modules.bar
 
 // Bar — what the bar shows: its gadgets, by zone, and its IPC. The windows, the tabs and the pills are
 // BarContainer's, in containers/.

@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
 
 import qs.themes
 import qs.services
@@ -20,8 +19,8 @@ import qs.services
 // The windows take no input and reserve no room: the cards are over everything, and clicks go
 // through them. A screen is matched to its slot by its name, which is the connector.
 //
-// A singleton, so that DesktopOptions and shell.qml's IPC reach it; its windows are made at the first
-// reference (shell.qml touches it at startup, so that the first change of desktop shows a card).
+// A singleton, so that DesktopOptions and shell.qml's IPC reach it. The windows are not the module's:
+// shell.qml puts `view` in an EveryScreen, a card in the middle of each monitor.
 Singleton {
     id: root
 
@@ -31,8 +30,6 @@ Singleton {
     property int  osdDuration: 900
 
     // ── API ───────────────────────────────────────────────────────────────────
-    function initialize(): void {}
-
     function identify(): void {
         root._show("identify", root.identifyDuration)
     }
@@ -68,34 +65,25 @@ Singleton {
         return d && d.name !== "" ? d.name : Translation.tr("Desktop") + " " + index
     }
 
-    // ── One window per screen ─────────────────────────────────────────────────
-    Variants {
-        model: Quickshell.screens
-
-        PanelWindow {
+    // ── What each screen shows ─────────────────────────────────────────────────
+    // Made by its window (EveryScreen, in shell.qml), once per screen.
+    property Component view: Component {
+        Item {
             id: win
 
-            required property var modelData
-            screen: modelData
+            required property var screen
 
             // The slot this screen is, or null when hyprland-vdm does not manage it.
-            readonly property var slot: VirtualDesktops.slots.find(s => s.connector === win.modelData.name) ?? null
+            readonly property var slot: VirtualDesktops.slots.find(s => s.connector === win.screen.name) ?? null
             readonly property bool identifying: root._mode === "identify"
             readonly property bool shows: root._mode === "identify"
                 || (root._mode === "osd" && win.slot !== null && win.slot.desktop > 0)
 
-            WlrLayershell.namespace: "myshell:desktops"
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            exclusiveZone: 0
-            exclusionMode: ExclusionMode.Ignore
-            color: "transparent"
-            mask: Region {}
-
-            // No anchors: the compositor centres the window on its screen.
+            // For its window: shown while the card is, its fading out included; as large as the card.
+            readonly property bool shown: win.shows || card.opacity > 0
             implicitWidth:  card.implicitWidth
             implicitHeight: card.implicitHeight
-            visible: win.shows || card.opacity > 0
+
 
             Rectangle {
                 id: card
@@ -148,8 +136,8 @@ Singleton {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: win.slot && win.slot.output !== ""
-                            ? win.slot.output + "  ·  " + win.modelData.name
-                            : win.modelData.name
+                            ? win.slot.output + "  ·  " + win.screen.name
+                            : win.screen.name
                         color: Theme.widget.textColor
                         font.family:    Theme.widget.fontFamily
                         font.pixelSize: Theme.widget.fontSizeLarge

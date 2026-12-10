@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 
 import qs
 import qs.themes
@@ -58,6 +59,10 @@ ShellRoot {
 
         // What the power and the session say as it happens, and a level changed from a key
         PopupStack { name: "toasts"; vertical: "top"; horizontal: "center"; Toasts {} }
+
+        // The wallpaper of the desktop each monitor shows, and the card that tells slots and desktops apart
+        EveryScreen { name: "wallpaper"; layer: WlrLayer.Background; content: Wallpapers.view }
+        EveryScreen { name: "desktops"; fill: false; content: DesktopOverlay.view }
 
         // The session's lock, drawn over every monitor while LockService.locked
         LockScreen {}
@@ -379,8 +384,6 @@ ShellRoot {
         NetworkSettings.initialize()
         TrayService.initialize()
         VirtualDesktops.initialize()
-        DesktopOverlay.initialize()
-        Wallpapers.initialize()
         AudioService.initialize()
         MediaService.initialize()
         ScreenService.initialize()
