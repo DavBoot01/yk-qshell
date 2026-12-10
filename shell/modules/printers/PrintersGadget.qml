@@ -9,9 +9,7 @@ import qs.containers
 
 // PrintersGadget — shown while a job is in the queue or a printer needs a hand; a click opens them
 BarChip {
-    panelId:        "center-overlay"
-    panelContentId: "printers"
-    panelContent:   PrintersMenu.content
+    menu: PrintersMenu
     content: Component {
         GlyphLabel {
             glyph: "󰐪"

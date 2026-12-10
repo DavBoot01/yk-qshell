@@ -5,7 +5,6 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.bluetooth
 import qs.widgets
 
 // BluetoothPanel — the adapter, a pairing or a file offered waiting for the person, the files moving and
@@ -16,6 +15,16 @@ import qs.widgets
 // away.
 Item {
     id: root
+
+    // Its panel's page shown, the panel open (PageStack tells it): the service flows meanwhile.
+    property bool shown: false
+    Binding {
+        target: BluetoothService
+        property: "pageShown"
+        value: true
+        when: root.shown
+        restoreMode: Binding.RestoreBindingOrValue
+    }
 
     implicitWidth:  parent ? parent.width  : 0
     implicitHeight: parent ? parent.height : 0

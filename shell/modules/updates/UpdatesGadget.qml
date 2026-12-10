@@ -9,9 +9,7 @@ import qs.containers
 
 // UpdatesGadget — shown while something waits, or a new kernel wants a reboot; a click opens them
 BarChip {
-    panelId:        "center-overlay"
-    panelContentId: "updates"
-    panelContent:   UpdatesMenu.content
+    menu: UpdatesMenu
     content: Component {
         GlyphLabel {
             glyph: UpdatesService.reboot ? "󰜉" : "󰚰"

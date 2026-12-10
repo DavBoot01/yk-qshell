@@ -41,7 +41,7 @@ import qs.modules.weather
 // priority behind a "…" (BarOverflow).
 //
 // The panels the gadgets open hold their own pages (CenterDropdown, SidePanelRight): a gadget names the
-// panel and the page.
+// page alone, or the manager (CenterMenu) it opens.
 //
 // ── IPC ───────────────────────────────────────────────────────────────────────
 // Panels can be toggled from the compositor (opens on the focused screen):
@@ -93,24 +93,10 @@ BarContainer {
         target: "panels"
 
         function toggle(name: string): void {
-            // On the monitor Hyprland has focused, as every other panel opened from a key.
-            const screen = PanelManager.focusedScreen()
-            switch (name) {
-            case "system":
-            case "sensors":
-            case "network":
-                PanelManager.toggle("center-dropdown", name, null, screen)
-                break
-            case "audio":
-            case "wifi":
-            case "bluetooth":
-            case "clock":
-            case "power":
-                PanelManager.toggle("side-right", name, null, screen)
-                break
-            default:
+            // On the monitor Hyprland has focused, as every other panel opened from a key; in whichever
+            // panel holds the page.
+            if (!PanelManager.togglePage(name, PanelManager.focusedScreen()))
                 console.warn("[Bar] Unknown panel:", name)
-            }
         }
 
         function close(): void { PanelManager.close() }

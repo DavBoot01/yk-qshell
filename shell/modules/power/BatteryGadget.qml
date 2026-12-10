@@ -9,8 +9,7 @@ import qs.containers
 // BatteryGadget — the charge, and the power profile where it is not the balanced one; a click opens the power
 // page
 BarChip {
-    panelId:        "side-right"
-    panelContentId: "power"
+    page: "power"
     content: Component {
         Row {
             spacing: 4

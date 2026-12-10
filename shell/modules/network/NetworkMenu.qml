@@ -11,6 +11,15 @@ import qs.services
 CenterMenu {
     id: root
 
+    // The service flows while the manager is shown.
+    Binding {
+        target: NetworkSettings
+        property: "managerOpen"
+        value: true
+        when: root.opened
+        restoreMode: Binding.RestoreBindingOrValue
+    }
+
     contentId: "network"
     content: Component { NetworkPanel {} }
 

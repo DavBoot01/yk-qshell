@@ -8,8 +8,7 @@ import qs.containers
 
 // WifiGadget — the Wi-Fi's signal, and a VPN up; a click toggles the right panel on its Wi-Fi page
 BarChip {
-    panelId:        "side-right"
-    panelContentId: "wifi"
+    page: "wifi"
     content: Component {
         Row {
             spacing: 4

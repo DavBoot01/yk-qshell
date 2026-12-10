@@ -88,6 +88,13 @@ Item {
     // Its panel's page shown, the panel open (PageStack tells it).
     property bool shown: false
     readonly property bool _open: root.shown
+    Binding {
+        target: Battery
+        property: "pageShown"
+        value: true
+        when: root.shown
+        restoreMode: Binding.RestoreBindingOrValue
+    }
 
     function _askHistory(): void {
         if (!Battery.present || !Battery.hasHistory)

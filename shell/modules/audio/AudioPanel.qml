@@ -5,7 +5,6 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
-import qs.modules.audio
 
 // AudioPanel — the audio page of the right panel, as a mixer: three views, picked at the top.
 //
@@ -18,6 +17,16 @@ import qs.modules.audio
 // The whole of it — ports, the cards' profiles — is the mixer's, a button away, on the view that matches.
 Item {
     id: root
+
+    // Its panel's page shown, the panel open (PageStack tells it): the service flows meanwhile.
+    property bool shown: false
+    Binding {
+        target: AudioService
+        property: "pageShown"
+        value: true
+        when: root.shown
+        restoreMode: Binding.RestoreBindingOrValue
+    }
 
     implicitWidth:  parent ? parent.width  : 0
     implicitHeight: parent ? parent.height : 0

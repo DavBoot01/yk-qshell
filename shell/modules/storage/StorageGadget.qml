@@ -11,9 +11,7 @@ import qs.containers
 // disks manager, a right click the drives in a bubble, each unmounted with one click
 BarChip {
     id: storageChip
-    panelId:         "center-overlay"
-    panelContentId:  "storage"
-    panelContent:    StorageMenu.content
+    menu: StorageMenu
     takesRightClick: true
     onRightClicked:  StorageBubble.open(storageChip)
     Component.onCompleted:   StorageBubble.register(storageChip)

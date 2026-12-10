@@ -208,9 +208,11 @@ Singleton {
     }
 
     // The audio page or the mixer is open: every card, device and application flows.
-    readonly property bool _mixer: PanelManager.activePanelId === "center-overlay" && PanelManager.activeContentId === "mixer"
-    readonly property bool _wanted: root._mixer
-        || (PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "audio")
+    // Told by the views: the mixer (Mixer) and the audio page (AudioPanel) are shown.
+    property bool mixerShown: false
+    property bool pageShown: false
+    readonly property bool _mixer: root.mixerShown
+    readonly property bool _wanted: root._mixer || root.pageShown
 
     StreamJoin {
         id: status

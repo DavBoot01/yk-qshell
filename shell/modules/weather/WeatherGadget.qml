@@ -8,9 +8,7 @@ import qs.containers
 
 // WeatherGadget — now, a glyph and how warm; a click opens it
 BarChip {
-    panelId:        "center-overlay"
-    panelContentId: "weather"
-    panelContent:   WeatherMenu.content
+    menu: WeatherMenu
     content: Component {
         GlyphLabel {
             glyph: WeatherService.available ? WeatherService.glyph(WeatherService.current.kind, WeatherService.current.is_day) : ""

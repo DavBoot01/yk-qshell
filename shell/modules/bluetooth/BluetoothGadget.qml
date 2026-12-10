@@ -8,8 +8,7 @@ import qs.containers
 // BluetoothGadget — the adapter, the devices joined, a pairing asked; a click toggles the right panel on its
 // Bluetooth page
 BarChip {
-    panelId:        "side-right"
-    panelContentId: "bluetooth"
+    page: "bluetooth"
     content: Component {
         BluetoothWidget {
             available: BluetoothService.available

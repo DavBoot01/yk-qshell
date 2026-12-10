@@ -40,7 +40,9 @@ Singleton {
     // The manager's view: "devices" | "wifi" | "profiles" | "hotspot" | "activity" | "permissions"; kept
     // between openings.
     property string view: "devices"
-    readonly property bool managerOpen: PanelManager.activePanelId === "center-overlay" && PanelManager.activeContentId === "network"
+    // Told by the views: the manager (NetworkMenu) is open, the Wi-Fi page (WiFiPanel) shown.
+    property bool managerOpen: false
+    property bool wifiPageShown: false
     property string lastError: ""
     property string lastDone: ""
 
@@ -49,8 +51,7 @@ Singleton {
     function initialize(): void {}
 
     // The manager open, or the Wi-Fi page: the devices flow.
-    readonly property bool wanted: managerOpen
-        || (PanelManager.activePanelId === "side-right" && PanelManager.activeContentId === "wifi")
+    readonly property bool wanted: managerOpen || wifiPageShown
     onWantedChanged: if (wanted) refresh()
 
     function refresh(): void {

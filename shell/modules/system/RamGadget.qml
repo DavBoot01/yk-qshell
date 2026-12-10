@@ -7,8 +7,7 @@ import qs.containers
 
 // RamGadget — the memory in use; a click opens the "system" page too (both chips light up together)
 BarChip {
-    panelId:        "center-dropdown"
-    panelContentId: "system"
+    page: "system"
     content: Component {
         RamWidget {
             opacity: SystemStats.stale ? 0.4 : 1

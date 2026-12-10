@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.themes
+import qs.services
 import qs.containers
 import qs.modules.audio
 import qs.modules.network
@@ -11,7 +12,7 @@ import qs.modules.clock
 import qs.modules.power
 
 // SidePanelRight — the panel below the bar's right side: its pages audio, Wi-Fi, Bluetooth, the clock and
-// power, each a module's (PageStack), opened by the right chips with PanelManager.toggle("side-right", page).
+// power, each a module's (PageStack), opened by the right chips and keys with PanelManager.togglePage(page).
 //
 // A window of its own (OverlayPanel), as wide as the theme says whatever the bar's width. Its height fits
 // the page it shows (`preferredHeight`), no less than `minHeight` and no more than `heightFraction` of the
@@ -25,16 +26,20 @@ OverlayPanel {
     topInset:  Theme.sizes.barHeight + Theme.sidePanel.gap
     margin:    Theme.sidePanel.margin
 
+    // Its pages, registered with PanelManager: a chip or a key names the page, and this panel opens.
+    readonly property var pages: [
+        { id: "audio",     component: side._audio },
+        { id: "wifi",      component: side._wifi },
+        { id: "bluetooth", component: side._bluetooth },
+        { id: "clock",     component: side._clock },
+        { id: "power",     component: side._power }
+    ]
+    Component.onCompleted: PanelManager.registerPages(side.panelId, side.pages.map(p => p.id))
+
     content: Component {
         PageStack {
             panelId: "side-right"
-            pages: [
-                { id: "audio",     component: side._audio },
-                { id: "wifi",      component: side._wifi },
-                { id: "bluetooth", component: side._bluetooth },
-                { id: "clock",     component: side._clock },
-                { id: "power",     component: side._power }
-            ]
+            pages: side.pages
         }
     }
     property Component _audio:     Component { AudioPanel {} }

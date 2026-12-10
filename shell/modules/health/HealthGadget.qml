@@ -9,9 +9,7 @@ import qs.containers
 
 // HealthGadget — shown while a unit has failed: a warning and how many; a click opens the services
 BarChip {
-    panelId:        "center-overlay"
-    panelContentId: "health"
-    panelContent:   HealthMenu.content
+    menu: HealthMenu
     content: Component {
         GlyphLabel {
             glyph: "󰀦"
