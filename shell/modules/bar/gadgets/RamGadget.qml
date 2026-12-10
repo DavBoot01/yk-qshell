@@ -2,10 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.widgets
 import qs.services
 import qs.containers
 import qs.modules.bar
+import qs.modules.system
 
 // RamGadget — the memory in use; a click opens the "system" page too (both chips light up together)
 BarChip {

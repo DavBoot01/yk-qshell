@@ -1,21 +1,6 @@
 module qs.widgets
-AudioWidget      1.0 AudioWidget.qml
-BatteryIndicator 1.0 BatteryIndicator.qml
-WiFiWidget       1.0 WiFiWidget.qml
-CpuWidget        1.0 CpuWidget.qml
-DateTimeView   1.0 DateTimeView.qml
 LauncherButton 1.0 LauncherButton.qml
-NetworkWidget  1.0 NetworkWidget.qml
-RamWidget      1.0 RamWidget.qml
-TrayBar               1.0 TrayBar.qml
-TrayIcon              1.0 TrayIcon.qml
-DesktopIndicator      1.0 DesktopIndicator.qml
-BluetoothWidget  1.0 BluetoothWidget.qml
-SensorsWidget    1.0 SensorsWidget.qml
 CircularGauge    1.0 CircularGauge.qml
-ScratchpadIndicator   1.0 ScratchpadIndicator.qml
-BrightnessWidget 1.0 BrightnessWidget.qml
-ClipboardWidget  1.0 ClipboardWidget.qml
 singleton Format 1.0 Format.qml
 ViewTabs 1.0 ViewTabs.qml
 Banner 1.0 Banner.qml

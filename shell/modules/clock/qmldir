@@ -1,0 +1,2 @@
+module qs.modules.clock
+DateTimeView     1.0 DateTimeView.qml

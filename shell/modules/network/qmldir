@@ -7,3 +7,5 @@ WifiView 1.0 WifiView.qml
 ProfilesView 1.0 ProfilesView.qml
 HotspotView 1.0 HotspotView.qml
 ActivityView 1.0 ActivityView.qml
+WiFiWidget       1.0 WiFiWidget.qml
+NetworkWidget    1.0 NetworkWidget.qml

@@ -2,10 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.widgets
 import qs.services
 import qs.containers
 import qs.modules.bar
+import qs.modules.system
 
 // CpuGadget — the processor's load; a click opens the centre panel on its "system" page
 BarChip {

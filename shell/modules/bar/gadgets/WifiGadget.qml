@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.themes
-import qs.widgets
 import qs.services
 import qs.containers
 import qs.modules.bar
+import qs.modules.network
 
 // WifiGadget — the Wi-Fi's signal, and a VPN up; a click toggles the right panel on its Wi-Fi page
 BarChip {
