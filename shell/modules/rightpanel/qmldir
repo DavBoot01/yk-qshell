@@ -9,3 +9,4 @@ PowerPanel        1.0 PowerPanel.qml
 CalCell           1.0 CalCell.qml
 CalButton         1.0 CalButton.qml
 HistoryChart     1.0 HistoryChart.qml
+NotificationList  1.0 NotificationList.qml

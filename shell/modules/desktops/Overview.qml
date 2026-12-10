@@ -35,8 +35,9 @@ import qs.services
 //                                 before, Enter focuses it and closes; Backspace takes a letter back
 //   Esc, or a click outside     → close (a menu first, then the search)
 //
-// The windows record flows only while the panel is open (DesktopWindows.wanted). The delegates are nested
-// rather than inline components, which would not see this document's ids.
+// The windows record flows only while the panel is open (DesktopWindows.wanted). A window, on a slot or in a
+// scratchpad, is a WindowThumb: it is handed what the Overview knows of it and tells what happens to it. The
+// other delegates are nested rather than inline components, which would not see this document's ids.
 Singleton {
     id: root
 
@@ -136,6 +137,10 @@ Singleton {
     // The window being dragged: { address, desktop, slot, floating, w, h, scratchpad } (size in the
     // miniature; scratchpad: the one it is in, or ""), or null.
     property var _dragging: null
+    // The scratchpad the dragged window is held over, one it would go into; "": none. The ghost then
+    // shrinks to the size it would have there.
+    property string _overPad: ""
+    on_DraggingChanged: if (root._dragging === null) root._overPad = ""
 
     // The window whose menu is open: { address, sticky, x, y } (where, in the panel window), or null.
     property var _menu: null
@@ -357,8 +362,8 @@ Singleton {
                                                 if (!w)
                                                     return
                                                 // The window's top left corner, in the output's logical pixels.
-                                                const x = Math.max(0, (d.x - ghost.Drag.hotSpot.x) / card.k)
-                                                const y = Math.max(0, (d.y - ghost.Drag.hotSpot.y) / card.k)
+                                                const x = Math.max(0, (d.x - dragGhost.Drag.hotSpot.x) / card.k)
+                                                const y = Math.max(0, (d.y - dragGhost.Drag.hotSpot.y) / card.k)
                                                 const desktop = slotView.slot.static ? 1 : card.desktop.index
                                                 if (w.desktop === desktop && w.slot === slotView.slot.slot && !w.floating)
                                                     return
@@ -373,140 +378,40 @@ Singleton {
                                             // The most recently focused drawn last, on top.
                                             model: (slotView.slot.windows || []).slice().sort((a, b) => b.focus - a.focus)
 
-                                            delegate: Rectangle {
+                                            delegate: WindowThumb {
                                                 id: wv
 
                                                 required property var modelData
-                                                readonly property var w: modelData
-                                                readonly property var toplevel: root._toplevels[w.address] ?? null
-                                                readonly property bool dragged: root._dragging !== null
-                                                    && root._dragging.address === w.address
+                                                w: modelData
 
-                                                x: w.x * card.k
-                                                y: w.y * card.k
-                                                width:  Math.max(6, w.w * card.k)
-                                                height: Math.max(6, w.h * card.k)
-                                                radius: 2
-                                                color: Theme.colors.surface
-                                                readonly property bool picked: root._picked === w.address
-                                                border.width: wMouse.containsMouse || wv.picked ? 2 : 1
-                                                border.color: wMouse.containsMouse || wv.picked ? Theme.colors.primary : Theme.colors.outline
-                                                opacity: wv.dragged ? 0.35 : root._matches(w) ? 1 : 0.18
+                                                x: wv.w.x * card.k
+                                                y: wv.w.y * card.k
+                                                width:  Math.max(6, wv.w.w * card.k)
+                                                height: Math.max(6, wv.w.h * card.k)
                                                 z: wv.picked ? 10 : 0
 
-                                                ScreencopyView {
-                                                    id: picture
-                                                    anchors { fill: parent; margins: 1 }
-                                                    captureSource: root._open ? wv.toplevel : null
-                                                    live: true
-                                                    visible: picture.hasContent
+                                                toplevel: root._toplevels[wv.w.address] ?? null
+                                                capturing: root._open
+                                                picked: root._picked === wv.w.address
+                                                matches: root._matches(wv.w)
+                                                dragged: root._dragging !== null && root._dragging.address === wv.w.address
+                                                ghost: dragGhost
+                                                badges: true
+                                                takesMenu: true
+
+                                                onDragStarted: root._dragging = {
+                                                    address: wv.w.address, desktop: card.desktop.index,
+                                                    slot: slotView.slot.slot, floating: wv.w.floating === true,
+                                                    w: wv.width, h: wv.height, scratchpad: ""
                                                 }
-
-                                                Text {
-                                                    anchors.centerIn: parent
-                                                    width: parent.width - 4
-                                                    visible: !picture.hasContent
-                                                    text: wv.w.class || "?"
-                                                    horizontalAlignment: Text.AlignHCenter
-                                                    elide: Text.ElideRight
-                                                    color: Theme.widget.textColorDim
-                                                    font.family: Theme.widget.fontFamily
-                                                    font.pixelSize: 9
+                                                onDragEnded: root._dragging = null
+                                                onMenuAsked: at => {
+                                                    const p = wv.mapToItem(menu.parent, at.x, at.y)
+                                                    root._menu = { address: wv.w.address, sticky: wv.w.sticky === true, x: p.x, y: p.y }
                                                 }
-
-                                                // ── The monitor it goes back to ──
-                                                Rectangle {
-                                                    visible: !!wv.w.home && wv.width > 24 && wv.height > 16
-                                                    anchors { left: parent.left; top: parent.top; margins: 2 }
-                                                    width: Math.min(homeLabel.implicitWidth + 6, wv.width - 4)
-                                                    height: homeLabel.implicitHeight + 2
-                                                    radius: 2
-                                                    color: Theme.colors.primary
-                                                    opacity: 0.9
-
-                                                    Text {
-                                                        id: homeLabel
-                                                        anchors { fill: parent; leftMargin: 3; rightMargin: 3 }
-                                                        verticalAlignment: Text.AlignVCenter
-                                                        text: "↩ " + (wv.w.home ?? "")
-                                                        elide: Text.ElideRight
-                                                        color: Theme.colors.surface
-                                                        font.family: Theme.widget.fontFamily
-                                                        font.pixelSize: 9
-                                                    }
-                                                }
-
-                                                // ── On every desktop of its monitor ──
-                                                Rectangle {
-                                                    visible: wv.w.sticky === true && wv.width > 16 && wv.height > 16
-                                                    anchors { right: parent.right; top: parent.top; margins: 2 }
-                                                    width: pinLabel.implicitWidth + 6
-                                                    height: pinLabel.implicitHeight + 2
-                                                    radius: 2
-                                                    color: Theme.colors.primary
-                                                    opacity: 0.9
-
-                                                    Text {
-                                                        id: pinLabel
-                                                        anchors.centerIn: parent
-                                                        text: "󰐃"
-                                                        color: Theme.colors.surface
-                                                        font.family: Theme.widget.fontFamily
-                                                        font.pixelSize: 10
-                                                    }
-                                                }
-
-                                                MouseArea {
-                                                    id: wMouse
-                                                    anchors.fill: parent
-                                                    hoverEnabled: true
-                                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                                    cursorShape: wv.dragged ? Qt.ClosedHandCursor : Qt.PointingHandCursor
-                                                    drag.target: ghost
-                                                    drag.threshold: 6
-
-                                                    property bool moved: false
-
-                                                    onPressed: m => {
-                                                        wMouse.moved = false
-                                                        if (m.button === Qt.RightButton) {
-                                                            wMouse.drag.target = null
-                                                            return
-                                                        }
-                                                        wMouse.drag.target = ghost
-                                                        const p = wv.mapToItem(ghost.parent, 0, 0)
-                                                        ghost.x = p.x
-                                                        ghost.y = p.y
-                                                        ghost.Drag.hotSpot.x = m.x
-                                                        ghost.Drag.hotSpot.y = m.y
-                                                    }
-                                                    onPositionChanged: {
-                                                        if (wMouse.drag.active && !wMouse.moved) {
-                                                            wMouse.moved = true
-                                                            root._dragging = {
-                                                                address: wv.w.address, desktop: card.desktop.index,
-                                                                slot: slotView.slot.slot, floating: wv.w.floating === true,
-                                                                w: wv.width, h: wv.height, scratchpad: ""
-                                                            }
-                                                        }
-                                                    }
-                                                    onReleased: {
-                                                        if (wMouse.moved)
-                                                            ghost.Drag.drop()
-                                                        root._dragging = null
-                                                    }
-                                                    onClicked: m => {
-                                                        if (wMouse.moved)
-                                                            return
-                                                        if (m.button === Qt.RightButton) {
-                                                            const p = wv.mapToItem(menu.parent, m.x, m.y)
-                                                            root._menu = { address: wv.w.address, sticky: wv.w.sticky === true,
-                                                                           x: p.x, y: p.y }
-                                                            return
-                                                        }
-                                                        DesktopWindows.focus(wv.w.address)
-                                                        root.close()
-                                                    }
+                                                onActivated: {
+                                                    DesktopWindows.focus(wv.w.address)
+                                                    root.close()
                                                 }
                                             }
                                         }
@@ -571,6 +476,13 @@ Singleton {
                                             anchors.fill: parent
                                             enabled: tile.here
                                             keys: ["vdm-window"]
+                                            onContainsDragChanged: {
+                                                const w = root._dragging
+                                                if (padDrop.containsDrag && w && w.scratchpad !== tile.pad.name)
+                                                    root._overPad = tile.pad.name
+                                                else if (root._overPad === tile.pad.name)
+                                                    root._overPad = ""
+                                            }
                                             onDropped: d => {
                                                 const w = root._dragging
                                                 if (!w || w.scratchpad === tile.pad.name)
@@ -598,84 +510,33 @@ Singleton {
                                             Repeater {
                                                 model: tile.pad.windows
 
-                                                delegate: Rectangle {
+                                                delegate: WindowThumb {
                                                     id: pv
 
                                                     required property var modelData
-                                                    readonly property var w: modelData
-                                                    readonly property var toplevel: root._toplevels[w.address] ?? null
-                                                    readonly property bool dragged: root._dragging !== null
-                                                        && root._dragging.address === w.address
+                                                    w: modelData
 
                                                     height: 28
-                                                    width: Math.max(16, Math.min(64, 28 * (w.w || 1) / Math.max(1, w.h || 1)))
-                                                    radius: 2
-                                                    color: Theme.colors.surface
-                                                    readonly property bool picked: root._picked === w.address
-                                                    border.width: pvMouse.containsMouse || pv.picked ? 2 : 1
-                                                    border.color: pvMouse.containsMouse || pv.picked ? Theme.colors.primary : Theme.colors.outline
-                                                    opacity: pv.dragged ? 0.35 : root._matches(w) ? 1 : 0.18
+                                                    width: Math.max(16, Math.min(64, 28 * (pv.w.w || 1) / Math.max(1, pv.w.h || 1)))
+                                                    labelSize: 8
 
-                                                    ScreencopyView {
-                                                        id: pvPicture
-                                                        anchors { fill: parent; margins: 1 }
-                                                        captureSource: root._open ? pv.toplevel : null
-                                                        live: true
-                                                        visible: pvPicture.hasContent
+                                                    toplevel: root._toplevels[pv.w.address] ?? null
+                                                    capturing: root._open
+                                                    picked: root._picked === pv.w.address
+                                                    matches: root._matches(pv.w)
+                                                    dragged: root._dragging !== null && root._dragging.address === pv.w.address
+                                                    ghost: dragGhost
+
+                                                    // Its size on the miniature of the monitor, as a window's.
+                                                    onDragStarted: root._dragging = {
+                                                        address: pv.w.address, desktop: card.desktop.index, slot: -1,
+                                                        floating: true, w: Math.max(6, pv.w.w * card.k),
+                                                        h: Math.max(6, pv.w.h * card.k), scratchpad: tile.pad.name
                                                     }
-
-                                                    Text {
-                                                        anchors.centerIn: parent
-                                                        width: parent.width - 2
-                                                        visible: !pvPicture.hasContent
-                                                        text: pv.w.class || "?"
-                                                        horizontalAlignment: Text.AlignHCenter
-                                                        elide: Text.ElideRight
-                                                        color: Theme.widget.textColorDim
-                                                        font.family: Theme.widget.fontFamily
-                                                        font.pixelSize: 8
-                                                    }
-
-                                                    MouseArea {
-                                                        id: pvMouse
-                                                        anchors.fill: parent
-                                                        hoverEnabled: true
-                                                        cursorShape: pv.dragged ? Qt.ClosedHandCursor : Qt.PointingHandCursor
-                                                        drag.target: ghost
-                                                        drag.threshold: 6
-
-                                                        property bool moved: false
-
-                                                        onPressed: m => {
-                                                            pvMouse.moved = false
-                                                            const p = pv.mapToItem(ghost.parent, 0, 0)
-                                                            ghost.x = p.x
-                                                            ghost.y = p.y
-                                                            ghost.Drag.hotSpot.x = m.x
-                                                            ghost.Drag.hotSpot.y = m.y
-                                                        }
-                                                        onPositionChanged: {
-                                                            if (pvMouse.drag.active && !pvMouse.moved) {
-                                                                pvMouse.moved = true
-                                                                // Its size on the miniature of the monitor, as a window's.
-                                                                root._dragging = {
-                                                                    address: pv.w.address, desktop: card.desktop.index, slot: -1,
-                                                                    floating: true, w: Math.max(6, pv.w.w * card.k),
-                                                                    h: Math.max(6, pv.w.h * card.k), scratchpad: tile.pad.name
-                                                                }
-                                                            }
-                                                        }
-                                                        onReleased: {
-                                                            if (pvMouse.moved)
-                                                                ghost.Drag.drop()
-                                                            root._dragging = null
-                                                        }
-                                                        onClicked: {
-                                                            if (pvMouse.moved)
-                                                                return
-                                                            DesktopWindows.focus(pv.w.address)
-                                                            root.close()
-                                                        }
+                                                    onDragEnded: root._dragging = null
+                                                    onActivated: {
+                                                        DesktopWindows.focus(pv.w.address)
+                                                        root.close()
                                                     }
                                                 }
                                             }
@@ -771,7 +632,7 @@ Singleton {
 
         // ── What follows the pointer while a window is dragged ────────────────
         Rectangle {
-            id: ghost
+            id: dragGhost
 
             visible: root._dragging !== null
             width:  root._dragging ? root._dragging.w : 0
@@ -785,6 +646,20 @@ Singleton {
 
             Drag.active: root._dragging !== null
             Drag.keys: ["vdm-window"]
+
+            // Over a scratchpad it would go into, the size of a window there (28 high, as wide as its
+            // proportions allow, as in the scratchpad's row), shrunk around the pointer: the hot spot stays
+            // where it is, and with it the point the drop is decided at.
+            readonly property real padH: 28
+            readonly property real padW: Math.max(16, Math.min(64, padH * width / Math.max(1, height)))
+            transform: Scale {
+                origin.x: dragGhost.Drag.hotSpot.x
+                origin.y: dragGhost.Drag.hotSpot.y
+                xScale: root._overPad !== "" && dragGhost.width > 0 ? dragGhost.padW / dragGhost.width : 1
+                yScale: root._overPad !== "" && dragGhost.height > 0 ? dragGhost.padH / dragGhost.height : 1
+                Behavior on xScale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                Behavior on yScale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            }
 
             ScreencopyView {
                 anchors { fill: parent; margins: 2 }
