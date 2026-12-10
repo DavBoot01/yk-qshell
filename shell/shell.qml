@@ -64,8 +64,12 @@ ShellRoot {
         EveryScreen { name: "wallpaper"; layer: WlrLayer.Background; content: Wallpapers.view }
         EveryScreen { name: "desktops"; fill: false; content: DesktopOverlay.view }
 
+        // Over a whole monitor: the desktops' overview, the screenshot's editor
+        ScreenOverlay { name: "overview"; screen: Overview.screen; content: Overview.view }
+        ScreenOverlay { name: "screen-editor"; content: ScreenEditor.view }
+
         // The session's lock, drawn over every monitor while LockService.locked
-        LockScreen {}
+        SessionLock { content: Component { LockView {} } }
 
         // ── Bar IPC ───────────────────────────────────────────────────────────
         // Control bar visibility from the compositor or external tools:

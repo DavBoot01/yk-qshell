@@ -3,20 +3,26 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Wayland
 
 import qs.themes
 import qs.services
 import qs.modules.desktops
 
-// LockSurface — the lock on one monitor: the monitor's wallpaper blurred and darkened, the time and the
+// LockView — the lock on one monitor: the monitor's wallpaper blurred and darkened, the time and the
 // date, who is locked out, and the password; below, the battery, the keyboard's layout and what plays.
 // Enter checks the password (LockService.submit), Esc empties it. The time it was locked, how many tries
 // failed, and what PAM says are shown under the field.
-WlSessionLockSurface {
+//
+// What it draws, not its surface: shell.qml puts it in a SessionLock, which gives it its monitor (`screen`).
+Item {
     id: surface
 
-    color: "black"
+    property var screen: null
+
+    Rectangle {
+        anchors.fill: parent
+        color: "black"
+    }
 
     readonly property var slot: VirtualDesktops.slots.find(s => s.connector === surface.screen?.name) ?? null
     readonly property string wallpaper: slot && slot.wallpaper ? Wallpapers._url(slot.wallpaper) : ""

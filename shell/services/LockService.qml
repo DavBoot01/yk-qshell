@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pam
 
-// The lock the shell draws (modules/lock/LockScreen), and the password that lets go of it, checked by PAM.
+// The lock the shell draws (main_containers/SessionLock, with modules/lock/LockView), and the password that lets go of it, checked by PAM.
 //
 // The shell is the session's locker: the Plugin session runs with --client-locker, so a lock asked from
 // anywhere — `loginctl lock-session`, the session menu, the host going to sleep, IdleService — reaches the
