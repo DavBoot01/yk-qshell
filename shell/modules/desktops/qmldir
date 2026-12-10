@@ -9,3 +9,6 @@ ScratchpadIndicator 1.0 ScratchpadIndicator.qml
 DesktopsGadget 1.0 DesktopsGadget.qml
 ScratchpadsGadget 1.0 ScratchpadsGadget.qml
 DesktopsIpc 1.0 DesktopsIpc.qml
+OptionButton   1.0 OptionButton.qml
+OptionNote     1.0 OptionNote.qml
+MonitorOptions 1.0 MonitorOptions.qml
