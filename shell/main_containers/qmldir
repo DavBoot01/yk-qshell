@@ -8,3 +8,5 @@ BarContainer       1.0 BarContainer.qml
 PopupStack         1.0 PopupStack.qml
 Bar                1.0 Bar.qml
 EveryScreen        1.0 EveryScreen.qml
+ScreenOverlay      1.0 ScreenOverlay.qml
+SessionLock        1.0 SessionLock.qml
