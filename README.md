@@ -51,6 +51,7 @@ the application one at a time; until a service has, it reads the system as `my-q
 | `scripts/run.sh` | Installs the application as the instance `yk-qshell`, with the person's calendars, starts it, grants its Plugins what they declare, and starts the shell beside it |
 | `scripts/lint.sh` | Lints the shell with `qmllint`, as Quickshell loads it (the module `qs`), leaving out what qmllint cannot know of Quickshell's types; run on the whole shell, it checks its layers too (`scripts/layers.py`) |
 | `scripts/layers.py` | Checks the shell's layers (below): a file that imports a layer above its own, a widget, a container or a module using a service it may not, a window outside the main containers, a module named after a place, a widget named after a subject |
+| `docs/architecture.md` | How the shell is built and what it holds, in detail |
 | `scripts/i18n.py` | Checks `shell/translations/` against the QML: a text shown through `Translation.tr` that a dictionary misses, a key no QML holds any more (`--prune` drops those) |
 
 ### Layers
@@ -66,6 +67,10 @@ The shell is built in layers, each using only those below it:
 
 Below them, `shell/services/` (state and actions, nothing drawn), `shell/themes/` and `shell/functions/`.
 `scripts/layers.py` checks the rules.
+
+How the shell is built and what it holds — the services and their units, the windows, the panels and the
+views they show, the bar, every module, the IPC, the files kept, and how to add a module, a gadget, a page
+or a service — is told in [`docs/architecture.md`](docs/architecture.md).
 
 ## Running it
 
