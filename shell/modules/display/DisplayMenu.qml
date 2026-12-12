@@ -19,6 +19,8 @@ CenterMenu {
     sectionGlyph: "󰍹"
 
     sectionGroup: "devices"
+
+    sectionAbout: "The monitors, the night light, when the screen goes idle, and the keyboard."
     content: Component { DisplayPanel {} }
 
     // "monitors" | "night" | "idle" | "keyboard"

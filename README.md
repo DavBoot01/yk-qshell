@@ -224,8 +224,8 @@ hl.layer_rule({
 
 `hyprctl eval '<the same call>'` applies it to the running compositor without a reload.
 
-The theme `glass` (`qs ipc call theme set glass`) is thinner glass: its surfaces are as transparent as 0.42
-at the top, and its dims 0.25. Give it an `ignore_alpha` of 0.3, and a stronger blur, as its design has:
+The theme `glass` (`qs ipc call theme set glass`) is graphite with an orange accent: its surfaces are
+barely translucent (0.92 at the top), and its dims 0.25. Give it an `ignore_alpha` of 0.3, and a stronger blur, as its design has:
 
 ```lua
 hl.layer_rule({

@@ -537,7 +537,7 @@ A module may use another module: the clock page shows `WeatherStrip` and `Notifi
 | `BarPill` | A zone's frame |
 | `BarChip` | A gadget's chip: `page` / `menu` / `takesClick` / `takesRightClick`, highlight while shown |
 | `PageStack` | A panel's pages, one at a time, all kept; `shown`, `done()`, `preferredHeight`; a page's `opened(page)` with a way back, `settingsAsked()` |
-| `SettingsPanel` | The settings: the sections by group in a column (Ctrl+Tab, Ctrl+PgDown/PgUp step), the one shown beside |
+| `SettingsPanel` | The settings: the host and whether it is reached (`host`, `live`, told by `Settings`), the sections by group in a column (Ctrl+Tab, Ctrl+PgDown/PgUp step), the one shown beside under its title and `sectionAbout` |
 | `Carousel` | A panel's pages side by side, swiped; `done()` |
 | `CenterMenu` | The base of a manager in the middle of the screen |
 | `BubbleMenu` | The base of a bubble |
@@ -622,7 +622,10 @@ is told in the log and left out. The file is watched and applied when saved. The
 `~/.config/yk-qshell/theme.json`. Shipped: `base`, `catppuccin-latte`, `glass`.
 
 **Glass.** The group `Theme.glass` (`ThemeGlass`) holds what a surface of glass is drawn with: its fill,
-rim and relief (it casts no shadow and has no glow below), its own text and accent colours, its radii. It is off unless a theme sets
+rim and relief (it casts no shadow and has no glow below), its own text and accent colours, a chip's
+fill and border and what is chosen (`chipFill`, `chipBorder`, `chipDash`, `selectFill`, `selectBorder`,
+`selectText`: the workspace in focus, a gadget whose panel is open, an open group), its radii. The theme
+`glass` gives them the look of a console: graphite, a fine light edge, what is chosen in orange. It is off unless a theme sets
 `glass.enabled`, as `glass` does; then the shared surfaces draw themselves as glass, and nothing else
 changes:
 

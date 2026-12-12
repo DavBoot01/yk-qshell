@@ -18,6 +18,8 @@ CenterMenu {
     sectionGlyph: "󰚰"
 
     sectionGroup: "system"
+
+    sectionAbout: "The packages waiting to be updated on this host."
     content: Component { UpdatesPanel {} }
 
     // "packages" | "news"

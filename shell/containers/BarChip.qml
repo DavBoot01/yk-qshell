@@ -88,7 +88,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius:       root.radius
-        color:        Theme.widget.activeBackground
+        color:        Theme.glass.enabled ? Theme.glass.selectFill : Theme.widget.activeBackground
+        border.width: Theme.glass.enabled ? 1 : 0
+        border.color: Theme.glass.selectBorder
         visible:      root.panelActive
 
         Behavior on opacity { NumberAnimation { duration: Theme.animation.duration } }
