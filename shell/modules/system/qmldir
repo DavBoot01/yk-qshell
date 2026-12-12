@@ -2,8 +2,8 @@ module qs.modules.system
 CpuWidget        1.0 CpuWidget.qml
 RamWidget        1.0 RamWidget.qml
 SystemPage     1.0 SystemPage.qml
-CpuGadget 1.0 CpuGadget.qml
-RamGadget 1.0 RamGadget.qml
+SystemGadget 1.0 SystemGadget.qml
 CpuSparkline 1.0 CpuSparkline.qml
 RamRing 1.0 RamRing.qml
 SystemWells 1.0 SystemWells.qml
+ShareWell 1.0 ShareWell.qml

@@ -39,8 +39,7 @@ Singleton {
         { "id": "camera",      "name": "Camera",            "glyph": "󰄀", "zone": "left",   "priority": 20 },
         { "id": "screen",      "name": "Screenshot",        "glyph": "󰹑", "zone": "left",   "priority": 25 },
         { "id": "clipboard",   "name": "Clipboard",         "glyph": "󰅌", "zone": "left",   "priority": 35 },
-        { "id": "cpu",         "name": "CPU",               "glyph": "󰻠", "zone": "center", "priority": 60 },
-        { "id": "ram",         "name": "Memory",            "glyph": "󰍛", "zone": "center", "priority": 60 },
+        { "id": "system",      "name": "CPU and memory",    "glyph": "󰻠", "zone": "center", "priority": 60 },
         { "id": "sensors",     "name": "Temperatures",      "glyph": "󰔏", "zone": "center", "priority": 45 },
         { "id": "network",     "name": "Network traffic",   "glyph": "󰛳", "zone": "center", "priority": 55 },
         { "id": "audio",       "name": "Volume",            "glyph": "󰕾", "zone": "right",  "priority": 80 },
@@ -67,13 +66,16 @@ Singleton {
     }
     function gadget(id: string): var { return _byId[id] ?? null }
 
+    // A gadget's former names, which a file kept from before may give: the CPU and the memory are one now.
+    readonly property var _former: ({ "cpu": "system", "ram": "system" })
+
     // ── The layout, the file over the catalogue ───────────────────────────────
     readonly property var layout: {
         const out = { "left": [], "center": [], "right": [] }
         const seen = {}
         for (const z of zones) {
             for (const e of (kept[z] ?? [])) {
-                const g = _byId[e?.id]
+                const g = _byId[root._former[e?.id] ?? e?.id]
                 if (!g || seen[g.id])
                     continue
                 seen[g.id] = true

@@ -7,9 +7,11 @@ import qs.services
 import qs.widgets
 
 // NetworkWells — the network page as glass has it (Theme.glass), cards sunk into the panel (Well):
-//   Connection   its glyph in a tinted box, its name, its kind and address; a Wi-Fi's signal as bars
-//   Download     what comes, now and over the last minute, cyan
+//   Connection   its glyph in a tinted box, its name, its kind and address, and for how long it is up; a
+//                Wi-Fi's signal as bars
+//   Download     what comes, now and over the last minute, and all that came since it is up, cyan
 //   Upload       what goes, the same, in the accent
+// The time up and the totals are the Plugin's (network 0.7.0 and on); without them, they are not shown.
 // Each graph is scaled to the highest reading of its minute.
 Column {
     id: root
@@ -31,6 +33,36 @@ Column {
         return bps + " B/s"
     }
 
+    function _bytes(n: real): string {
+        if (n >= 1073741824) return (n / 1073741824).toFixed(2) + " GiB"
+        if (n >= 1048576)    return (n / 1048576).toFixed(1) + " MiB"
+        if (n >= 1024)       return (n / 1024).toFixed(0) + " KiB"
+        return n + " B"
+    }
+
+    // For how long, from `since` (ms) to now: "2 d 3 h", "3 h 12 min", "12 min", "< 1 min".
+    function _for(since: real): string {
+        const minutes = Math.floor(Math.max(0, root._now - since) / 60000)
+        if (minutes < 1)
+            return "< 1 min"
+        const h = Math.floor(minutes / 60), d = Math.floor(h / 24)
+        if (d > 0)
+            return d + " d " + (h % 24) + " h"
+        if (h > 0)
+            return h + " h " + (minutes % 60) + " min"
+        return minutes + " min"
+    }
+
+    // Now, once a quarter minute while the page shows.
+    property real _now: Date.now()
+    Timer {
+        interval: 15000
+        repeat: true
+        running: root.visible
+        triggeredOnStart: true
+        onTriggered: root._now = Date.now()
+    }
+
     // A card's label, as the design's: small, bold, spaced, in capitals.
     component Label: Text {
         color: Theme.widget.textColorDim
@@ -49,8 +81,10 @@ Column {
         property int rate: 0
         property var history: []
         property color ink: Theme.glass.cyan
+        // All since the link is up; below 0, unknown.
+        property real total: -1
 
-        height: 116
+        height: traffic.total >= 0 ? 140 : 116
 
         Label {
             x: 16; y: 16
@@ -70,8 +104,7 @@ Column {
             x: 14
             width: parent.width - 28
             height: 52
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 14
+            y: 44
             values: traffic.history
             span: 60
             revision: root._revision
@@ -83,6 +116,16 @@ Column {
             grid: false
             fillAlpha: 0.10
             lineWidth: 2
+        }
+        Text {
+            visible: traffic.total >= 0
+            x: 16
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 14
+            text: Translation.tr("Total") + "  " + root._bytes(traffic.total)
+            color: Theme.widget.textColorDim
+            font.family: Theme.glass.mono
+            font.pixelSize: Theme.widget.fontSizeSmall + 1
         }
     }
 
@@ -127,6 +170,7 @@ Column {
                 elide: Text.ElideRight
                 text: (root._wifi ? Translation.tr("Wi-Fi") : Translation.tr("Ethernet"))
                     + (Network.ipAddress !== "" ? "  ·  " + Network.ipAddress : "")
+                    + (Network.upSince > 0 ? "  ·  " + Translation.tr("up for %1").arg(root._for(Network.upSince)) : "")
                 color: Theme.widget.textColorDim
                 font.family: Theme.glass.mono
                 font.pixelSize: Theme.widget.fontSizeSmall + 1
@@ -178,6 +222,7 @@ Column {
             label: Translation.tr("Download")
             rate: Network.rxBytesPerSec
             history: Network.rxHistory
+            total: Network.rxBytes
             ink: Theme.glass.cyan
         }
         Traffic {
@@ -186,6 +231,7 @@ Column {
             label: Translation.tr("Upload")
             rate: Network.txBytesPerSec
             history: Network.txHistory
+            total: Network.txBytes
             ink: Theme.colors.primary
         }
     }
