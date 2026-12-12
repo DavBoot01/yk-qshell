@@ -602,7 +602,40 @@ the place of one of the same name:
 Every colour of every group derives from the palette's roles (`ThemeBase`, `ThemePalette`); `set`
 overrides any value by its path. What a theme leaves out is the base theme's; a wrong name, role or path
 is told in the log and left out. The file is watched and applied when saved. The choice is kept in
-`~/.config/yk-qshell/theme.json`. Shipped: `base`, `catppuccin-latte`.
+`~/.config/yk-qshell/theme.json`. Shipped: `base`, `catppuccin-latte`, `glass`.
+
+**Glass.** The group `Theme.glass` (`ThemeGlass`) holds what a surface of glass is drawn with: its fill,
+rim and relief (it casts no shadow and has no glow below), its own text and accent colours, its radii. It is off unless a theme sets
+`glass.enabled`, as `glass` does; then the shared surfaces draw themselves as glass, and nothing else
+changes:
+
+| Where | What |
+| --- | --- |
+| `BarContainer` | three islands (`GlassPanel`) in place of the tabs; the reserved space ends as far below the islands as it starts above them |
+| `OverlayPanel` | the panel is a `GlassPanel` in place of its colour, relief and shadow: the centre dropdown, the side panel, the centre overlay (the launcher, every manager, the session menu) |
+| `BubblePanel` | the body is a `GlassPanel`, with no tip |
+| toasts, notification popups, Bluetooth transfers | their card is a `GlassPanel`, a level's border over it |
+| `DesktopIndicator`, `ScratchpadIndicator` | each desktop and scratchpad a `Chip` |
+| `SessionPanel` | the tiles as the design's power menu |
+| `CpuGadget`, `RamGadget`, `SensorsGadget`, `NetworkGadget` | each on one line, as the design's centre island: `CpuSparkline`, `RamRing`, `TempMeter`, `NetworkLine` in place of the two-line widgets |
+| `SystemPage` | the readings as three cards (`SystemWells`: the CPU's last minute, the memory, the temperature and the network) in place of the bars |
+| `SensorsPage` | the gauges as cards, their ring 270°; the history, the readings and the events each a `Card`; headings in capitals |
+| `NetworkPage` | the connection, what comes and what goes as cards (`NetworkWells`), each way with its last minute |
+| `AudioPanel` | the outputs, inputs and applications as `ViewTabs`; each device and stream a card, the default one tinted |
+| `WiFiPanel` | the devices and the VPNs each a `Card`, their states as pills; each network a card (`NetworkListItem`), the one in use tinted cyan, Connect lit |
+| `BluetoothPanel` | each device a card (`BluetoothListItem`), the connected one tinted; those in range under a heading |
+| `ClockPage` | the time larger; the weather (`WeatherStrip`: the next days as tiles) and the calendar each a `Card`; the days as rounded squares (`CalCell`), today filled |
+| `PowerPanel` | the battery, its chart and the lights each a `Card`; headings in capitals |
+| network manager | its views as `ViewTabs`; the devices in a card, each state a pill (`DevicesView`) |
+
+The widgets: `GlassPanel` (the surface), `Well` (a card sunk into it), `Card` (a section of a page: a
+`Well` with its padding as glass has it, nothing of its own otherwise), `Chip` (a small button: active,
+occupied, empty), `Ring` (a share as an arc). The shared controls draw themselves as glass too:
+`ViewTabs` in a sunken tray, the view shown filled with the accent; `PillButton` sunk, lit ones tinted;
+`Segments` the chosen one filled; `CircularGauge` a card; `HistoryGraph` takes a fill and a line width. A temperature's colour is `Theme.glass.heat()`: cyan below
+`heatWarm` (50 °C), the accent below `heatHot` (65 °C), `hot` from there. The rest of the shell follows the palette and the values `glass.json`
+sets. The blur behind is Hyprland's; `glass` wants a lower `ignore_alpha` and a stronger blur (README,
+Blur).
 
 ## 13. Translations
 

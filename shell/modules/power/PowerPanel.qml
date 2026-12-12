@@ -24,6 +24,9 @@ import qs.widgets
 //               session)
 //
 // `preferredHeight` is the whole list: the panel fits it.
+//
+// As glass has it (Theme.glass): the battery, its chart and the lights each a card (Card); the headings in
+// capitals.
 Item {
     id: root
 
@@ -36,9 +39,12 @@ Item {
     // A section's heading.
     component Heading: Text {
         color: Theme.widget.textColorDim
-        font.family:    Theme.widget.fontFamily
+        font.family:    Theme.glass.enabled ? Theme.glass.sans : Theme.widget.fontFamily
         font.pixelSize: Theme.widget.fontSizeSmall
         font.bold: true
+        font.capitalization: Theme.glass.enabled ? Font.AllUppercase : Font.MixedCase
+        font.letterSpacing:  Theme.glass.enabled ? 0.9 : 0
+        leftPadding: Theme.glass.enabled ? 4 : 0
         topPadding: 6
     }
 
@@ -47,7 +53,7 @@ Item {
         id: lightRow
         required property var light
         property string glyph: "󰃠"
-        width: list.width
+        width: parent ? parent.width : 0
         height: 30
         Text {
             id: lightGlyph
@@ -127,12 +133,18 @@ Item {
         Column {
             id: list
             width: scroll.availableWidth
-            spacing: 8
+            spacing: Theme.glass.enabled ? 10 : 8
 
             // ── Battery ───────────────────────────────────────────────────────
+            Card {
+            visible: Battery.present
+            width: list.width
+            Column {
+            id: batteryCard
+            width: parent.width
+            spacing: Theme.glass.enabled ? 12 : 8
             Item {
-                visible: Battery.present
-                width: list.width
+                width: batteryCard.width
                 height: 54
 
                 Text {
@@ -150,8 +162,8 @@ Item {
                     Text {
                         text: Battery.percent + "%"
                         color: Theme.widget.textColor
-                        font.family: Theme.widget.fontFamily
-                        font.pixelSize: Theme.widget.fontSizeLarge ?? 18
+                        font.family: Theme.glass.enabled ? Theme.glass.mono : Theme.widget.fontFamily
+                        font.pixelSize: Theme.glass.enabled ? 24 : Theme.widget.fontSizeLarge ?? 18
                         font.bold: true
                     }
                     Text {
@@ -167,8 +179,7 @@ Item {
             }
 
             Flow {
-                visible: Battery.present
-                width: list.width
+                width: batteryCard.width
                 spacing: 8
                 Repeater {
                     model: [
@@ -180,8 +191,8 @@ Item {
                     delegate: Column {
                         id: fact
                         required property var modelData
-                        width: (list.width - 24) / 4
-                        spacing: 1
+                        width: (batteryCard.width - 24) / 4
+                        spacing: Theme.glass.enabled ? 3 : 1
                         Text {
                             text: Translation.tr(fact.modelData.label)
                             color: Theme.widget.textColorDim
@@ -191,17 +202,25 @@ Item {
                         Text {
                             text: fact.modelData.text
                             color: Theme.widget.textColor
-                            font.family: Theme.widget.fontFamily
+                            font.family: Theme.glass.enabled ? Theme.glass.mono : Theme.widget.fontFamily
                             font.pixelSize: Theme.widget.fontSizeSmall
                             font.bold: true
                         }
                     }
                 }
             }
+            }
+            }
 
             // The chart, and what it shows.
+            Card {
+            visible: Battery.present && Battery.hasHistory
+            width: list.width
+            Column {
+            id: chartCard
+            width: parent.width
+            spacing: 8
             Row {
-                visible: Battery.present && Battery.hasHistory
                 spacing: 4
                 Repeater {
                     model: [
@@ -219,11 +238,12 @@ Item {
                 }
             }
             HistoryChart {
-                visible: Battery.present && Battery.hasHistory
-                width: list.width
+                width: chartCard.width
                 points: root._points
                 max: root._kind === "charge" ? 100 : 0
                 unit: root._kind === "charge" ? "%" : " W"
+            }
+            }
             }
 
             // The profile, where the host has a daemon.
@@ -326,6 +346,13 @@ Item {
                 visible: Brightness.lights.length > 0
                 text: Translation.tr("Brightness")
             }
+            Card {
+            visible: Brightness.lights.length > 0
+            width: list.width
+            padding: Theme.glass.enabled ? 10 : 0
+            Column {
+            width: parent.width
+            spacing: 8
             Repeater {
                 model: Brightness.lights
                 delegate: LightRow {
@@ -333,6 +360,8 @@ Item {
                     light: modelData
                     glyph: modelData.kind === "keyboard" ? "󰌌" : "󰃠"
                 }
+            }
+            }
             }
             Text {
                 visible: Brightness.lastError !== ""

@@ -4,3 +4,6 @@ RamWidget        1.0 RamWidget.qml
 SystemPage     1.0 SystemPage.qml
 CpuGadget 1.0 CpuGadget.qml
 RamGadget 1.0 RamGadget.qml
+CpuSparkline 1.0 CpuSparkline.qml
+RamRing 1.0 RamRing.qml
+SystemWells 1.0 SystemWells.qml

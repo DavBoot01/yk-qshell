@@ -4,6 +4,7 @@ import QtQuick
 
 import qs.themes
 import qs.services
+import qs.widgets
 import qs.modules.files
 
 // NetworkPanel — the network manager, in the middle of the screen (NetworkMenu, contentId "network"), as
@@ -61,9 +62,20 @@ FocusScope {
     }
 
     // ── Header: the views ─────────────────────────────────────────────────────
+    // As glass has it (Theme.glass): ViewTabs, the views in its tray.
+    ViewTabs {
+        id: glassTabs
+        anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
+        visible: Theme.glass.enabled
+        views: root._views
+        current: root.view
+        onChosen: id => NetworkSettings.view = id
+    }
+
     Row {
         id: header
         anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
+        visible: !Theme.glass.enabled
         height: 34
         spacing: 4
 
@@ -126,7 +138,7 @@ FocusScope {
     // ── The view ──────────────────────────────────────────────────────────────
     Loader {
         id: body
-        anchors { top: header.bottom; topMargin: 14; left: parent.left; right: parent.right; bottom: footer.top; bottomMargin: 8 }
+        anchors { top: Theme.glass.enabled ? glassTabs.bottom : header.bottom; topMargin: 14; left: parent.left; right: parent.right; bottom: footer.top; bottomMargin: 8 }
         visible: !NetworkSettings.importing
         focus: !NetworkSettings.importing
         sourceComponent: ({
@@ -137,7 +149,7 @@ FocusScope {
 
     // ── A VPN's file to import: the picker, in place of the view ──────────────
     Loader {
-        anchors { top: header.bottom; topMargin: 14; left: parent.left; right: parent.right; bottom: footer.top; bottomMargin: 8 }
+        anchors { top: Theme.glass.enabled ? glassTabs.bottom : header.bottom; topMargin: 14; left: parent.left; right: parent.right; bottom: footer.top; bottomMargin: 8 }
         active: NetworkSettings.importing
         focus: active
         sourceComponent: FilePicker {

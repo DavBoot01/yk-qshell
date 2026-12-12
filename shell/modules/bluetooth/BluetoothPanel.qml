@@ -13,6 +13,8 @@ import qs.widgets
 // Everything comes from BluetoothService; while this tab is open the adapter discovers. The whole of it —
 // a device's services, trust and block, its name, the adapter's visibility — is the manager's, a button
 // away.
+//
+// As glass has it (Theme.glass): the devices as cards (BluetoothListItem), those in range under a heading.
 Item {
     id: root
 
@@ -39,8 +41,8 @@ Item {
     Row {
         id: header
         anchors { top: parent.top; left: parent.left; right: parent.right }
-        height: 32
-        spacing: 6
+        height: Theme.glass.enabled ? 38 : 32
+        spacing: Theme.glass.enabled ? 8 : 6
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
@@ -49,8 +51,9 @@ Item {
                 : BluetoothService.powered ? "󰂯  " + Translation.tr("Bluetooth on")
                 : "󰂲  " + Translation.tr("Bluetooth off")
             color: BluetoothService.powered ? Theme.widget.textColor : Theme.widget.textColorDim
-            font.family:    Theme.widget.fontFamily
-            font.pixelSize: Theme.widget.fontSize
+            font.family:    Theme.glass.enabled ? Theme.glass.sans : Theme.widget.fontFamily
+            font.pixelSize: Theme.glass.enabled ? 15 : Theme.widget.fontSize
+            font.bold:      Theme.glass.enabled
             elide: Text.ElideRight
         }
 
@@ -66,9 +69,13 @@ Item {
         Rectangle {
             id: more
             anchors.verticalCenter: parent.verticalCenter
-            width: 30; height: 30
-            radius: Theme.rounding.button
-            color: moreHover.containsMouse ? Theme.widget.hoverBackground : "transparent"
+            width: Theme.glass.enabled ? 36 : 30
+            height: Theme.glass.enabled ? 36 : 30
+            radius: Theme.glass.enabled ? 11 : Theme.rounding.button
+            color: Theme.glass.enabled ? (moreHover.containsMouse ? Theme.widget.hoverBackground : Theme.widget.subtleBackground)
+                 : moreHover.containsMouse ? Theme.widget.hoverBackground : "transparent"
+            border.width: Theme.glass.enabled ? 1 : 0
+            border.color: Theme.glass.wellBorder
             Text {
                 anchors.centerIn: parent
                 text: "󰒓"
@@ -135,7 +142,7 @@ Item {
         Column {
             id: deviceList
             width: parent.width
-            spacing: 2
+            spacing: Theme.glass.enabled ? 8 : 2
 
             // The files moving, and the last three that moved: all of them are in the manager's Files.
             readonly property var _files: BluetoothService.transfers
@@ -202,10 +209,15 @@ Item {
                 width: parent.width
                 text: Translation.tr("In range")
                 color: Theme.widget.textColorDim
-                font.family:    Theme.widget.fontFamily
+                font.family:    Theme.glass.enabled ? Theme.glass.sans : Theme.widget.fontFamily
                 font.pixelSize: Theme.widget.fontSizeSmall
-                topPadding: 10
-                bottomPadding: 4
+                // Glass: a heading in capitals.
+                font.bold:      Theme.glass.enabled
+                font.capitalization: Theme.glass.enabled ? Font.AllUppercase : Font.MixedCase
+                font.letterSpacing:  Theme.glass.enabled ? 0.9 : 0
+                leftPadding: Theme.glass.enabled ? 4 : 0
+                topPadding: Theme.glass.enabled ? 6 : 10
+                bottomPadding: Theme.glass.enabled ? 0 : 4
             }
 
             Repeater {

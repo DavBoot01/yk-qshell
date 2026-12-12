@@ -18,6 +18,7 @@ import qs.widgets
 // RAM: used/total percentage + GiB detail. Swap shown when present.
 // Colors adapt to load: warn (>70%) and critical (>90%) thresholds.
 // Below, the managers in the middle of the screen: processes, disks, services and journal, containers.
+// As glass has it (Theme.glass), the readings are three cards in place of the bars (SystemWells).
 Item {
     id: root
 
@@ -35,12 +36,19 @@ Item {
             left:   parent.left
             right:  parent.right
             bottom: parent.bottom
-            margins: 12
+            margins: Theme.glass.enabled ? 0 : 12
         }
-        spacing: 10
+        spacing: Theme.glass.enabled ? 12 : 10
+
+        // ── Glass: the readings as cards ──────────────────────────────────────
+        SystemWells {
+            width: parent.width
+            visible: Theme.glass.enabled
+        }
 
         // ── CPU section ───────────────────────────────────────────────────────
         Column {
+            visible: !Theme.glass.enabled
             width: parent.width
             spacing: 6
             opacity: SystemStats.stale ? 0.4 : 1
@@ -134,6 +142,7 @@ Item {
 
         // ── Separator ─────────────────────────────────────────────────────────
         Rectangle {
+            visible: !Theme.glass.enabled
             width:  parent.width
             height: 1
             color:  Theme.colors.outline
@@ -142,6 +151,7 @@ Item {
 
         // ── RAM section ───────────────────────────────────────────────────────
         Column {
+            visible: !Theme.glass.enabled
             width: parent.width
             spacing: 6
 
@@ -205,7 +215,7 @@ Item {
         Column {
             width:   parent.width
             spacing: 6
-            visible: SystemStats.swapTotalMiB > 0
+            visible: SystemStats.swapTotalMiB > 0 && !Theme.glass.enabled
 
             Rectangle {
                 width:  parent.width

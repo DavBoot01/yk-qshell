@@ -340,9 +340,17 @@ Item {
                 width: column.width
                 height: content.implicitHeight + 20
                 radius: Theme.rounding.card ?? 14
-                color: Theme.launcher.background
+                color: Theme.glass.enabled ? "transparent" : Theme.launcher.background
                 border.width: level > 0 ? 1 : 0
                 border.color: level === 2 ? Theme.widget.colorCritical : Theme.widget.colorWarn
+
+                // Glass where the theme is (Theme.glass), under the border of a level.
+                GlassPanel {
+                    anchors.fill: parent
+                    z: -1
+                    visible: Theme.glass.enabled
+                    radius: card.radius
+                }
 
                 opacity: 0
                 Component.onCompleted: opacity = 1

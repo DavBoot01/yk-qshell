@@ -32,6 +32,9 @@ import qs.modules.weather
 //
 // Below the calendar, the notifications (NotificationList). A page of the right panel, which fits
 // `preferredHeight`.
+//
+// As glass has it (Theme.glass): the time larger, its seconds cyan; the weather and the calendar each a
+// card (Card).
 Item {
     id: root
 
@@ -197,9 +200,9 @@ Item {
             top:     parent.top
             left:    parent.left
             right:   parent.right
-            margins: 8
+            margins: Theme.glass.enabled ? 6 : 8
         }
-        spacing: 10
+        spacing: Theme.glass.enabled ? 14 : 10
 
         // ── Time ─────────────────────────────────────────────────────────────
         Item {
@@ -213,18 +216,21 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text:           Qt.formatTime(new Date(0, 0, 0, DateTime.hours, DateTime.minutes), "HH:mm")
                 color:          Theme.widget.textColor
-                font.family:    Theme.widget.fontFamily
-                font.pixelSize: 30
+                font.family:    Theme.glass.enabled ? Theme.glass.mono : Theme.widget.fontFamily
+                font.pixelSize: Theme.glass.enabled ? 50 : 30
                 font.bold:      true
+                font.letterSpacing: Theme.glass.enabled ? -1 : 0
             }
             Text {
                 id: _secsText
                 anchors.left:   _timeText.right
                 anchors.bottom: _timeText.bottom
                 text:           ":" + String(DateTime.seconds).padStart(2, "0")
-                color:          Theme.widget.textColorDim
-                font.family:    Theme.widget.fontFamily
-                font.pixelSize: 17
+                color:          Theme.glass.enabled ? Theme.glass.cyan : Theme.widget.textColorDim
+                font.family:    Theme.glass.enabled ? Theme.glass.mono : Theme.widget.fontFamily
+                font.pixelSize: Theme.glass.enabled ? 20 : 17
+                font.weight:    Theme.glass.enabled ? Font.Medium : Font.Normal
+                bottomPadding:  Theme.glass.enabled ? 6 : 0
             }
         }
 
@@ -237,14 +243,26 @@ Item {
         }
 
         // ── The weather ──────────────────────────────────────────────────────
-        WeatherStrip {
+        Card {
             width: parent.width
+            visible: WeatherService.ready
+            WeatherStrip {
+                width: parent.width
+            }
         }
+
+        // ── The calendar: a card of its own as glass has it ──────────────────
+        Card {
+        width: parent.width
+        padding: Theme.glass.enabled ? 12 : 0
+        Column {
+        width: parent.width
+        spacing: 10
 
         // ── Header: title (zooms out), Today, ‹ › ─────────────────────────────
         Item {
             width:  parent.width
-            height: 28
+            height: Theme.glass.enabled ? 32 : 28
 
             FlatButton {
                 anchors.left:           parent.left
@@ -285,7 +303,7 @@ Item {
 
             readonly property real _weekW: 22
             readonly property real _cellW: (width - _weekW) / 7
-            readonly property real _cellH: 28
+            readonly property real _cellH: Theme.glass.enabled ? 36 : 28
 
             // The wheel steps once per notch; a touchpad's small deltas add up.
             property real _wheel: 0
@@ -372,6 +390,9 @@ Item {
                     }
                 }
             }
+        }
+
+        }
         }
 
         // ── The selected day's agenda ────────────────────────────────────────

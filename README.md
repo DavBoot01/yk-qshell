@@ -224,6 +224,19 @@ hl.layer_rule({
 
 `hyprctl eval '<the same call>'` applies it to the running compositor without a reload.
 
+The theme `glass` (`qs ipc call theme set glass`) is thinner glass: its surfaces are as transparent as 0.42
+at the top, and its dims 0.25. Give it an `ignore_alpha` of 0.3, and a stronger blur, as its design has:
+
+```lua
+hl.layer_rule({
+    name         = "yk-qshell-blur",
+    match        = { namespace = "^myshell:.*$" },
+    blur         = true,
+    ignore_alpha = 0.3,
+})
+hl.config({ decoration = { blur = { size = 10, passes = 3, vibrancy = 0.17 } } })
+```
+
 ## Licence
 
 Licensed under the Apache License 2.0, as Yoke is. Quickshell, which runs the shell, is licensed under the

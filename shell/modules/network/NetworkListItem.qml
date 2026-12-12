@@ -4,11 +4,15 @@ import QtQuick
 
 import qs.themes
 import qs.services
+import qs.widgets
 
 // NetworkListItem — single row in the WiFi network list.
 //
 // Props: ssid, signal (0-100), security ("WPA2"|"none"|...), active (bool)
 // Emits: connectRequested(ssid) when connect button is clicked.
+//
+// As glass has it (Theme.glass), a card: the network joined tinted and rimmed in cyan, the others sunk into
+// the glass; under the name, whether it is joined and how it is secured; Connect filled in cyan.
 Item {
     id: root
 
@@ -19,12 +23,31 @@ Item {
 
     signal connectRequested(string ssid)
 
-    implicitHeight: 44
+    readonly property bool _glass: Theme.glass.enabled
+    readonly property color _cyan: Theme.glass.cyan
+    readonly property bool _secured: root.security !== "none" && root.security !== ""
+
+    implicitHeight: root._glass ? 52 : 44
     implicitWidth:  parent ? parent.width : 0
 
     // ── Background ────────────────────────────────────────────────────────────
+    Well {
+        anchors.fill: parent
+        visible: root._glass && !root.active
+        radius: 14
+    }
     Rectangle {
         anchors.fill: parent
+        visible: root._glass
+        radius: 14
+        color: root.active ? Qt.rgba(root._cyan.r, root._cyan.g, root._cyan.b, 0.10)
+             : rowHover.containsMouse ? Theme.widget.hoverBackground : "transparent"
+        border.width: root.active ? 1 : 0
+        border.color: Qt.rgba(root._cyan.r, root._cyan.g, root._cyan.b, 0.32)
+    }
+    Rectangle {
+        anchors.fill: parent
+        visible: !root._glass
         radius: Theme.rounding.button
         color: root.active
             ? Qt.rgba(
@@ -41,19 +64,19 @@ Item {
     // ── Signal icon ───────────────────────────────────────────────────────────
     Text {
         id: signalIcon
-        anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
+        anchors { left: parent.left; leftMargin: root._glass ? 14 : 6; verticalCenter: parent.verticalCenter }
         text:
             root.signal >= 75 ? "󰤨" :
             root.signal >= 50 ? "󰤥" :
             root.signal >= 25 ? "󰤢" :
                                 "󰤟"
         color: root.active
-            ? Theme.colors.primary
+            ? (root._glass ? root._cyan : Theme.colors.primary)
             : root.signal >= 50
-                ? Theme.widget.textColorDim
+                ? (root._glass ? Theme.glass.textSoft : Theme.widget.textColorDim)
                 : Theme.widget.colorWarn
         font.family:    Theme.widget.fontFamily
-        font.pixelSize: Theme.widget.fontSize
+        font.pixelSize: root._glass ? 18 : Theme.widget.fontSize
 
         Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
     }
@@ -62,25 +85,39 @@ Item {
     Text {
         id: ssidLabel
         anchors {
-            left: signalIcon.right; leftMargin: 8
+            left: signalIcon.right; leftMargin: root._glass ? 12 : 8
             right: securityIcon.left; rightMargin: 8
             verticalCenter: parent.verticalCenter
+            verticalCenterOffset: root._glass ? -8 : 0
         }
         text:           root.ssid
-        color:          root.active ? Theme.colors.primary : Theme.widget.textColor
-        font.family:    Theme.widget.fontFamily
+        color:          root.active && !root._glass ? Theme.colors.primary : Theme.widget.textColor
+        font.family:    root._glass ? Theme.glass.sans : Theme.widget.fontFamily
         font.pixelSize: Theme.widget.fontSize
         font.bold:      root.active
+        font.weight:    root.active ? Font.Bold : root._glass ? Font.DemiBold : Font.Normal
         elide:          Text.ElideRight
 
         Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
+    }
+
+    // Glass: whether it is joined, and how it is secured.
+    Text {
+        visible: root._glass
+        anchors { left: ssidLabel.left; right: ssidLabel.right; top: ssidLabel.bottom; topMargin: 2 }
+        text: (root.active ? Translation.tr("Connected") + " · " : "")
+            + (root._secured ? root.security : Translation.tr("Unsecured"))
+        color: root.active ? root._cyan : Theme.widget.textColorDim
+        font.family: Theme.widget.fontFamily
+        font.pixelSize: Theme.widget.fontSizeSmall
+        elide: Text.ElideRight
     }
 
     // ── Security icon ─────────────────────────────────────────────────────────
     Text {
         id: securityIcon
         anchors { right: connectBtn.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-        text:    root.security !== "none" && root.security !== "" ? "󰒃" : ""
+        text:    root._secured && !root._glass ? "󰒃" : ""
         color:   Theme.widget.textColorDim
         font.family:    Theme.widget.fontFamily
         font.pixelSize: Theme.widget.fontSizeSmall
@@ -89,15 +126,16 @@ Item {
     // ── Connect button / active indicator ────────────────────────────────────
     Item {
         id: connectBtn
-        anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-        width:  visible ? connectLabel.implicitWidth + 16 : 0
-        height: 24
+        anchors { right: parent.right; rightMargin: root._glass ? 10 : 6; verticalCenter: parent.verticalCenter }
+        width:  visible ? connectLabel.implicitWidth + (root._glass ? 28 : 16) : 0
+        height: root._glass ? 32 : 24
         visible: !root.active
 
         Rectangle {
             anchors.fill: parent
-            radius: Theme.rounding.button
-            color: btnHover.containsMouse
+            radius: root._glass ? 10 : Theme.rounding.button
+            color: root._glass ? (btnHover.containsMouse ? Qt.lighter(root._cyan, 1.12) : root._cyan)
+                 : btnHover.containsMouse
                 ? Theme.widget.activeBackground
                 : Theme.widget.hoverBackground
 
@@ -108,9 +146,10 @@ Item {
             id: connectLabel
             anchors.centerIn: parent
             text:           WiFiService.connectingTo === root.ssid ? "…" : "Connect"
-            color:          Theme.widget.textColor
+            color:          root._glass ? Theme.glass.onAccent : Theme.widget.textColor
             font.family:    Theme.widget.fontFamily
             font.pixelSize: Theme.widget.fontSizeSmall
+            font.bold:      root._glass
         }
 
         MouseArea {
@@ -125,10 +164,10 @@ Item {
 
     // Connected checkmark
     Text {
-        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+        anchors { right: parent.right; rightMargin: root._glass ? 16 : 8; verticalCenter: parent.verticalCenter }
         visible: root.active
         text:    "󰄬"
-        color:   Theme.colors.primary
+        color:   root._glass ? root._cyan : Theme.colors.primary
         font.family:    Theme.widget.fontFamily
         font.pixelSize: Theme.widget.fontSize
     }

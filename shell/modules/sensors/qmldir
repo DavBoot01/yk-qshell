@@ -2,3 +2,4 @@ module qs.modules.sensors
 SensorsWidget    1.0 SensorsWidget.qml
 SensorsPage    1.0 SensorsPage.qml
 SensorsGadget 1.0 SensorsGadget.qml
+TempMeter 1.0 TempMeter.qml

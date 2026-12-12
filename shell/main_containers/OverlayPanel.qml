@@ -7,6 +7,7 @@ import Quickshell.Wayland
 
 import qs.themes
 import qs.services
+import qs.widgets
 
 // OverlayPanel — the window of every panel PanelManager opens: hidden until PanelManager.activePanelId is
 // `panelId`, then the panel opens, and on close it goes.
@@ -23,6 +24,10 @@ import qs.services
 // It grows out of where it is anchored — its top edge below the bar, its middle in the centre — from
 // `scaleFrom`, fading in; closing runs it backwards. One way for every panel, until the shell's motion is
 // designed (Theme.animation).
+//
+// ── Glass ─────────────────────────────────────────────────────────────────────
+// With Theme.glass.enabled the panel is a GlassPanel, as round as `topLeftRadius`, in place of its colour,
+// relief and shadow: glass casts none.
 //
 // ── Dismiss ───────────────────────────────────────────────────────────────────
 // A click outside the panel → PanelManager.close(); Esc too (once the panel has the keyboard: after a click
@@ -212,10 +217,17 @@ PanelWindow {
                        : win.align === "left"  ? Item.TopLeft
                        : Item.Top
 
-        color: win.panelColor
+        color: Theme.glass.enabled ? "transparent" : win.panelColor
+
+        // Glass, behind the content.
+        GlassPanel {
+            anchors.fill: parent
+            visible: Theme.glass.enabled
+            radius:  win.topLeftRadius
+        }
 
         // Relief (Theme.surface): a sheen from the top, and a rim along the edge.
-        gradient: Theme.surface.sheen > 0 ? _sheen : null
+        gradient: Theme.surface.sheen > 0 && !Theme.glass.enabled ? _sheen : null
         Gradient {
             id: _sheen
             GradientStop {
@@ -231,7 +243,7 @@ PanelWindow {
         Rectangle {
             anchors.fill: parent
             z:            1
-            visible:      Theme.surface.rimColor.a > 0
+            visible:      Theme.surface.rimColor.a > 0 && !Theme.glass.enabled
             color:        "transparent"
             border.color: Theme.surface.rimColor
             border.width: Theme.surface.rimWidth
@@ -246,7 +258,7 @@ PanelWindow {
         bottomLeftRadius:  win.bottomLeftRadius
         bottomRightRadius: win.bottomRightRadius
 
-        layer.enabled: win.shadowEnabled
+        layer.enabled: win.shadowEnabled && !Theme.glass.enabled
         layer.effect: MultiEffect {
             shadowEnabled:          win.shadowEnabled
             shadowColor:            win.shadowColor

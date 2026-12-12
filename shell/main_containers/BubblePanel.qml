@@ -7,6 +7,7 @@ import Quickshell.Wayland
 
 import qs.themes
 import qs.services
+import qs.widgets
 
 // BubblePanel — the speech bubble: a small panel whose tip points at the thing
 // it edits. One for the shell (shell.qml); a module shows its content in it
@@ -28,6 +29,10 @@ import qs.services
 //   transparent rest falls under the blur rule's ignore_alpha). While open it
 //   takes the whole screen's input and the keyboard (Exclusive), so a text
 //   field in it gets the keys at once; while it closes, only the bubble's.
+//
+// ── Glass ─────────────────────────────────────────────────────────────────────
+//   With Theme.glass.enabled the body is a GlassPanel in place of the shape,
+//   with no tip (the theme gives it no height).
 //
 // ── Dismiss ───────────────────────────────────────────────────────────────────
 //   Escape (a key the content does not take), a press outside the bubble,
@@ -256,8 +261,16 @@ PanelWindow {
                 acceptedButtons: Qt.AllButtons
             }
 
+            GlassPanel {
+                visible: Theme.glass.enabled
+                y:       win._below ? win._tipH : 0
+                width:   parent.width
+                height:  win._bodyH
+                radius:  win._radius
+            }
             Shape {
                 anchors.fill: parent
+                visible: !Theme.glass.enabled
                 preferredRendererType: Shape.CurveRenderer
 
                 ShapePath {
