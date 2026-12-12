@@ -48,11 +48,33 @@ Row {
         font.family: Theme.glass.mono
         font.pixelSize: 16
     }
-    Text {
-        anchors.verticalCenter: parent.verticalCenter
-        text: root.connected ? "↓ " + root._rate(root.rxBytesPerSec) + "  ↑ " + root._rate(root.txBytesPerSec) : "—"
-        color: root.connected ? Theme.widget.textColor : Theme.widget.textColorDim
+    // A reading's text as wide as its widest, so the island keeps its width as the reading moves (the
+    // islands beside it would give way and come back otherwise).
+    TextMetrics {
+        id: widest
         font.family: Theme.glass.mono
         font.pixelSize: Theme.widget.fontSizeSmall + 1
+        text: "↓ 999.9 KB/s"
+    }
+    Text {
+        anchors.verticalCenter: parent.verticalCenter
+        visible: !root.connected
+        text: "—"
+        color: Theme.widget.textColorDim
+        font.family: Theme.glass.mono
+        font.pixelSize: Theme.widget.fontSizeSmall + 1
+    }
+    Repeater {
+        model: root.connected ? [root.rxBytesPerSec, root.txBytesPerSec] : []
+        delegate: Text {
+            required property int modelData
+            required property int index
+            anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+            width: widest.advanceWidth
+            text: (index === 0 ? "↓ " : "↑ ") + root._rate(modelData)
+            color: Theme.widget.textColor
+            font.family: Theme.glass.mono
+            font.pixelSize: Theme.widget.fontSizeSmall + 1
+        }
     }
 }

@@ -73,6 +73,11 @@ QtObject {
     property real radiusIsland: 16   // the bar's islands
     property real radiusWell:   14   // inner cards
     property real radiusChip:   10   // chips, small buttons
+    property real radiusGroup:  11   // a group of the bar's gadgets, a square button
+
+    // A group of the bar's gadgets (BarZone): its height, and its room at either end.
+    property real groupHeight:  36
+    property real groupPadding: 10
 
     // ── Fonts ─────────────────────────────────────────────────────────────────
     // A font that is not installed falls back to the system's.

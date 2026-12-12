@@ -19,6 +19,12 @@ import qs.containers
 // The "…" carries a dot where a gadget behind it has something to say (`alert()`: 1, 2 the louder).
 // Widths are those the gadgets ask for, laid out or not, so giving way does not change what is measured;
 // coming back wants a little more room than going, so a width that moves does not make the zone flicker.
+//
+// ── Groups ────────────────────────────────────────────────────────────────────
+// As glass has it (Theme.glass), the gadgets of one `group` (BarConfig) shown next to one another are drawn
+// in one container, the first of them carrying it under the rest; each opens its own still. A group's ends
+// take `Theme.glass.groupPadding` more room, and within it the gadgets go without the zone's spacing, their
+// own padding between them; both are counted when the zone fits its gadgets.
 Row {
     id: root
 
@@ -61,24 +67,79 @@ Row {
     // The ids given way.
     property var collapsed: []
 
+    // ── Groups ────────────────────────────────────────────────────────────────
+    readonly property bool _grouping: Theme.glass.enabled
+    readonly property real _groupPad: _grouping ? Theme.glass.groupPadding : 0
+    // The runs of one group among `list`, in order: [{ group, first, last }] by id.
+    function _runs(list: var): var {
+        const out = []
+        for (const e of list) {
+            const g = root._grouping ? (e.group ?? "") : ""
+            const run = out.length > 0 ? out[out.length - 1] : null
+            if (g !== "" && run && run.group === g) {
+                run.last = e.id
+                run.count++
+            } else {
+                out.push({ "group": g, "first": e.id, "last": e.id, "count": 1 })
+            }
+        }
+        return out.filter(r => r.group !== "")
+    }
+    // The groups as shown: the gadgets in the bar, shown and not given way.
+    readonly property var _shownRuns: {
+        const list = placed.filter(e => _shown[e.id] && !collapsed.includes(e.id))
+        const runs = _runs(list)
+        // Each run's members, in order.
+        for (const r of runs) {
+            const a = list.findIndex(e => e.id === r.first)
+            r.members = list.slice(a, a + r.count).map(e => e.id)
+        }
+        return runs
+    }
+    // A gadget's room at its start and its end, as the first or last of a run; within one, less the spacing.
+    function _padStart(id: string): real {
+        if (_shownRuns.some(r => r.first === id))
+            return _groupPad
+        return _shownRuns.some(r => r.members.includes(id)) ? -root.spacing : 0
+    }
+    function _padEnd(id: string): real { return _shownRuns.some(r => r.last === id) ? _groupPad : 0 }
+    // The run a gadget carries the container of, as its first; null where none.
+    function _runOf(id: string): var { return _shownRuns.find(r => r.first === id) ?? null }
+
+    // Each gadget's item by id, and a count that moves when the row is laid out again: a container spans
+    // its run by them.
+    property var _items: ({})
+    property int _laidOut: 0
+    onPositioningComplete: _laidOut++
+
+    // How wide `list` lays out: the gadgets, the spacing between them — none within a group —, and the
+    // room at either end of each group.
+    function _span(list: var): real {
+        const gap = root.spacing
+        const widths = list.reduce((a, e) => a + (_widths[e.id] ?? 0), 0)
+        const runs = _runs(list)
+        const inside = runs.reduce((a, r) => a + r.count - 1, 0)
+        const gaps = Math.max(0, list.length - 1 - inside)
+        return widths + gaps * gap + runs.length * 2 * _groupPad
+    }
+
     function _fitting(room: real): var {
         const shown = placed.filter(e => _shown[e.id])
         const gap = root.spacing
-        let total = shown.reduce((a, e) => a + (_widths[e.id] ?? 0) + gap, 0) - (shown.length > 0 ? gap : 0)
         const menuShown = entries.some(e => e.mode === "menu" && _menuShown(e))
         const more = more_.implicitWidth + gap
-        if (total + (menuShown ? more : 0) <= room)
+        if (_span(shown) + (menuShown ? more : 0) <= room)
             return []
         // The order to give way in: the lowest priority first, then the nearest the middle.
         const inner = e => root.zone === "right" ? -shown.indexOf(e) : shown.indexOf(e)
         const order = shown.filter(e => e.priority < 100)
             .sort((a, b) => (a.priority - b.priority) || (inner(b) - inner(a)))
         const out = []
-        total += more
+        let left = shown
         for (const e of order) {
-            if (total <= room)
+            if (_span(left) + more <= room)
                 break
-            total -= (_widths[e.id] ?? 0) + gap
+            left = left.filter(x => x.id !== e.id)
             out.push(e.id)
         }
         return out
@@ -133,23 +194,60 @@ Row {
 
     Repeater {
         model: root.placed
-        delegate: Loader {
+        delegate: Item {
             id: slot
             required property var modelData
             readonly property var entry: modelData
             readonly property var g: root.catalog[entry.id]
             readonly property bool relevant: !slot.g.relevant || slot.g.relevant()
             readonly property bool shown: slot.relevant || slot.entry.mode === "always"
+            readonly property real padStart: root._padStart(slot.entry.id)
+            readonly property var run: root._runOf(slot.entry.id)
 
             anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-            sourceComponent: slot.g.chip
+            implicitWidth: gadget.implicitWidth + slot.padStart + root._padEnd(slot.entry.id)
+            implicitHeight: gadget.implicitHeight
             visible: slot.shown && !root.collapsed.includes(slot.entry.id)
-            opacity: slot.relevant ? 1 : 0.45
 
-            function _say(): void { root._report(slot.entry.id, slot.shown, slot.implicitWidth) }
+            // The container of its run, the first's, under the gadgets that follow.
+            Rectangle {
+                visible: slot.run !== null
+                z: -1
+                anchors.verticalCenter: parent.verticalCenter
+                height: Theme.glass.groupHeight
+                width: {
+                    void root._laidOut
+                    const last = slot.run ? root._items[slot.run.last] : null
+                    return last ? last.x + last.width - slot.x : slot.width
+                }
+                radius: Theme.glass.radiusGroup
+                color: Theme.widget.subtleBackground
+                border.width: 1
+                border.color: Qt.rgba(Theme.colors.primary.r, Theme.colors.primary.g, Theme.colors.primary.b, 0.22)
+            }
+
+            Loader {
+                id: gadget
+                x: slot.padStart
+                anchors.verticalCenter: parent.verticalCenter
+                sourceComponent: slot.g.chip
+                opacity: slot.relevant ? 1 : 0.45
+            }
+
+            function _say(): void { root._report(slot.entry.id, slot.shown, gadget.implicitWidth) }
             onShownChanged: _say()
-            onImplicitWidthChanged: _say()
-            Component.onCompleted: _say()
+            Connections {
+                target: gadget
+                function onImplicitWidthChanged(): void { slot._say() }
+            }
+            Component.onCompleted: {
+                root._items[slot.entry.id] = slot
+                _say()
+            }
+            Component.onDestruction: {
+                if (root._items[slot.entry.id] === slot)
+                    delete root._items[slot.entry.id]
+            }
         }
     }
 

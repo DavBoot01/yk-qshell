@@ -31,8 +31,25 @@ Row {
         fraction: root.usedPercent / 100
         color: root._ink
     }
+    // A reading's text as wide as its widest, so the island keeps its width as the reading moves (the
+    // islands beside it would give way and come back otherwise).
+    TextMetrics {
+        id: widestShare
+        font.family: Theme.glass.mono
+        font.pixelSize: Theme.widget.fontSize
+        font.bold: true
+        text: "100%"
+    }
+    // The amount used as wide as the whole.
+    TextMetrics {
+        id: widestAmount
+        font.family: Theme.glass.mono
+        font.pixelSize: Theme.widget.fontSizeSmall + 1
+        text: (root.totalMiB / 1024).toFixed(1) + " / " + (root.totalMiB / 1024).toFixed(1) + " GiB"
+    }
     Text {
         anchors.verticalCenter: parent.verticalCenter
+        width: widestShare.advanceWidth
         text: root.usedPercent + "%"
         color: Theme.widget.textColor
         font.family: Theme.glass.mono
@@ -41,6 +58,8 @@ Row {
     }
     Text {
         anchors.verticalCenter: parent.verticalCenter
+        width: widestAmount.advanceWidth
+        horizontalAlignment: Text.AlignRight
         text: (root.usedMiB / 1024).toFixed(1) + " / " + (root.totalMiB / 1024).toFixed(1) + " GiB"
         color: Theme.widget.textColorDim
         font.family: Theme.glass.mono

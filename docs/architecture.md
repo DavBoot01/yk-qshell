@@ -612,6 +612,8 @@ changes:
 | Where | What |
 | --- | --- |
 | `BarContainer` | three islands (`GlassPanel`) in place of the tabs; the reserved space ends as far below the islands as it starts above them |
+| `BarZone` | the gadgets of one group (BarConfig's `group`: `status`, the volume, the radios, the warnings, the brightness, the battery) next to one another in one container, each opening its own |
+| `ClockGadget`, `PowerGadget`, `BatteryIndicator` | the bell in a square, unseen notifications a count on its corner; the power button a square tinted with the critical colour; the battery's state below its share, in the OK colour while plugged in |
 | `OverlayPanel` | the panel is a `GlassPanel` in place of its colour, relief and shadow: the centre dropdown, the side panel, the centre overlay (the launcher, every manager, the session menu) |
 | `BubblePanel` | the body is a `GlassPanel`, with no tip |
 | toasts, notification popups, Bluetooth transfers | their card is a `GlassPanel`, a level's border over it |

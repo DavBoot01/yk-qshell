@@ -34,8 +34,18 @@ Row {
         font.family: Theme.glass.mono
         font.pixelSize: 16
     }
+    // A reading's text as wide as its widest, so the island keeps its width as the reading moves (the
+    // islands beside it would give way and come back otherwise).
+    TextMetrics {
+        id: widest
+        font.family: Theme.glass.mono
+        font.pixelSize: Theme.widget.fontSize
+        font.bold: true
+        text: "100%"
+    }
     Text {
         anchors.verticalCenter: parent.verticalCenter
+        width: widest.advanceWidth
         text: root.totalPercent + "%"
         color: root._valueColor
         font.family: Theme.glass.mono

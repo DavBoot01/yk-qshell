@@ -32,8 +32,18 @@ Row {
         font.pixelSize: 15
         Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
     }
+    // A reading's text as wide as its widest, so the island keeps its width as the reading moves (the
+    // islands beside it would give way and come back otherwise).
+    TextMetrics {
+        id: widest
+        font.family: Theme.glass.mono
+        font.pixelSize: Theme.widget.fontSize
+        font.bold: true
+        text: "100°"
+    }
     Text {
         anchors.verticalCenter: parent.verticalCenter
+        width: widest.advanceWidth
         text: root.celsius < 0 ? "—" : root.celsius + "°"
         color: Theme.widget.textColor
         font.family: Theme.glass.mono
