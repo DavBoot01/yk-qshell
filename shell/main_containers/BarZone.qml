@@ -23,7 +23,8 @@ import qs.containers
 // ── Groups ────────────────────────────────────────────────────────────────────
 // As glass has it (Theme.glass), the gadgets of one `group` (BarConfig) shown next to one another are drawn
 // in one container, the first of them carrying it under the rest; each opens its own still. A group's ends
-// take `Theme.glass.groupPadding` more room, and within it the gadgets go without the zone's spacing, their
+// lights up while the page its group opens (BarConfig.groupPages) is shown, and hands that page to its
+// gadgets (BarChip.groupPage). A group's ends take `Theme.glass.groupPadding` more room, and within it the gadgets go without the zone's spacing, their
 // own padding between them; both are counted when the zone fits its gadgets.
 Row {
     id: root
@@ -221,7 +222,9 @@ Row {
                     return last ? last.x + last.width - slot.x : slot.width
                 }
                 radius: Theme.glass.radiusGroup
-                color: Theme.widget.subtleBackground
+                readonly property string page: slot.run ? (BarConfig.groupPages[slot.run.group] ?? "") : ""
+                color: page !== "" && PanelManager.isPageOpen(page) ? Theme.widget.activeBackground
+                     : Theme.widget.subtleBackground
                 border.width: 1
                 border.color: Qt.rgba(Theme.colors.primary.r, Theme.colors.primary.g, Theme.colors.primary.b, 0.22)
             }
@@ -232,6 +235,12 @@ Row {
                 anchors.verticalCenter: parent.verticalCenter
                 sourceComponent: slot.g.chip
                 opacity: slot.relevant ? 1 : 0.45
+            }
+            Binding {
+                target: gadget.item
+                property: "groupPage"
+                value: root._grouping ? (BarConfig.groupPages[slot.entry.group ?? ""] ?? "") : ""
+                when: gadget.item !== null && gadget.item.groupPage !== undefined
             }
 
             function _say(): void { root._report(slot.entry.id, slot.shown, gadget.implicitWidth) }

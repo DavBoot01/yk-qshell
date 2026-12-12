@@ -323,7 +323,7 @@ ShellRoot {
 | `BarOverflow` | — (a `BubbleMenu`) | The gadgets behind a zone's "…" |
 | `OverlayPanel` | a full-screen `PanelWindow` | The base of every panel: placement, size, open/close animation, dim, Esc and click-outside close |
 | `CenterDropdown` | `OverlayPanel` | A `Carousel` of the pages `system`, `sensors`, `network` |
-| `SidePanelRight` | `OverlayPanel` | A `PageStack` of the pages `audio`, `wifi`, `bluetooth`, `clock`, `power`; fits the page's height |
+| `SidePanelRight` | `OverlayPanel` | A `PageStack` of the pages `audio`, `wifi`, `bluetooth`, `clock`, `power`, `control`; fits the page's height |
 | `CenterOverlay` | `OverlayPanel` | Whatever `PanelManager.activeContent` is: the launcher, the managers |
 | `BubblePanel` | a `PopupWindow` | The speech bubble, pointing at `PanelManager.bubbleAnchor` |
 | `PopupStack` | a `PanelWindow` on the focused monitor | A module's stack of pop-ups, at an edge |
@@ -348,6 +348,7 @@ One panel is open at a time. `PanelManager` holds which, with what, where:
 | `activeScreen` | the `ShellScreen` it opens on |
 | `bubbleAnchor`, `bubbleWidth` | what the bubble points at, its body's width |
 | `pageOwners` | page → panel, as the panels register their pages |
+| `backPage` | the page a page was opened from (`drill`), which `back()` returns to; `""` otherwise |
 
 | Function | |
 | --- | --- |
@@ -355,6 +356,7 @@ One panel is open at a time. `PanelManager` holds which, with what, where:
 | `isOpen(panelId, contentId)` | |
 | `registerPages(panelId, pages)` | a panel says which pages it holds |
 | `togglePage(page, screen)`, `isPageOpen(page)`, `panelOf(page)` | a page opened by its name alone |
+| `drill(page)`, `back()` | a page opened from another of its panel's, and back to it |
 | `openBubble(contentId, content, anchor, width)` | the bubble |
 | `focusedScreen()` | `Screens.focused()` |
 
@@ -420,6 +422,7 @@ A view knows nothing of the panel it is in:
 
 - **`signal done()`** — the work is done (an application launched, a still taken, Lock pressed). Whoever
   holds it — `OverlayPanel`'s loader, `PageStack`, `Carousel` — closes the panel.
+- **`signal opened(page)`** — on a page: another of its panel's, asked for; `PageStack` shows it, with a line back (`PanelManager.drill`).
 - **`property bool shown`** — on a page: told by `PageStack` while the page is the one in sight and the
   panel open. Used to start a stream (§4.4), to fetch history (`PowerPanel`), to give way to a list
   (`NotificationList` → `NotificationView.listShown` → `NotificationPopups`).
@@ -485,6 +488,7 @@ Each module is one subject. Its usual parts, by name:
 | `bluetooth` | `BluetoothService` | `BluetoothGadget` | `BluetoothPanel` (`bluetooth`) | `BluetoothManager` → `ManagerPanel` | `TransferPopups`, cards, `SignalBars` | `bluetooth` |
 | `camera` | `CameraService` | `CameraGadget` | — | `CameraMenu` → `CameraPanel`; `CameraBubble` | `CapturePage`, `ProfilesPage`, `ControlRow`, `RangeSlider` | `camera` |
 | `clipboard` | `ClipboardService` | `ClipboardGadget` | — | `ClipboardMenu` → `ClipboardPanel` | | `clipboard` |
+| `control` | `NetworkSettings`, `BluetoothService`, `Notifications`, `DisplayService`, `AudioService`, `Brightness`, `SessionService` | — (the bar's status group) | `ControlCentre` (`control`) | — | `ControlTile`, `ControlButton`, `ControlLabel` | — |
 | `clock` | `DateTime`, `Calendar`, `Notifications` | `ClockGadget` | `ClockPage` (`clock`) | — | `MonthGrid`, `Agenda`, `CalCell` | — |
 | `desktops` | `VirtualDesktops`, `DesktopWindows` | `DesktopsGadget`, `ScratchpadsGadget` | — | `DesktopOptions` (bubble) | `Overview` and `DesktopOverlay` (screen views), `Wallpapers`, `MonitorOptions` | `desktops` |
 | `display` | `DisplayService`, `KeyboardService`, `Brightness`, `IdleService` | `BrightnessGadget`, `KeyboardGadget` | — | `DisplayMenu` → `DisplayPanel` | `MonitorCard` | `display`, `brightness`, `keyboard` |

@@ -73,6 +73,7 @@ Singleton {
 
 
     function open(panelId, contentId, content, screen) {
+        root.backPage        = ""
         root.activeScreen    = screen ?? root.activeScreen
         root.activePanelId   = panelId
         root.activeContentId = contentId
@@ -80,6 +81,7 @@ Singleton {
     }
 
     function close() {
+        root.backPage        = ""
         root.activePanelId   = ""
         root.activeContentId = ""
         // activeScreen and activeContent kept alive during close animation
@@ -116,6 +118,28 @@ Singleton {
             return false
         root.toggle(panel, page, null, screen)
         return true
+    }
+
+    // ── From one page to another ──────────────────────────────────────────────
+    // A page may open another of its panel's (the control centre its Wi-Fi, its sound…: PageStack hears it
+    // ask): the one it left is `backPage`, which back() returns to; "" where the page was opened by itself.
+    property string backPage: ""
+
+    function drill(page: string): void {
+        const panel = root.panelOf(page)
+        if (panel === "" || panel !== root.activePanelId) {
+            root.togglePage(page, root.activeScreen)
+            return
+        }
+        root.backPage = root.activeContentId
+        root.activeContentId = page
+    }
+
+    function back(): void {
+        if (root.backPage === "")
+            return
+        root.activeContentId = root.backPage
+        root.backPage = ""
     }
 
     // Whether `page` is shown in its panel. Read in a binding, it follows.

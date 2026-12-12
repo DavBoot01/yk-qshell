@@ -1,0 +1,5 @@
+module qs.modules.control
+ControlCentre 1.0 ControlCentre.qml
+ControlTile 1.0 ControlTile.qml
+ControlButton 1.0 ControlButton.qml
+ControlLabel 1.0 ControlLabel.qml
