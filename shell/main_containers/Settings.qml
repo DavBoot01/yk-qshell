@@ -30,7 +30,12 @@ Scope {
         BarSettings
     ], panel)
 
-    property Component panel: Component { SettingsPanel {} }
+    property Component panel: Component {
+        SettingsPanel {
+            host: SystemInfo.hostname || Quickshell.env("HOSTNAME") || ""
+            live: Yoke.attached
+        }
+    }
 
     IpcHandler {
         target: "settings"

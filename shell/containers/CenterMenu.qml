@@ -37,6 +37,8 @@ Singleton {
     property string sectionGlyph: ""
     // "connections" | "devices" | "system" | "appearance"
     property string sectionGroup: ""
+    // A line under the section's title: what it holds.
+    property string sectionAbout: ""
     readonly property bool opened: root.section !== ""
         ? PanelManager.isOpen("center-overlay", "settings") && PanelManager.section === root.section
         : PanelManager.isOpen("center-overlay", root.contentId)

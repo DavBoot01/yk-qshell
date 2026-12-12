@@ -20,5 +20,7 @@ CenterMenu {
     sectionGlyph: "󰕮"
 
     sectionGroup: "appearance"
+
+    sectionAbout: "Which gadgets the bar shows, where, and how they give way."
     content: Component { BarSettingsPanel {} }
 }

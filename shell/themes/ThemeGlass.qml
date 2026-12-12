@@ -56,6 +56,17 @@ QtObject {
     property color hot:         "#ffb86b"
     property color onAccent:    "#0a0f24"
 
+    // ── Chips and what is chosen ──────────────────────────────────────────────
+    // A chip that holds something (a workspace, a group of the bar's gadgets): its fill and border; an
+    // empty one's dashed border. What is chosen (the workspace in focus, a gadget whose panel is open, a
+    // section shown): its fill, its border and its text.
+    property color chipFill:     Qt.rgba(140 / 255, 170 / 255, 1, 0.06)
+    property color chipBorder:   Qt.rgba(140 / 255, 170 / 255, 1, 0.18)
+    property color chipDash:     Qt.rgba(140 / 255, 170 / 255, 1, 0.14)
+    property color selectFill:   Qt.rgba(90 / 255, 216 / 255, 1, 0.08)
+    property color selectBorder: Qt.rgba(90 / 255, 216 / 255, 1, 0.22)
+    property color selectText:   "#bfefff"
+
     // ── Heat ──────────────────────────────────────────────────────────────────
     // A temperature's colour: cyan below heatWarm, the accent below heatHot, `hot` from there; the
     // critical colour where the sensor says it is critical.

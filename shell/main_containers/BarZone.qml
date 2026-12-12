@@ -223,10 +223,10 @@ Row {
                 }
                 radius: Theme.glass.radiusGroup
                 readonly property string page: slot.run ? (BarConfig.groupPages[slot.run.group] ?? "") : ""
-                color: page !== "" && PanelManager.isPageOpen(page) ? Theme.widget.activeBackground
-                     : Theme.widget.subtleBackground
+                readonly property bool open: page !== "" && PanelManager.isPageOpen(page)
+                color: open ? Theme.glass.selectFill : Theme.glass.chipFill
                 border.width: 1
-                border.color: Qt.rgba(Theme.colors.primary.r, Theme.colors.primary.g, Theme.colors.primary.b, 0.22)
+                border.color: open ? Theme.glass.selectBorder : Theme.glass.chipBorder
             }
 
             Loader {

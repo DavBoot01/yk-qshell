@@ -797,5 +797,17 @@
   "Control centre": "Centro di controllo",
   "Connections": "Connessioni",
   "Appearance": "Aspetto",
-  "Bar": "Barra"
+  "Bar": "Barra",
+  "Host": "Host",
+  "Not reached": "Non raggiunto",
+  "This host": "Questo host",
+  "The links of this host, the Wi-Fi around it, the saved profiles and the hotspot.": "I collegamenti di questo host, le reti Wi-Fi intorno, i profili salvati e l'hotspot.",
+  "The adapter, the devices paired and those in range, and the files they send.": "L'adattatore, i dispositivi associati e quelli nel raggio, e i file che inviano.",
+  "The monitors, the night light, when the screen goes idle, and the keyboard.": "I monitor, la luce notturna, quando lo schermo va in pausa, e la tastiera.",
+  "What plays and what records, and through which devices.": "Cosa suona e cosa registra, e attraverso quali dispositivi.",
+  "The printers of this host, and what they print.": "Le stampanti di questo host, e cosa stampano.",
+  "The packages waiting to be updated on this host.": "I pacchetti in attesa di aggiornamento su questo host.",
+  "The services of this host, the failed ones first, and its journal.": "I servizi di questo host, prima quelli falliti, e il suo journal.",
+  "The containers and images of this host, Docker's and Podman's.": "I container e le immagini di questo host, di Docker e di Podman.",
+  "Which gadgets the bar shows, where, and how they give way.": "Quali gadget mostra la barra, dove, e come cedono il posto."
 }

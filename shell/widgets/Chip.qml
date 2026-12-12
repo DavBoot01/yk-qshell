@@ -7,7 +7,7 @@ import qs.themes
 
 // Chip — a small glass button with a short text in the monospace font (Theme.glass): a workspace, a tag,
 // the window in focus. In one of three modes:
-//   "active"    what is in focus: cyan, bold, wider
+//   "active"    what is in focus: chosen (Theme.glass.select*), bold, wider
 //   "occupied"  holds something: a faint fill and border
 //   "empty"     holds nothing: a dashed border, muted text
 // It changes width as it changes mode. A click emits `clicked`, a right click `rightClicked`.
@@ -38,9 +38,9 @@ Item {
         anchors.fill: parent
         radius: Theme.glass.radiusChip
         visible: !root._empty
-        color: root._active ? Qt.rgba(90 / 255, 216 / 255, 1, 0.08) : Qt.rgba(140 / 255, 170 / 255, 1, 0.06)
+        color: root._active ? Theme.glass.selectFill : Theme.glass.chipFill
         border.width: 1
-        border.color: root._active ? Qt.rgba(90 / 255, 216 / 255, 1, 0.22) : Qt.rgba(140 / 255, 170 / 255, 1, 0.18)
+        border.color: root._active ? Theme.glass.selectBorder : Theme.glass.chipBorder
     }
     // Empty: dashed (a Rectangle's border cannot be).
     Shape {
@@ -49,7 +49,7 @@ Item {
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             fillColor: "transparent"
-            strokeColor: Qt.rgba(140 / 255, 170 / 255, 1, 0.14)
+            strokeColor: Theme.glass.chipDash
             strokeWidth: 1
             strokeStyle: ShapePath.DashLine
             dashPattern: [3, 2]
@@ -76,7 +76,7 @@ Item {
         font.family: Theme.glass.mono
         font.pixelSize: 13
         font.weight: root._active ? Font.Bold : Font.Medium
-        color: root._active ? Theme.glass.cyanSoft
+        color: root._active ? Theme.glass.selectText
              : root._empty  ? Theme.glass.textMuted
              : Theme.glass.textSoft
     }
