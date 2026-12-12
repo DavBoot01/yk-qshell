@@ -113,8 +113,7 @@ BarContainer {
     property Component _camera:      Component { CameraGadget {} }
     property Component _screen:      Component { ScreenGadget {} }
     property Component _clipboard:   Component { ClipboardGadget {} }
-    property Component _cpu:         Component { CpuGadget {} }
-    property Component _ram:         Component { RamGadget {} }
+    property Component _system:      Component { SystemGadget {} }
     property Component _sensors:     Component { SensorsGadget {} }
     property Component _network:     Component { NetworkGadget {} }
     property Component _audio:       Component { AudioGadget {} }
@@ -144,8 +143,7 @@ BarContainer {
         "camera": { "chip": bar._camera, "relevant": () => CameraService.devices.length > 0 || CameraService.camera !== null || CameraService.recordingNow, "alert": () => CameraService.recordingNow ? 2 : 0 },
         "screen": { "chip": bar._screen, "relevant": () => ScreenService.ready, "alert": () => ScreenService.recordingNow ? 2 : 0 },
         "clipboard": { "chip": bar._clipboard, "relevant": () => ClipboardService.available },
-        "cpu": { "chip": bar._cpu },
-        "ram": { "chip": bar._ram },
+        "system": { "chip": bar._system },
         "sensors": { "chip": bar._sensors, "relevant": () => Sensors.present, "alert": () => Sensors.level === "critical" ? 2 : Sensors.level === "high" ? 1 : 0 },
         "network": { "chip": bar._network },
         "audio": { "chip": bar._audio },

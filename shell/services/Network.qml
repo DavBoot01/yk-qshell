@@ -19,6 +19,8 @@ import Quickshell
 // Traffic  (raw bytes/s; format in the widget)
 //   rxBytesPerSec  — receive rate
 //   txBytesPerSec  — transmit rate
+//   upSince        — since when the link is up through its device (ms since the epoch); 0 where unknown
+//   rxBytes, txBytes — received and sent since then; -1 where unknown (a Plugin before network 0.7.0)
 //
 // History  (bytes/s, the oldest first, one reading every 2 s, kept five minutes from the shell's start)
 //   rxHistory, txHistory, historyLength; sampled() after every reading. The arrays grow in place and do
@@ -47,6 +49,9 @@ Singleton {
     // ── Traffic ───────────────────────────────────────────────────────────────
     readonly property int rxBytesPerSec: _link && _link.rx_bytes_per_s !== null ? _link.rx_bytes_per_s : 0
     readonly property int txBytesPerSec: _link && _link.tx_bytes_per_s !== null ? _link.tx_bytes_per_s : 0
+    readonly property real upSince: _link && typeof _link.up_since === "number" ? _link.up_since : 0
+    readonly property real rxBytes: _link && typeof _link.rx_bytes === "number" ? _link.rx_bytes : -1
+    readonly property real txBytes: _link && typeof _link.tx_bytes === "number" ? _link.tx_bytes : -1
 
     // ── History ───────────────────────────────────────────────────────────────
     readonly property int historyLength: 150

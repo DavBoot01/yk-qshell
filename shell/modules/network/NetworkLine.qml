@@ -4,17 +4,16 @@ import QtQuick
 
 import qs.themes
 
-// NetworkLine — the network in a line of the bar, as glass has it (Theme.glass): the link's glyph, the
-// network's name, and what comes and goes.
+// NetworkLine — the network in a line of the bar, as glass has it (Theme.glass): the link's glyph — Wi-Fi
+// with its signal, or Ethernet —, and what comes and goes. The network's name is the Wi-Fi gadget's.
 //
 // Bind from Network:
-//   connected, type, ssid, wifiSignal, rxBytesPerSec, txBytesPerSec
+//   connected, type, wifiSignal, rxBytesPerSec, txBytesPerSec
 Row {
     id: root
 
     property bool   connected:    false
     property string type:         "none"
-    property string ssid:         ""
     property int    wifiSignal:   0
     property int    rxBytesPerSec: 0
     property int    txBytesPerSec: 0
@@ -51,17 +50,8 @@ Row {
     }
     Text {
         anchors.verticalCenter: parent.verticalCenter
-        text: !root.connected ? "—" : root.ssid !== "" ? root.ssid : root.type
+        text: root.connected ? "↓ " + root._rate(root.rxBytesPerSec) + "  ↑ " + root._rate(root.txBytesPerSec) : "—"
         color: root.connected ? Theme.widget.textColor : Theme.widget.textColorDim
-        font.family: Theme.glass.sans
-        font.pixelSize: Theme.widget.fontSize + 1
-        font.weight: Font.DemiBold
-    }
-    Text {
-        anchors.verticalCenter: parent.verticalCenter
-        visible: root.connected
-        text: "↓ " + root._rate(root.rxBytesPerSec) + "  ↑ " + root._rate(root.txBytesPerSec)
-        color: Theme.widget.textColorDim
         font.family: Theme.glass.mono
         font.pixelSize: Theme.widget.fontSizeSmall + 1
     }

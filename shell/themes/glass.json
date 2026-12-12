@@ -39,8 +39,8 @@
         "centerDropdown.gap":           0,
         "centerDropdown.minWidth":      600,
         "centerDropdown.maxWidth":      736,
-        "centerDropdown.heightFraction": 0.36,
-        "centerDropdown.maxHeight":     420,
+        "centerDropdown.heightFraction": 0.40,
+        "centerDropdown.maxHeight":     440,
 
         "sidePanel.width":              416,
         "sidePanel.radius":             18,

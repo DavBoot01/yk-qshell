@@ -439,7 +439,7 @@ BarContainer (main_containers)      three BarTabs per screen: left, centre, righ
              └ e.g. AudioWidget     the compact view, given its values
 ```
 
-**Gadgets.** Each is its module's: `AudioGadget` in `modules/audio`, `CpuGadget` in `modules/system`, … A
+**Gadgets.** Each is its module's: `AudioGadget` in `modules/audio`, `SystemGadget` in `modules/system`, … A
 gadget is a `BarChip` that says what a click opens:
 
 ```qml
@@ -617,8 +617,8 @@ changes:
 | toasts, notification popups, Bluetooth transfers | their card is a `GlassPanel`, a level's border over it |
 | `DesktopIndicator`, `ScratchpadIndicator` | each desktop and scratchpad a `Chip` |
 | `SessionPanel` | the tiles as the design's power menu |
-| `CpuGadget`, `RamGadget`, `SensorsGadget`, `NetworkGadget` | each on one line, as the design's centre island: `CpuSparkline`, `RamRing`, `TempMeter`, `NetworkLine` in place of the two-line widgets |
-| `SystemPage` | the readings as three cards (`SystemWells`: the CPU's last minute, the memory, the temperature and the network) in place of the bars |
+| `SystemGadget`, `SensorsGadget`, `NetworkGadget` | each on one line, as the design's centre island: `CpuSparkline` with `RamRing` (one chip), `TempMeter`, `NetworkLine` (the link's glyph and the rates, no name) in place of the two-line widgets |
+| `SystemPage` | the readings as cards (`SystemWells`: each core's load, the memory and the swap with their last minute) in place of the bars |
 | `SensorsPage` | the gauges as cards, their ring 270°; the history, the readings and the events each a `Card`; headings in capitals |
 | `NetworkPage` | the connection, what comes and what goes as cards (`NetworkWells`), each way with its last minute |
 | `AudioPanel` | the outputs, inputs and applications as `ViewTabs`; each device and stream a card, the default one tinted |

@@ -27,7 +27,6 @@ BarChip {
         NetworkLine {
             connected:     Network.connected
             type:          Network.type
-            ssid:          Network.ssid
             wifiSignal:    Network.wifiSignal
             rxBytesPerSec: Network.rxBytesPerSec
             txBytesPerSec: Network.txBytesPerSec
