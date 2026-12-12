@@ -21,6 +21,11 @@ import Quickshell.Io
 //   off       not shown
 // A gadget the file does not name is in its own zone, at the end, `auto`: a new one appears by itself.
 //
+// ── Groups ────────────────────────────────────────────────────────────────────
+// A gadget may name a `group` ("status": the volume, the radios, the battery…): as glass has it
+// (Theme.glass), those of a group next to one another in a zone are drawn in one container (BarZone),
+// each still opening its own.
+//
 // ── Changing it ───────────────────────────────────────────────────────────────
 //   setMode(id, mode)        move(id, zone, index)        step(id, by)        reset()
 // Each writes the file at once; the bar follows.
@@ -42,17 +47,17 @@ Singleton {
         { "id": "system",      "name": "CPU and memory",    "glyph": "󰻠", "zone": "center", "priority": 60 },
         { "id": "sensors",     "name": "Temperatures",      "glyph": "󰔏", "zone": "center", "priority": 45 },
         { "id": "network",     "name": "Network traffic",   "glyph": "󰛳", "zone": "center", "priority": 55 },
-        { "id": "audio",       "name": "Volume",            "glyph": "󰕾", "zone": "right",  "priority": 80 },
-        { "id": "wifi",        "name": "Wi-Fi",             "glyph": "󰖩", "zone": "right",  "priority": 75 },
-        { "id": "bluetooth",   "name": "Bluetooth",         "glyph": "󰂯", "zone": "right",  "priority": 50 },
-        { "id": "health",      "name": "Failed services",   "glyph": "󰀦", "zone": "right",  "priority": 70 },
-        { "id": "containers",  "name": "Containers",        "glyph": "󰡨", "zone": "right",  "priority": 30 },
-        { "id": "updates",     "name": "Updates",           "glyph": "󰚰", "zone": "right",  "priority": 40 },
-        { "id": "printers",    "name": "Printers",          "glyph": "󰐪", "zone": "right",  "priority": 30 },
-        { "id": "keyboard",    "name": "Keyboard layout",   "glyph": "󰌌", "zone": "right",  "priority": 45 },
-        { "id": "weather",     "name": "Weather",           "glyph": "󰖐", "zone": "right",  "priority": 35 },
-        { "id": "brightness",  "name": "Brightness",        "glyph": "󰃠", "zone": "right",  "priority": 40 },
-        { "id": "battery",     "name": "Battery",           "glyph": "󰁹", "zone": "right",  "priority": 95 },
+        { "id": "audio",       "name": "Volume",            "glyph": "󰕾", "zone": "right",  "priority": 80, "group": "status" },
+        { "id": "wifi",        "name": "Wi-Fi",             "glyph": "󰖩", "zone": "right",  "priority": 75, "group": "status" },
+        { "id": "bluetooth",   "name": "Bluetooth",         "glyph": "󰂯", "zone": "right",  "priority": 50, "group": "status" },
+        { "id": "health",      "name": "Failed services",   "glyph": "󰀦", "zone": "right",  "priority": 70, "group": "status" },
+        { "id": "containers",  "name": "Containers",        "glyph": "󰡨", "zone": "right",  "priority": 30, "group": "status" },
+        { "id": "updates",     "name": "Updates",           "glyph": "󰚰", "zone": "right",  "priority": 40, "group": "status" },
+        { "id": "printers",    "name": "Printers",          "glyph": "󰐪", "zone": "right",  "priority": 30, "group": "status" },
+        { "id": "keyboard",    "name": "Keyboard layout",   "glyph": "󰌌", "zone": "right",  "priority": 45, "group": "status" },
+        { "id": "weather",     "name": "Weather",           "glyph": "󰖐", "zone": "right",  "priority": 35, "group": "status" },
+        { "id": "brightness",  "name": "Brightness",        "glyph": "󰃠", "zone": "right",  "priority": 40, "group": "status" },
+        { "id": "battery",     "name": "Battery",           "glyph": "󰁹", "zone": "right",  "priority": 95, "group": "status" },
         { "id": "clock",       "name": "Clock",             "glyph": "󰥔", "zone": "right",  "priority": 100 },
         { "id": "tray",        "name": "Tray",              "glyph": "󰀻", "zone": "right",  "priority": 85 },
         { "id": "power",       "name": "Power",             "glyph": "󰐥", "zone": "right",  "priority": 100 }

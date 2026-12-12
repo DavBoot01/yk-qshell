@@ -15,6 +15,9 @@ import qs.themes
 //   Charging:    󰢜 󰂆 󰂇 󰂈 󰢝 󰂉 󰢞 󰂊 󰂋 󰂅  (10% steps)
 //   Full / not charging at 100%: 󰁹
 //   Unknown / no power data:     󰂑
+//
+// As glass has it (Theme.glass): the glyph beside two lines, the share in bold and below it the state, in
+// the OK colour while plugged in.
 Item {
     id: root
 
@@ -29,8 +32,43 @@ Item {
 
     // Collapse completely when no battery detected
     visible: root.present
-    implicitWidth:  visible ? col.implicitWidth  : 0
-    implicitHeight: visible ? col.implicitHeight : 0
+    readonly property bool _glass: Theme.glass.enabled
+    implicitWidth:  !visible ? 0 : root._glass ? glassRow.implicitWidth  : col.implicitWidth
+    implicitHeight: !visible ? 0 : root._glass ? glassRow.implicitHeight : col.implicitHeight
+
+    // Plugged in, charging or full: the OK colour as glass has it.
+    readonly property bool _plugged: root.charging || root.full || root.timeToEmpty < 0
+
+    Row {
+        id: glassRow
+        visible: root._glass
+        anchors.centerIn: parent
+        spacing: 7
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: root._icon
+            color: root._plugged ? Theme.widget.colorOk : root._color
+            font.family: Theme.widget.fontFamily
+            font.pixelSize: 20
+        }
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: -1
+            Text {
+                text: root.percent + "%"
+                color: root._color
+                font.family: Theme.glass.mono
+                font.pixelSize: Theme.widget.fontSize + 1
+                font.bold: true
+            }
+            Text {
+                text: root._timeStr
+                color: root._plugged ? Theme.widget.colorOk : Theme.widget.textColorDim
+                font.family: Theme.glass.sans
+                font.pixelSize: 10
+            }
+        }
+    }
 
     // ── Icon helper ───────────────────────────────────────────────────────────
     readonly property string _icon: {
@@ -63,6 +101,7 @@ Item {
     // ── Layout ────────────────────────────────────────────────────────────────
     Column {
         id: col
+        visible: !root._glass
         anchors.centerIn: parent
         spacing: 1
 
