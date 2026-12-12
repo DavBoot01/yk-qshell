@@ -10,9 +10,11 @@ import qs.modules.network
 import qs.modules.bluetooth
 import qs.modules.clock
 import qs.modules.power
+import qs.modules.control
 
-// SidePanelRight — the panel below the bar's right side: its pages audio, Wi-Fi, Bluetooth, the clock and
-// power, each a module's (PageStack), opened by the right chips and keys with PanelManager.togglePage(page).
+// SidePanelRight — the panel below the bar's right side: its pages audio, Wi-Fi, Bluetooth, the clock,
+// power and the control centre, each a module's (PageStack), opened by the right chips and keys with
+// PanelManager.togglePage(page). The control centre opens the others, with a way back named by `title`.
 //
 // A window of its own (OverlayPanel), as wide as the theme says whatever the bar's width. Its height fits
 // the page it shows (`preferredHeight`), no less than `minHeight` and no more than `heightFraction` of the
@@ -28,11 +30,12 @@ OverlayPanel {
 
     // Its pages, registered with PanelManager: a chip or a key names the page, and this panel opens.
     readonly property var pages: [
-        { id: "audio",     component: side._audio },
-        { id: "wifi",      component: side._wifi },
-        { id: "bluetooth", component: side._bluetooth },
-        { id: "clock",     component: side._clock },
-        { id: "power",     component: side._power }
+        { id: "audio",     component: side._audio,     title: "Sound" },
+        { id: "wifi",      component: side._wifi,      title: "Wi-Fi" },
+        { id: "bluetooth", component: side._bluetooth, title: "Bluetooth" },
+        { id: "clock",     component: side._clock,     title: "Clock" },
+        { id: "power",     component: side._power,     title: "Power" },
+        { id: "control",   component: side._control,   title: "Control centre" }
     ]
     Component.onCompleted: PanelManager.registerPages(side.panelId, side.pages.map(p => p.id))
 
@@ -47,6 +50,7 @@ OverlayPanel {
     property Component _bluetooth: Component { BluetoothPanel {} }
     property Component _clock:     Component { ClockPage {} }
     property Component _power:     Component { PowerPanel {} }
+    property Component _control:   Component { ControlCentre {} }
 
     readonly property real _screenHeight: side.screen ? side.screen.height : 800
     readonly property real _fit: side.loadedContent && side.loadedContent.preferredHeight > 0

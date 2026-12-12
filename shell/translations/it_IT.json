@@ -782,5 +782,17 @@
   "Upload": "Upload",
   "CPU and memory": "CPU e memoria",
   "Total": "Totale",
-  "up for %1": "attiva da %1"
+  "up for %1": "attiva da %1",
+  "%1 notifications": "%1 notifiche",
+  "1 notification": "1 notifica",
+  "Back": "Indietro",
+  "Bluetooth": "Bluetooth",
+  "Click again to log out": "Clicca di nuovo per uscire",
+  "Click again to power off": "Clicca di nuovo per spegnere",
+  "Click again to reboot": "Clicca di nuovo per riavviare",
+  "battery %1%": "batteria %1%",
+  "muted": "muto",
+  "since %1": "dal %1",
+  "Power": "Alimentazione",
+  "Control centre": "Centro di controllo"
 }

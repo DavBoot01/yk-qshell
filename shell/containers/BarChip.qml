@@ -45,6 +45,12 @@ Item {
     property string     page: ""
     property CenterMenu menu: null
 
+    // In a group that opens a page of its own (the control centre; BarZone sets it): a chip that opens a
+    // page opens that one with a left click, and its own with a right click — unless it takes the right
+    // click. One that opens a manager (an alert) or handles its clicks keeps them.
+    property string groupPage: ""
+    readonly property bool _grouped: root.groupPage !== "" && root.page !== ""
+
     // A right click: what the chip offers beside its panel (a bubble, a menu); emitted only where the chip
     // says it takes one.
     property bool takesRightClick: false
@@ -102,14 +108,18 @@ Item {
         enabled:      root.page !== "" || root.menu !== null || root.takesClick
         cursorShape:  Qt.PointingHandCursor
         hoverEnabled: true
-        acceptedButtons: root.takesRightClick ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+        acceptedButtons: root.takesRightClick || root._grouped ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
 
         property bool _hovered: false
         onEntered: _hovered = true
         onExited:  _hovered = false
 
         onClicked: mouse => {
-            if (mouse.button === Qt.RightButton) {
+            if (root._grouped && mouse.button === Qt.LeftButton) {
+                PanelManager.togglePage(root.groupPage, root._resolvedScreen)
+                return
+            }
+            if (mouse.button === Qt.RightButton && (root.takesRightClick || !root._grouped)) {
                 root.rightClicked()
                 return
             }

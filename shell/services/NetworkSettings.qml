@@ -43,6 +43,8 @@ Singleton {
     // Told by the views: the manager (NetworkMenu) is open, the Wi-Fi page (WiFiPanel) shown.
     property bool managerOpen: false
     property bool wifiPageShown: false
+    // Told by the control centre: it shows, its Wi-Fi switch wants the radios.
+    property bool controlShown: false
     property string lastError: ""
     property string lastDone: ""
 
@@ -50,8 +52,8 @@ Singleton {
 
     function initialize(): void {}
 
-    // The manager open, or the Wi-Fi page: the devices flow.
-    readonly property bool wanted: managerOpen || wifiPageShown
+    // The manager open, the Wi-Fi page or the control centre: the devices flow.
+    readonly property bool wanted: managerOpen || wifiPageShown || controlShown
     onWantedChanged: if (wanted) refresh()
 
     function refresh(): void {

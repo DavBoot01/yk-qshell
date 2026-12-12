@@ -24,7 +24,8 @@ import Quickshell.Io
 // ── Groups ────────────────────────────────────────────────────────────────────
 // A gadget may name a `group` ("status": the volume, the radios, the battery…): as glass has it
 // (Theme.glass), those of a group next to one another in a zone are drawn in one container (BarZone),
-// each still opening its own.
+// each still opening its own; a group may open a page of its own (`groupPages`: "status" the control
+// centre), which its gadgets that open a page open with a left click, their own with a right click.
 //
 // ── Changing it ───────────────────────────────────────────────────────────────
 //   setMode(id, mode)        move(id, zone, index)        step(id, by)        reset()
@@ -70,6 +71,9 @@ Singleton {
         return by
     }
     function gadget(id: string): var { return _byId[id] ?? null }
+
+    // The page a group opens, by group.
+    readonly property var groupPages: ({ "status": "control" })
 
     // A gadget's former names, which a file kept from before may give: the CPU and the memory are one now.
     readonly property var _former: ({ "cpu": "system", "ram": "system" })
