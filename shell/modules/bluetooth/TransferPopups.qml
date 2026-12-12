@@ -5,6 +5,7 @@ import Quickshell
 
 import qs.themes
 import qs.services
+import qs.widgets
 
 // TransferPopups — files over Bluetooth, told over the screen as it happens, bottom right on the focused
 // monitor: a file a device offers, with its answer, and a transfer that came to its end — a file received,
@@ -148,11 +149,17 @@ Item {
             width: list.width
             implicitHeight: body.implicitHeight + 24
 
+            // Glass where the theme is (Theme.glass), its rim the glass's own.
+            GlassPanel {
+                anchors.fill: parent
+                visible: Theme.glass.enabled
+                radius: 16
+            }
             Rectangle {
                 anchors.fill: parent
                 radius: 16
-                color: Theme.bar.background
-                border.width: card._offer ? 1.5 : 1
+                color: Theme.glass.enabled ? "transparent" : Theme.bar.background
+                border.width: card._offer ? 1.5 : card._failed || !Theme.glass.enabled ? 1 : 0
                 border.color: card._offer ? Theme.widget.colorWarn
                             : card._failed ? Theme.widget.colorCritical : Theme.surface.rimColor
             }

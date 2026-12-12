@@ -5,6 +5,7 @@ import Quickshell
 
 import qs.themes
 import qs.services
+import qs.widgets
 
 // NotificationCard — one notification, as the popups and the right panel show it: the application's icon
 // and name, when it came, its summary and body, its actions, and a close button.
@@ -61,12 +62,20 @@ Item {
         return d.toDateString() === today.toDateString() ? Qt.formatTime(d, "HH:mm") : Qt.formatDate(d, "d MMM");
     }
 
+    // A popup is glass where the theme is (Theme.glass), its rim the glass's own.
+    readonly property bool _glass: card.popup && Theme.glass.enabled
+    GlassPanel {
+        anchors.fill: parent
+        visible: card._glass
+        radius: 16
+    }
     Rectangle {
         anchors.fill: parent
         radius: 16
-        color: card.popup ? Theme.bar.background
+        color: card._glass ? "transparent"
+             : card.popup ? Theme.bar.background
              : card.hovered ? Theme.widget.hoverBackground : Theme.widget.subtleBackground
-        border.width: card.critical ? 1.5 : (card.popup ? 1 : 0)
+        border.width: card.critical ? 1.5 : (card.popup && !card._glass ? 1 : 0)
         border.color: card.critical ? Theme.widget.colorCritical : Theme.surface.rimColor
         Behavior on color { ColorAnimation { duration: 120 } }
     }

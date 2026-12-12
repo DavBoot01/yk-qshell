@@ -5,6 +5,7 @@ import QtQuick.Controls.Basic as QC
 
 import qs.themes
 import qs.services
+import qs.widgets
 
 // AudioPanel — the audio page of the right panel, as a mixer: three views, picked at the top.
 //
@@ -15,6 +16,7 @@ import qs.services
 //
 // Everything comes from AudioService; the devices and the applications flow while this page is open.
 // The whole of it — ports, the cards' profiles — is the mixer's, a button away, on the view that matches.
+// As glass has it (Theme.glass), the views are ViewTabs in their tray.
 Item {
     id: root
 
@@ -40,10 +42,23 @@ Item {
     readonly property int _apps: AudioService.playing.length + AudioService.recording.length
 
     // ── Header: the views, and pavucontrol ────────────────────────────────────
+    ViewTabs {
+        anchors { top: parent.top; left: parent.left }
+        visible: Theme.glass.enabled
+        views: [
+            { "id": "output", "icon": "󰓃", "label": "Output" },
+            { "id": "input",  "icon": "󰍬", "label": "Input" },
+            { "id": "apps",   "icon": "󰎆", "label": "Applications", "count": root._apps }
+        ]
+        current: root.view
+        onChosen: id => root.view = id
+    }
+
     Row {
         id: header
         anchors { top: parent.top; left: parent.left; right: parent.right }
-        height: 30
+        height: Theme.glass.enabled ? 40 : 30
+        visible: !Theme.glass.enabled
         spacing: 4
 
         Repeater {
@@ -101,9 +116,10 @@ Item {
     }
 
     Rectangle {
-        anchors { top: parent.top; right: parent.right }
-        width: 30; height: header.height
-        radius: Theme.rounding.button
+        anchors { right: parent.right; verticalCenter: header.verticalCenter }
+        width: Theme.glass.enabled ? 36 : 30
+        height: Theme.glass.enabled ? 36 : header.height
+        radius: Theme.glass.enabled ? 11 : Theme.rounding.button
         color: moreHover.containsMouse ? Theme.widget.hoverBackground : "transparent"
         Text {
             anchors.centerIn: parent
@@ -156,7 +172,7 @@ Item {
         Column {
             id: list
             width: scroll.availableWidth
-            spacing: 6
+            spacing: Theme.glass.enabled ? 10 : 6
 
             // Outputs, or inputs
             Repeater {

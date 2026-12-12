@@ -15,3 +15,5 @@ NetworkPage    1.0 NetworkPage.qml
 NetworkGadget 1.0 NetworkGadget.qml
 WifiGadget 1.0 WifiGadget.qml
 NetworkIpc 1.0 NetworkIpc.qml
+NetworkLine 1.0 NetworkLine.qml
+NetworkWells 1.0 NetworkWells.qml

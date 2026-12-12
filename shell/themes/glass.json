@@ -1,0 +1,68 @@
+{
+    "name": "Glass",
+    "about": "Tinted glass over a deep blue: islands floating below the edge and panels with a gradient rim lit from the top left and cyan at the bottom right, cards sunk into the glass, pale blue text, a violet accent. Made for Hyprland's blur behind the layers: give the blur rule an ignore_alpha of 0.3 (see the README).",
+    "palette": {
+        "base":      "#0a1028",
+        "surface":   "#141e44",
+        "text":      "#e6ecff",
+        "textDim":   "#8b97c2",
+        "primary":   "#9d8cff",
+        "outline":   "#298caaff",
+        "shade":     "#050a1a",
+        "ok":        "#7ef0b5",
+        "warn":      "#ffcf6b",
+        "critical":  "#ff8fa3",
+        "selection": "#2e5ad8ff"
+    },
+    "opacity": {
+        "bar":   0.70,
+        "panel": 0.70
+    },
+    "set": {
+        "glass.enabled":                true,
+
+        "sizes.barHeight":              72,
+        "bar.pill.verticalMargin":      12,
+        "bar.pill.horizontalPadding":   12,
+        "bar.itemSpacing":              12,
+        "bar.tabFlushEdges":            true,
+        "bar.horizontalMargin":         16,
+        "bar.chip.radius":              10,
+        "bar.chip.horizontalPadding":   8,
+
+        "rounding.panel":               22,
+        "rounding.card":                14,
+        "rounding.button":              10,
+
+        "centerDropdown.radius":        18,
+        "centerDropdown.padding":       16,
+        "centerDropdown.gap":           0,
+        "centerDropdown.minWidth":      600,
+        "centerDropdown.maxWidth":      736,
+        "centerDropdown.heightFraction": 0.36,
+        "centerDropdown.maxHeight":     420,
+
+        "sidePanel.width":              416,
+        "sidePanel.radius":             18,
+        "sidePanel.padding":            16,
+        "sidePanel.gap":                0,
+        "sidePanel.margin":             16,
+        "sidePanel.dimOpacity":         0.25,
+
+        "launcher.radius":              22,
+        "launcher.padding":             20,
+        "launcher.dimOpacity":          0.25,
+        "launcher.searchBackground":    "#80050a1c",
+
+        "bubble.radius":                18,
+        "bubble.padding":               16,
+        "bubble.tipHeight":             0,
+        "bubble.gap":                   18,
+
+        "widget.subtleBackground":      "#80050a1c",
+        "widget.hoverBackground":       "#1f8caaff",
+        "widget.fontSize":              13,
+        "widget.fontSizeSmall":         11,
+        "widget.fontSizeLarge":         15
+    }
+}

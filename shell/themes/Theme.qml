@@ -68,6 +68,7 @@ Singleton {
     readonly property ThemeBubble         bubble:         _active.bubble
     readonly property ThemeLauncher       launcher:       _active.launcher
     readonly property ThemeSurface        surface:        _active.surface
+    readonly property ThemeGlass          glass:          _active.glass
     readonly property ThemeSizes          sizes:          _active.sizes
     readonly property ThemeAnimation      animation:      _active.animation
     readonly property ThemeWidget         widget:         _active.widget

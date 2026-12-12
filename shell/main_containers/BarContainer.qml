@@ -8,6 +8,7 @@ import qs
 import qs.themes
 import qs.services
 import qs.containers
+import qs.widgets
 
 // BarContainer — the bar: three tabs hanging from the screen's edge, each with its pill.
 //
@@ -30,10 +31,13 @@ import qs.containers
 // A chip opens its panel in a window of its own (OverlayPanel: CenterDropdown, SidePanelRight); the bar
 // never changes shape for it, and holds no keyboard.
 //
+// ── Glass ─────────────────────────────────────────────────────────────────────
+// With Theme.glass.enabled the tabs give way to three islands of glass (GlassPanel), one around each pill,
+// floating below the edge; the space reserved ends `Theme.bar.pill.verticalMargin` below the islands, as it
+// starts above them.
+//
 // ── Blur ──────────────────────────────────────────────────────────────────────
-// Compositor-side blur. Enable in Hyprland:
-//   layerrule = blur, ^(myshell:bar)$
-//   layerrule = ignorealpha 0.05, ^(myshell:bar)$
+// The compositor's, by a layer rule on the namespace (README, Blur).
 Scope {
     id: root
 
@@ -100,8 +104,11 @@ Scope {
 
             implicitHeight: barWindow._reservedHeight
 
-            // Exclusive zone: reserve screen space only while strip is visible.
-            exclusiveZone: barWindow._mustShow ? barWindow._reservedHeight : 0
+            // Exclusive zone: reserve screen space only while strip is visible; with glass, down to the
+            // islands' bottom and as much again as above them.
+            exclusiveZone: !barWindow._mustShow ? 0
+                : Theme.glass.enabled ? barWindow._reservedHeight - Theme.bar.pill.verticalMargin
+                : barWindow._reservedHeight
 
             // ── Input mask ────────────────────────────────────────────────────
             // _maskTarget dynamically covers the visible strip area.
@@ -193,6 +200,7 @@ Scope {
                 // ── Tabs ──────────────────────────────────────────────────────
                 // Behind the pills; each spans its pill plus padding plus flares.
                 BarTab {
+                    visible:    !Theme.glass.enabled
                     readonly property bool _flush: Theme.bar.tabFlushEdges
                     x:          _flush ? 0 : leftPill.x - Theme.bar.tabPadding - flare
                     width:      leftPill.x + leftPill.width + Theme.bar.tabPadding + flare - x
@@ -207,6 +215,7 @@ Scope {
                     mirrored:   root.position === "bottom"
                 }
                 BarTab {
+                    visible:    !Theme.glass.enabled
                     x:          centerPill.x - Theme.bar.tabPadding - flare
                     width:      centerPill.width + (Theme.bar.tabPadding + flare) * 2
                     height:     parent.height
@@ -219,6 +228,7 @@ Scope {
                     mirrored:   root.position === "bottom"
                 }
                 BarTab {
+                    visible:    !Theme.glass.enabled
                     readonly property bool _flush: Theme.bar.tabFlushEdges
                     x:          rightPill.x - Theme.bar.tabPadding - flare
                     width:      (_flush ? parent.width : rightPill.x + rightPill.width + Theme.bar.tabPadding + flare) - x
@@ -231,6 +241,33 @@ Scope {
                     rimColor:   Theme.surface.rimColor
                     rimWidth:   Theme.surface.rimWidth
                     mirrored:   root.position === "bottom"
+                }
+
+                // ── Islands ───────────────────────────────────────────────────
+                // With glass, in place of the tabs: each pill floats in an island as big as it is.
+                GlassPanel {
+                    visible: Theme.glass.enabled
+                    x:       leftPill.x
+                    y:       leftPill.y
+                    width:   leftPill.width
+                    height:  leftPill.height
+                    radius:  Theme.glass.radiusIsland
+                }
+                GlassPanel {
+                    visible: Theme.glass.enabled
+                    x:       centerPill.x
+                    y:       centerPill.y
+                    width:   centerPill.width
+                    height:  centerPill.height
+                    radius:  Theme.glass.radiusIsland
+                }
+                GlassPanel {
+                    visible: Theme.glass.enabled
+                    x:       rightPill.x
+                    y:       rightPill.y
+                    width:   rightPill.width
+                    height:  rightPill.height
+                    radius:  Theme.glass.radiusIsland
                 }
 
                 // ── Room for the side pills ───────────────────────────────────

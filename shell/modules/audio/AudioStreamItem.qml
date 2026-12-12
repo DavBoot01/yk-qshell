@@ -32,19 +32,28 @@ Item {
         return ""
     }
 
+    // As glass has it (Theme.glass), a card sunk into the glass.
+    readonly property real _pad: Theme.glass.enabled ? 14 : 8
+
     implicitWidth:  parent ? parent.width : 0
-    implicitHeight: column.implicitHeight + 16
+    implicitHeight: column.implicitHeight + root._pad * 2
 
     Rectangle {
         anchors.fill: parent
+        visible: !Theme.glass.enabled
         radius: Theme.rounding.button
         color: Theme.widget.subtleBackground
+    }
+    Well {
+        anchors.fill: parent
+        visible: Theme.glass.enabled
+        radius: 16
     }
 
     Column {
         id: column
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
-        spacing: 8
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: root._pad }
+        spacing: Theme.glass.enabled ? 12 : 8
 
         Item {
             width:  parent.width

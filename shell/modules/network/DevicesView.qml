@@ -9,6 +9,9 @@ import qs.widgets
 
 // DevicesView — the radios, and every device the manager knows with its state; one opened at a time, to its
 // addresses and its actions (NetworkPanel, view Devices).
+//
+// As glass has it (Theme.glass): the devices in a card sunk into the glass, each with its glyph in a tinted
+// box and its state in a pill; the internet reachable in the OK colour.
 Item {
     id: root
 
@@ -55,23 +58,33 @@ Item {
                 "portal": "󰀦  " + Translation.tr("A login page stands in the way"),
                 "none": "󰅖  " + Translation.tr("No network")
             })[root._r.connectivity] ?? ""
-            color: root._r && root._r.connectivity === "full" ? Theme.widget.textColorDim : Theme.widget.colorWarn
+            color: root._r && root._r.connectivity === "full" ? (Theme.glass.enabled ? Theme.widget.colorOk : Theme.widget.textColorDim)
+                 : Theme.widget.colorWarn
             font.family: Theme.widget.fontFamily
             font.pixelSize: Theme.widget.fontSizeSmall
         }
     }
 
     // ── The devices ───────────────────────────────────────────────────────────
+    // Glass: their card, as tall as they are while they fit.
+    Well {
+        visible: Theme.glass.enabled
+        anchors { top: radios.bottom; topMargin: 12; left: parent.left; right: parent.right }
+        height: Math.min(root.height - y, list.implicitHeight + 12)
+        radius: 16
+    }
+
     QC.ScrollView {
         id: scroll
-        anchors { top: radios.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
+        anchors { top: radios.bottom; topMargin: Theme.glass.enabled ? 18 : 12; left: parent.left; right: parent.right; bottom: parent.bottom
+                  leftMargin: Theme.glass.enabled ? 6 : 0; rightMargin: Theme.glass.enabled ? 6 : 0; bottomMargin: Theme.glass.enabled ? 6 : 0 }
         clip: true
         QC.ScrollBar.horizontal.policy: QC.ScrollBar.AlwaysOff
 
         Column {
             id: list
             width: scroll.availableWidth
-            spacing: 6
+            spacing: Theme.glass.enabled ? 2 : 6
 
             Text {
                 visible: NetworkSettings.devices.length === 0
@@ -90,10 +103,15 @@ Item {
                     readonly property bool opened: root._open === d.name
                     readonly property int level: Glyphs.stateLevel(d.state)
 
-                    width: list.width - 8
-                    height: cardColumn.implicitHeight + 16
-                    radius: Theme.rounding.button * 2
-                    color: opened ? Theme.launcher.searchBackground : cardHover.containsMouse ? Theme.widget.hoverBackground : "transparent"
+                    // The state's colour: as glass has it, connected the OK colour.
+                    readonly property color ink: level === 2 ? (Theme.glass.enabled ? Theme.widget.colorOk : Theme.colors.primary)
+                        : level === 3 ? Theme.widget.colorCritical : level === 1 ? Theme.widget.colorWarn : Theme.widget.textColorDim
+
+                    width: list.width - (Theme.glass.enabled ? 0 : 8)
+                    height: cardColumn.implicitHeight + (Theme.glass.enabled ? 20 : 16)
+                    radius: Theme.glass.enabled ? 12 : Theme.rounding.button * 2
+                    color: opened ? (Theme.glass.enabled ? Theme.widget.hoverBackground : Theme.launcher.searchBackground)
+                         : cardHover.containsMouse ? Theme.widget.hoverBackground : "transparent"
 
                     MouseArea {
                         id: cardHover
@@ -104,32 +122,44 @@ Item {
 
                     Column {
                         id: cardColumn
-                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8; leftMargin: 12; rightMargin: 12 }
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.glass.enabled ? 10 : 8; leftMargin: 12; rightMargin: 12 }
                         spacing: 8
 
                         // Its name, kind and state.
                         Item {
                             width: parent.width
                             height: 34
-                            Text {
+                            Rectangle {
                                 id: kindGlyph
                                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                                width: 28
-                                text: Glyphs.kind(card.d.kind)
-                                color: card.level === 2 ? Theme.colors.primary : Theme.widget.textColorDim
-                                font.family: Theme.widget.fontFamily
-                                font.pixelSize: Theme.widget.fontSize + 2
+                                width: Theme.glass.enabled ? 36 : 28
+                                height: Theme.glass.enabled ? 36 : 28
+                                radius: 11
+                                // Glass: a box tinted cyan while it works.
+                                color: !Theme.glass.enabled ? "transparent"
+                                     : card.level === 2 ? Qt.rgba(Theme.glass.cyan.r, Theme.glass.cyan.g, Theme.glass.cyan.b, 0.14)
+                                     : Theme.widget.hoverBackground
+                                Text {
+                                    anchors.centerIn: Theme.glass.enabled ? parent : undefined
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: Glyphs.kind(card.d.kind)
+                                    color: card.level === 2 ? (Theme.glass.enabled ? Theme.glass.cyan : Theme.colors.primary)
+                                         : Theme.widget.textColorDim
+                                    font.family: Theme.widget.fontFamily
+                                    font.pixelSize: Theme.widget.fontSize + 2
+                                }
                             }
                             Column {
-                                anchors { left: kindGlyph.right; leftMargin: 6; right: stateText.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                                anchors { left: kindGlyph.right; leftMargin: Theme.glass.enabled ? 14 : 6; right: stateText.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                                spacing: Theme.glass.enabled ? 3 : 0
                                 Text {
                                     width: parent.width
                                     elide: Text.ElideRight
                                     text: card.d.name + (card.d.connection ? "  ·  " + card.d.connection : "")
                                     color: Theme.widget.textColor
-                                    font.family: Theme.widget.fontFamily
-                                    font.pixelSize: Theme.widget.fontSizeSmall
-                                    font.bold: card.level === 2
+                                    font.family: Theme.glass.enabled ? Theme.glass.mono : Theme.widget.fontFamily
+                                    font.pixelSize: Theme.widget.fontSizeSmall + (Theme.glass.enabled ? 1 : 0)
+                                    font.bold: card.level === 2 || Theme.glass.enabled
                                 }
                                 Text {
                                     width: parent.width
@@ -141,14 +171,23 @@ Item {
                                     font.pixelSize: Theme.widget.fontSizeSmall - 1
                                 }
                             }
-                            Text {
+                            Rectangle {
                                 id: stateText
                                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                                text: Translation.tr(Glyphs.stateName(card.d.state))
-                                color: card.level === 2 ? Theme.colors.primary : card.level === 3 ? Theme.widget.colorCritical
-                                     : card.level === 1 ? Theme.widget.colorWarn : Theme.widget.textColorDim
-                                font.family: Theme.widget.fontFamily
-                                font.pixelSize: Theme.widget.fontSizeSmall
+                                width: stateLabel.implicitWidth + (Theme.glass.enabled ? 20 : 0)
+                                height: stateLabel.implicitHeight + (Theme.glass.enabled ? 8 : 0)
+                                radius: 9
+                                // Glass: the state in its pill.
+                                color: Theme.glass.enabled ? Qt.rgba(card.ink.r, card.ink.g, card.ink.b, card.level === 0 ? 0.08 : 0.12) : "transparent"
+                                Text {
+                                    id: stateLabel
+                                    anchors.centerIn: parent
+                                    text: Translation.tr(Glyphs.stateName(card.d.state))
+                                    color: card.ink
+                                    font.family: Theme.widget.fontFamily
+                                    font.pixelSize: Theme.widget.fontSizeSmall
+                                    font.bold: Theme.glass.enabled
+                                }
                             }
                         }
 

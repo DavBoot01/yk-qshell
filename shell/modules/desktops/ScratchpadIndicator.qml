@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.themes
+import qs.widgets
 
 // ScratchpadIndicator — the scratchpads of hyprland-vdm (0.10), one pill each, for the current desktop.
 //
@@ -41,7 +42,7 @@ Item {
 
     Row {
         id: row
-        spacing: 4
+        spacing: Theme.glass.enabled ? 6 : 4
         anchors.centerIn: parent
 
         Repeater {
@@ -55,10 +56,24 @@ Item {
                 readonly property bool open: pill.modelData.open
                 readonly property bool held: pill.modelData.windows > 0
 
-                implicitWidth:  label.implicitWidth + 12
-                implicitHeight: root._height
+                implicitWidth:  Theme.glass.enabled ? chip.implicitWidth  : label.implicitWidth + 12
+                implicitHeight: Theme.glass.enabled ? chip.implicitHeight : root._height
+
+                // Glass (Theme.glass): a chip as wide as its name, open, holding windows or empty.
+                Chip {
+                    id: chip
+                    anchors.fill: parent
+                    visible: Theme.glass.enabled
+                    activeWidth: 0
+                    restWidth: 0
+                    text: pill.modelData.name
+                    mode: pill.open ? "active" : pill.held ? "occupied" : "empty"
+                    onClicked: root.toggle(pill.modelData.name)
+                    onRightClicked: root.moveWindow(pill.modelData.name)
+                }
 
                 Rectangle {
+                    visible: !Theme.glass.enabled
                     anchors.fill: parent
                     radius: height / 2
 
@@ -81,6 +96,7 @@ Item {
 
                 Text {
                     id: label
+                    visible: !Theme.glass.enabled
                     anchors.centerIn: parent
                     text: pill.modelData.name
 
@@ -100,6 +116,7 @@ Item {
 
                 MouseArea {
                     id: pillMouse
+                    enabled: !Theme.glass.enabled
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor

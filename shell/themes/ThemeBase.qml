@@ -60,6 +60,9 @@ QtObject {
     // ── Surface relief ────────────────────────────────────────────────────────
     // Rim and sheen of the bar's tabs and the panels (flat by default).
     property ThemeSurface surface: ThemeSurface {}
+    // ── Glass ─────────────────────────────────────────────────────────────────
+    // Glass surfaces: GlassPanel, Well, Chip (off unless a theme turns it on).
+    property ThemeGlass glass: ThemeGlass {}
     // ── Layout sizes ──────────────────────────────────────────────────────────
     property ThemeSizes sizes: ThemeSizes {}
     // ── Animation ─────────────────────────────────────────────────────────────

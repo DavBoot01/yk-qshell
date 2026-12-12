@@ -15,7 +15,9 @@ import qs.widgets
 //   • Events: the thresholds held, the alarms and the trip points since the shell attached.
 //   • What the Plugin follows: the alarm attributes waited on and the kernel's thermal events.
 //
-// Colours are the Plugin's levels: normal, high, critical. The shell decides no threshold of its own.
+// Colours are the Plugin's levels: normal, high, critical. The shell decides no threshold of its own —
+// but glass (Theme.glass), which colours a temperature by its degrees (Theme.glass.heat), the Plugin's
+// critical still first; and lays the sections out as cards (Card), the headings in capitals.
 Item {
     id: root
 
@@ -78,22 +80,25 @@ Item {
     // ── Section heading ───────────────────────────────────────────────────────
     component Heading: Text {
         color:          Theme.widget.textColorDim
-        font.family:    Theme.widget.fontFamily
+        font.family:    Theme.glass.enabled ? Theme.glass.sans : Theme.widget.fontFamily
         font.pixelSize: Theme.widget.fontSizeSmall
         font.bold:      true
-        topPadding:     4
+        font.capitalization: Theme.glass.enabled ? Font.AllUppercase : Font.MixedCase
+        font.letterSpacing:  Theme.glass.enabled ? 0.9 : 0
+        topPadding:     Theme.glass.enabled ? 8 : 4
     }
 
     component Separator: Rectangle {
         height:  1
         color:   Theme.colors.outline
         opacity: 0.5
+        visible: !Theme.glass.enabled
     }
 
     Flickable {
         id: flick
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: Theme.glass.enabled ? 4 : 12
         contentWidth:  width
         contentHeight: content.implicitHeight
         clip: true
@@ -103,7 +108,7 @@ Item {
         Column {
             id: content
             width: flick.width
-            spacing: 8
+            spacing: Theme.glass.enabled ? 10 : 8
 
             // ── Header ────────────────────────────────────────────────────────
             Row {
@@ -113,8 +118,8 @@ Item {
                     width:          parent.width * 0.5
                     text:           Translation.tr("Sensors")
                     color:          Theme.widget.textColor
-                    font.family:    Theme.widget.fontFamily
-                    font.pixelSize: Theme.widget.fontSize
+                    font.family:    Theme.glass.enabled ? Theme.glass.sans : Theme.widget.fontFamily
+                    font.pixelSize: Theme.glass.enabled ? 16 : Theme.widget.fontSize
                     font.bold:      true
                 }
 
@@ -157,10 +162,12 @@ Item {
             }
 
             // ── History of the selected sensor ────────────────────────────────
+            Card {
+            width:   parent.width
+            visible: root._selectedSensor !== null
             Column {
                 width:   parent.width
                 spacing: 4
-                visible: root._selectedSensor !== null
 
                 Row {
                     width: parent.width
@@ -246,6 +253,7 @@ Item {
 
                 Separator { width: parent.width }
             }
+            }
 
             // ── Temperatures ──────────────────────────────────────────────────
             Heading {
@@ -255,18 +263,20 @@ Item {
 
             Flow {
                 width:   parent.width
-                spacing: 8
+                spacing: Theme.glass.enabled ? 10 : 8
                 visible: Sensors.temperatures.length > 0
 
                 Repeater {
                     model: Sensors.temperatures
                     delegate: CircularGauge {
                         required property var modelData
-                        width: (content.width - 4 * 8) / 5
+                        width: (content.width - 4 * parent.spacing) / 5
                         readonly property real _limit: modelData.critical || modelData.high || 100
 
                         fraction: modelData.value / _limit
-                        color:    root._levelColor(modelData.level)
+                        color:    Theme.glass.enabled
+                            ? Theme.glass.heat(modelData.value, Theme.colors.primary, Theme.widget.colorCritical, modelData.level)
+                            : root._levelColor(modelData.level)
                         value:    Math.round(modelData.value) + "°"
                         label:    modelData.label || modelData.device
                         sublabel: Array.isArray(modelData.alarm) && modelData.alarm.length > 0 ? "⚠ " + modelData.alarm.join(", ")
@@ -286,14 +296,14 @@ Item {
 
             Flow {
                 width:   parent.width
-                spacing: 8
+                spacing: Theme.glass.enabled ? 10 : 8
                 visible: root._rings.length > 0
 
                 Repeater {
                     model: root._rings
                     delegate: CircularGauge {
                         required property var modelData
-                        width: (content.width - 4 * 8) / 5
+                        width: (content.width - 4 * parent.spacing) / 5
 
                         fraction: (modelData.value || 0) / 100
                         color:    modelData.error ? Theme.widget.textColorDim : root._levelColor(modelData.level)
@@ -312,10 +322,13 @@ Item {
                 text:    Translation.tr("Other readings")
             }
 
+            Card {
+            width:   parent.width
+            visible: root._rows.length > 0
+            padding: Theme.glass.enabled ? 6 : 0
             Column {
                 width:   parent.width
                 spacing: 1
-                visible: root._rows.length > 0
 
                 Repeater {
                     model: root._rows
@@ -326,8 +339,8 @@ Item {
                         readonly property bool _alarm: Array.isArray(modelData.alarm) && modelData.alarm.length > 0
 
                         width:  parent.width
-                        height: 22
-                        radius: 4
+                        height: Theme.glass.enabled ? 28 : 22
+                        radius: Theme.glass.enabled ? 8 : 4
                         color:  Sensors.selected === modelData.id ? Theme.widget.activeBackground
                               : rowMouse.containsMouse ? Theme.widget.hoverBackground : "transparent"
 
@@ -379,12 +392,18 @@ Item {
                     }
                 }
             }
+            }
 
             // ── Events ────────────────────────────────────────────────────────
             Separator { width: parent.width }
 
             Heading { text: Translation.tr("Events") }
 
+            Card {
+            width: parent.width
+            Column {
+            width: parent.width
+            spacing: 2
             Text {
                 visible:        Sensors.events.length === 0
                 width:          parent.width
@@ -433,6 +452,8 @@ Item {
                         }
                     }
                 }
+            }
+            }
             }
 
             // ── What the Plugin follows ───────────────────────────────────────

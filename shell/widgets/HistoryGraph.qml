@@ -7,7 +7,8 @@ import qs.themes
 // colour. Faint lines mark the quarters.
 //
 // Props: values (an array, the oldest first; read, never copied), span (the readings across the width),
-//        max (the top), color (one colour; unset, the gradient), grid, revision (bump it to repaint)
+//        max (the top), color (one colour; unset, the gradient), grid, revision (bump it to repaint),
+//        fillAlpha (how opaque the area is; 0, the line alone), lineWidth
 Canvas {
     id: g
 
@@ -17,6 +18,8 @@ Canvas {
     property color color: "transparent"
     property bool grid: true
     property int revision: 0
+    property real fillAlpha: 0.35
+    property real lineWidth: 1.3
 
     onRevisionChanged: requestPaint()
     onSpanChanged: requestPaint()
@@ -67,14 +70,17 @@ Canvas {
             ctx.lineTo(x(i), y(i))
         ctx.lineTo(x(n - 1), h)
         ctx.closePath()
-        ctx.fillStyle = g._fill(ctx, 0.35)
-        ctx.fill()
+        if (g.fillAlpha > 0) {
+            ctx.fillStyle = g._fill(ctx, g.fillAlpha)
+            ctx.fill()
+        }
         ctx.beginPath()
         ctx.moveTo(x(first), y(first))
         for (let i = first + 1; i < n; i++)
             ctx.lineTo(x(i), y(i))
         ctx.strokeStyle = g._fill(ctx, 0.95)
-        ctx.lineWidth = 1.3
+        ctx.lineWidth = g.lineWidth
+        ctx.lineJoin = "round"
         ctx.stroke()
     }
 }

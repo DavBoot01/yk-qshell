@@ -15,3 +15,8 @@ Field 1.0 Field.qml
 ChoiceList 1.0 ChoiceList.qml
 GlyphLabel 1.0 GlyphLabel.qml
 FlatButton 1.0 FlatButton.qml
+GlassPanel 1.0 GlassPanel.qml
+Well 1.0 Well.qml
+Chip 1.0 Chip.qml
+Ring 1.0 Ring.qml
+Card 1.0 Card.qml

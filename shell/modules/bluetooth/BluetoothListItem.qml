@@ -13,6 +13,9 @@ import qs.widgets
 // Props: device (as BluetoothService gives it), busy (a command runs on it)
 // Emits: activated() on the action, forgetRequested() on the secondary action of a paired device,
 //        cancelRequested() on the action of a device pairing
+//
+// As glass has it (Theme.glass): a card of its own, sunk into the glass (Well) or, connected, tinted with the
+// accent; its glyph in a tinted box; the action that joins (Connect, Pair) lit.
 Item {
     id: root
 
@@ -30,34 +33,51 @@ Item {
     // A device that states no name of its own goes by its address, as BlueZ makes its alias.
     readonly property bool _unnamed:   !root.device.name && (root.device.alias ?? "").replace(/-/g, ":") === root.device.address
 
-    implicitHeight: 44
+    readonly property bool _glass: Theme.glass.enabled
+    readonly property color _accent: Theme.colors.primary
+
+    implicitHeight: root._glass ? 58 : 44
     implicitWidth:  parent ? parent.width : 0
+
+    Well {
+        anchors.fill: parent
+        visible: root._glass && !root._connected
+        radius: 14
+    }
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.rounding.button
+        radius: root._glass ? 14 : Theme.rounding.button
         color: root._connected
-            ? Qt.rgba(Theme.colors.primary.r, Theme.colors.primary.g, Theme.colors.primary.b, 0.12)
+            ? Qt.rgba(root._accent.r, root._accent.g, root._accent.b, root._glass ? 0.10 : 0.12)
             : rowHover.containsMouse ? Theme.widget.hoverBackground : "transparent"
+        border.width: root._glass && root._connected ? 1 : 0
+        border.color: Qt.rgba(root._accent.r, root._accent.g, root._accent.b, 0.30)
 
         Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
     }
 
-    Text {
+    Rectangle {
         id: glyph
-        anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-        width: 18
-        horizontalAlignment: Text.AlignHCenter
-        text: BluetoothGlyphs.device(root.device)
-        color: root._blocked ? Theme.widget.colorCritical
-             : root._connected ? Theme.colors.primary : Theme.widget.textColorDim
-        font.family:    Theme.widget.fontFamily
-        font.pixelSize: Theme.widget.fontSize
+        anchors { left: parent.left; leftMargin: root._glass ? 10 : 8; verticalCenter: parent.verticalCenter }
+        width: root._glass ? 38 : 18
+        height: root._glass ? 38 : 18
+        radius: 11
+        readonly property color ink: root._blocked ? Theme.widget.colorCritical
+            : root._connected ? root._accent : root._glass ? Theme.glass.cyan : Theme.widget.textColorDim
+        color: root._glass ? Qt.rgba(ink.r, ink.g, ink.b, root._connected ? 0.20 : 0.12) : "transparent"
+        Text {
+            anchors.centerIn: parent
+            text: BluetoothGlyphs.device(root.device)
+            color: glyph.ink
+            font.family:    Theme.widget.fontFamily
+            font.pixelSize: Theme.widget.fontSize + (root._glass ? 4 : 0)
+        }
     }
 
     Column {
-        anchors { left: glyph.right; leftMargin: 10; right: actions.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-        spacing: 1
+        anchors { left: glyph.right; leftMargin: root._glass ? 12 : 10; right: actions.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+        spacing: root._glass ? 3 : 1
 
         Row {
             width: parent.width
@@ -67,8 +87,9 @@ Item {
                 width: Math.min(implicitWidth, parent.width - emblems.width - parent.spacing)
                 text: root.device.alias || root.device.address
                 color: root._unnamed ? Theme.widget.textColorDim : Theme.widget.textColor
-                font.family:    Theme.widget.fontFamily
+                font.family:    root._glass ? Theme.glass.sans : Theme.widget.fontFamily
                 font.pixelSize: Theme.widget.fontSize
+                font.weight:    root._glass ? Font.DemiBold : Font.Normal
                 elide: Text.ElideRight
             }
             // Blueman's emblems: trusted, blocked.
@@ -110,8 +131,8 @@ Item {
                     parts.push(root._battery + "%")
                 return parts.join(" · ")
             }
-            color: Theme.widget.textColorDim
-            font.family:    Theme.widget.fontFamily
+            color: root._glass && root._connected ? Qt.lighter(root._accent, 1.25) : Theme.widget.textColorDim
+            font.family:    root._glass ? Theme.glass.mono : Theme.widget.fontFamily
             font.pixelSize: Theme.widget.fontSizeSmall
             elide: Text.ElideRight
         }
@@ -119,7 +140,7 @@ Item {
 
     Row {
         id: actions
-        anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+        anchors { right: parent.right; rightMargin: root._glass ? 10 : 6; verticalCenter: parent.verticalCenter }
         spacing: 6
 
         SignalBars {
@@ -142,6 +163,8 @@ Item {
             enabled: !root.busy || !root._paired
             text: !root._paired ? (root.busy ? "Cancel" : "Pair")
                 : root._connected ? "Disconnect" : "Connect"
+            // Glass: what joins, lit.
+            on: root._glass && !root.busy && !root._connected
             onClicked: !root._paired && root.busy ? root.cancelRequested() : root.activated()
         }
     }

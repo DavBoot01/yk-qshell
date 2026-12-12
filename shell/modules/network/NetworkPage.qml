@@ -8,6 +8,8 @@ import qs.services
 //
 // Shows connection type, SSID/name, IP address, WiFi signal bars,
 // and live upload/download traffic with auto-scaling units.
+//
+// As glass has it (Theme.glass), the same as cards sunk into the panel (NetworkWells).
 Item {
     id: root
 
@@ -18,8 +20,14 @@ Item {
         return bps + " B/s"
     }
 
+    NetworkWells {
+        visible: Theme.glass.enabled
+        anchors { top: parent.top; left: parent.left; right: parent.right }
+    }
+
     // ── Layout ────────────────────────────────────────────────────────────────
     Column {
+        visible: !Theme.glass.enabled
         anchors {
             top:    parent.top
             left:   parent.left

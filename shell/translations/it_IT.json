@@ -775,5 +775,9 @@
   "Gateway": "Gateway",
   "Speed": "Velocità",
   "Managed": "Gestito",
-  "Interface": "Interfaccia"
+  "Interface": "Interfaccia",
+  "%1 used of %2": "%1 usati di %2",
+  "Unsecured": "Non protetta",
+  "Download": "Download",
+  "Upload": "Upload"
 }

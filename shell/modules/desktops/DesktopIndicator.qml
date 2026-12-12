@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.themes
+import qs.widgets
 
 // DesktopIndicator — the virtual desktops of hyprland-vdm, one square each.
 //
@@ -65,7 +66,7 @@ Item {
 
     Row {
         id: row
-        spacing: 4
+        spacing: Theme.glass.enabled ? 6 : 4
         anchors.centerIn: parent
 
         Repeater {
@@ -79,10 +80,22 @@ Item {
                 readonly property bool active:   modelData.active
                 readonly property bool occupied: modelData.occupied
 
-                implicitWidth:  root._side
-                implicitHeight: root._side
+                implicitWidth:  Theme.glass.enabled ? chip.implicitWidth  : root._side
+                implicitHeight: Theme.glass.enabled ? chip.implicitHeight : root._side
+
+                // Glass (Theme.glass): a chip, active, holding windows or empty.
+                Chip {
+                    id: chip
+                    anchors.fill: parent
+                    visible: Theme.glass.enabled
+                    text: square.modelData.index
+                    mode: square.active ? "active" : square.occupied ? "occupied" : "empty"
+                    onClicked: root.switchTo(square.modelData.index)
+                    onRightClicked: root.optionsRequested(square.modelData.index, square)
+                }
 
                 Rectangle {
+                    visible: !Theme.glass.enabled
                     anchors.fill: parent
                     radius: Math.min(Theme.rounding.button, width / 4)
 
@@ -106,6 +119,7 @@ Item {
                 }
 
                 Text {
+                    visible: !Theme.glass.enabled
                     anchors.centerIn: parent
                     text: square.modelData.index
 
@@ -125,6 +139,7 @@ Item {
 
                 MouseArea {
                     id: squareMouse
+                    enabled: !Theme.glass.enabled
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor

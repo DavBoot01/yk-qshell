@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 
 import qs.themes
 import qs.services
@@ -147,43 +148,89 @@ FocusScope {
                     readonly property bool _pending: root._pending === modelData.id
                     readonly property bool _danger: modelData.confirm
 
-                    width: 108
-                    height: 112
-                    radius: Theme.rounding.card ?? 14
+                    // Glass (Theme.glass): the tile chosen lit in the accent — the critical colour for power
+                    // off, or while it waits for a second click —, raised, with a glow; its glyph in a box.
+                    readonly property bool _glass: Theme.glass.enabled
+                    readonly property color _ink: _pending || modelData.id === "poweroff"
+                        ? Theme.widget.colorCritical : Theme.colors.primary
+                    readonly property bool _lit: _selected || _pending
+
+                    width: _glass ? 116 : 108
+                    height: _glass ? 132 : 112
+                    radius: _glass ? 18 : Theme.rounding.card ?? 14
                     opacity: _allowed ? 1 : 0.35
-                    color: _pending ? Qt.rgba(Theme.widget.colorCritical.r, Theme.widget.colorCritical.g, Theme.widget.colorCritical.b, 0.22)
-                         : _selected || hover.containsMouse ? Theme.widget.activeBackground
-                         : Theme.widget.subtleBackground
-                    border.width: _selected ? 2 : 0
-                    border.color: _pending ? Theme.widget.colorCritical : Theme.colors.primary
+                    color: _glass
+                        ? (_lit ? Qt.rgba(_ink.r, _ink.g, _ink.b, 0.15)
+                           : hover.containsMouse ? Theme.widget.hoverBackground : Theme.widget.subtleBackground)
+                        : _pending ? Qt.rgba(Theme.widget.colorCritical.r, Theme.widget.colorCritical.g, Theme.widget.colorCritical.b, 0.22)
+                        : _selected || hover.containsMouse ? Theme.widget.activeBackground
+                        : Theme.widget.subtleBackground
+                    border.width: _glass ? (_lit ? 1.5 : 1) : _selected ? 2 : 0
+                    border.color: _glass ? (_lit ? _ink : Qt.rgba(140 / 255, 170 / 255, 1, 0.12))
+                        : _pending ? Theme.widget.colorCritical : Theme.colors.primary
+                    transform: Translate { y: tile._glass && tile._lit ? -2 : 0 }
 
                     Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
 
+                    RectangularShadow {
+                        anchors.fill: parent
+                        z: -1
+                        visible: tile._glass && tile._lit
+                        radius: tile.radius
+                        blur: 26
+                        color: Qt.rgba(tile._ink.r, tile._ink.g, tile._ink.b, 0.27)
+                    }
+
                     Column {
                         anchors.centerIn: parent
-                        spacing: 8
-                        Text {
+                        spacing: tile._glass ? 10 : 8
+                        Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: tile._pending ? String(root._left) : tile.modelData.glyph
-                            color: tile._pending ? Theme.widget.colorCritical
-                                 : tile._selected ? Theme.colors.primary : Theme.widget.textColor
-                            font.family:    Theme.widget.fontFamily
-                            font.pixelSize: 34
+                            width: tile._glass ? 48 : glyph.implicitWidth
+                            height: tile._glass ? 48 : glyph.implicitHeight
+                            radius: 14
+                            color: !tile._glass ? "transparent"
+                                 : tile._lit ? tile._ink : Qt.rgba(140 / 255, 170 / 255, 1, 0.08)
+                            Text {
+                                id: glyph
+                                anchors.centerIn: parent
+                                text: tile._pending ? String(root._left) : tile.modelData.glyph
+                                color: tile._glass
+                                    ? (tile._lit ? Theme.glass.onAccent
+                                       : tile.modelData.id === "poweroff" ? Theme.widget.colorCritical
+                                       : Theme.glass.textSoft)
+                                    : tile._pending ? Theme.widget.colorCritical
+                                    : tile._selected ? Theme.colors.primary : Theme.widget.textColor
+                                font.family:    Theme.widget.fontFamily
+                                font.pixelSize: tile._glass ? 24 : 34
+                            }
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: tile._pending ? Translation.tr("Click again") : Translation.tr(tile.modelData.label)
-                            color: tile._pending ? Theme.widget.colorCritical : Theme.widget.textColor
+                            color: tile._pending ? Theme.widget.colorCritical
+                                 : tile._glass ? (tile._lit ? "white" : Theme.glass.textSoft)
+                                 : Theme.widget.textColor
                             font.family:    Theme.widget.fontFamily
-                            font.pixelSize: Theme.widget.fontSizeSmall
-                            font.bold: tile._selected
+                            font.pixelSize: tile._glass ? Theme.widget.fontSize : Theme.widget.fontSizeSmall
+                            font.bold: tile._selected || tile._glass
                         }
-                        Text {
+                        Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: tile.modelData.key
-                            color: Theme.widget.textColorDim
-                            font.family:    Theme.widget.fontFamily
-                            font.pixelSize: Theme.widget.fontSizeSmall - 1
+                            width: key.implicitWidth + (tile._glass ? 14 : 0)
+                            height: key.implicitHeight + (tile._glass ? 2 : 0)
+                            radius: 6
+                            color: "transparent"
+                            border.width: tile._glass ? 1 : 0
+                            border.color: Qt.rgba(140 / 255, 170 / 255, 1, 0.22)
+                            Text {
+                                id: key
+                                anchors.centerIn: parent
+                                text: tile.modelData.key
+                                color: Theme.widget.textColorDim
+                                font.family:    tile._glass ? Theme.glass.mono : Theme.widget.fontFamily
+                                font.pixelSize: Theme.widget.fontSizeSmall - 1
+                            }
                         }
                     }
 

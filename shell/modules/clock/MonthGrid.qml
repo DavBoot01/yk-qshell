@@ -61,7 +61,8 @@ Column {
                 height: root.cellHeight
                 // Qt counts days from Sunday = 0; the week starts on Monday.
                 text:   root._cap(root._loc.dayName((index + 1) % 7, Locale.ShortFormat)).slice(0, 2)
-                color:  Theme.widget.textColorDim
+                // Glass: the weekend's in the accent.
+                color:  Theme.glass.enabled && index >= 5 ? Theme.colors.primary : Theme.widget.textColorDim
                 font.family:    Theme.widget.fontFamily
                 font.pixelSize: Theme.widget.fontSizeSmall
                 horizontalAlignment: Text.AlignHCenter
@@ -106,6 +107,7 @@ Column {
                     round:    true
                     text:     String(date.getDate())
                     outside:  date.getMonth() !== root.month
+                    weekend:  index >= 5
                     current:  root._same(date, root.today.getFullYear(), root.today.getMonth(), root.today.getDate())
                     chosen:   root._same(root.selected, date.getFullYear(), date.getMonth(), date.getDate())
                     marked:   Calendar.eventsOn(date).length > 0
