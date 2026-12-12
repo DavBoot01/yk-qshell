@@ -298,7 +298,8 @@ ShellRoot {
         Bar {}                 // the bar on every monitor, its gadgets, its IPC
         CenterDropdown {}      // below the bar's centre: pages system, sensors, network
         SidePanelRight {}      // below the bar's right: pages audio, wifi, bluetooth, clock, power
-        CenterOverlay {}       // the middle of the screen: the launcher and every manager
+        CenterOverlay {}       // the middle of the screen: the launcher, the settings and the other managers
+        Settings {}            // which managers are sections of the settings; the settings' IPC
         BubblePanel {}         // the speech bubble
         PopupStack { name: "notifications"; … NotificationPopups {} }
         PopupStack { name: "bluetooth-files"; … TransferPopups {} }
@@ -324,7 +325,8 @@ ShellRoot {
 | `OverlayPanel` | a full-screen `PanelWindow` | The base of every panel: placement, size, open/close animation, dim, Esc and click-outside close |
 | `CenterDropdown` | `OverlayPanel` | A `Carousel` of the pages `system`, `sensors`, `network` |
 | `SidePanelRight` | `OverlayPanel` | A `PageStack` of the pages `audio`, `wifi`, `bluetooth`, `clock`, `power`, `control`; fits the page's height |
-| `CenterOverlay` | `OverlayPanel` | Whatever `PanelManager.activeContent` is: the launcher, the managers |
+| `CenterOverlay` | `OverlayPanel` | Whatever `PanelManager.activeContent` is: the launcher, the settings, the managers |
+| `Settings` | `Scope` | Registers the managers that are sections of the settings, in order; IPC `settings` |
 | `BubblePanel` | a `PopupWindow` | The speech bubble, pointing at `PanelManager.bubbleAnchor` |
 | `PopupStack` | a `PanelWindow` on the focused monitor | A module's stack of pop-ups, at an edge |
 | `EveryScreen` | a `PanelWindow` per screen, no input | What a module draws on each monitor |
@@ -400,6 +402,15 @@ CenterMenu {
 `open(screen, view, detail)`, `toggle(screen)`, `close()`, `opened`, `focusedScreen()`; `opening(view,
 detail)` is emitted before the panel is asked for, for a manager that sets something up. The launcher is
 a `CenterMenu` whose `view` is its face (`"favorites"`, `"apps"`), each its own `contentId`.
+
+**The settings.** A manager that sets things up also names its `section`, `sectionTitle`, `sectionGlyph`
+and `sectionGroup` (`"connections"`, `"devices"`, `"system"`, `"appearance"`). It is then not a panel of its
+own: `open()` shows the settings (`SettingsPanel`, contentId `"settings"`) on its section, beside the others
+in a column, and `opened` tells whether its section is the one shown. Its callers do not change.
+`main_containers/Settings` lists the sections in their order (`PanelManager.registerSections`) and holds the
+IPC; `PanelManager.openSettings(section, screen)` opens them on a section, or the last shown with `""`.
+Today: network, bluetooth, display, sound (`Mixer`), printers, updates, health, containers, bar. The
+launcher, the clipboard, the camera, storage, processes, the weather and the session menu stay their own.
 
 **A bubble** pointing at an item. A module's singleton built on `BubbleMenu`:
 
@@ -525,7 +536,8 @@ A module may use another module: the clock page shows `WeatherStrip` and `Notifi
 | `BarTab` | The shape a pill sits in; never changes |
 | `BarPill` | A zone's frame |
 | `BarChip` | A gadget's chip: `page` / `menu` / `takesClick` / `takesRightClick`, highlight while shown |
-| `PageStack` | A panel's pages, one at a time, all kept; `shown`, `done()`, `preferredHeight` |
+| `PageStack` | A panel's pages, one at a time, all kept; `shown`, `done()`, `preferredHeight`; a page's `opened(page)` with a way back, `settingsAsked()` |
+| `SettingsPanel` | The settings: the sections by group in a column (Ctrl+Tab, Ctrl+PgDown/PgUp step), the one shown beside |
 | `Carousel` | A panel's pages side by side, swiped; `done()` |
 | `CenterMenu` | The base of a manager in the middle of the screen |
 | `BubbleMenu` | The base of a bubble |
@@ -560,6 +572,7 @@ three and the theme's.
 | `bar` | `toggle` `open` `close` `settings` `more <zone>` `mode <id> <mode>` `layout` | `Bar.qml` |
 | `launcher` | `toggle` `open` `all` `query <text>` `close` | `Bar.qml` |
 | `panels` | `toggle <page>` `close` | `Bar.qml` |
+| `settings` | `open <section>` (`""` the last shown; again, it closes) `sections` | `Settings.qml` |
 | `theme` | `set <name>` `list` | `themes/ThemeIpc` |
 | `desktops` | `identify` `overview` | `desktops` |
 | `mixer` | `toggle` `open <view>` `close` | `audio` |
@@ -695,7 +708,8 @@ then opens with `page: "<id>"` and `qs ipc call panels toggle <id>`.
 
 **A manager.** `<Subject>Menu.qml`, a `pragma Singleton` `CenterMenu` with `contentId` and `content`, listed
 `singleton` in the module's `qmldir`; the view a `FocusScope` with `preferredWidth`, `preferredHeight`,
-`signal done()`, and Esc → `done()`. A gadget opens it with `menu: <Subject>Menu`.
+`signal done()`, and Esc → `done()`. A gadget opens it with `menu: <Subject>Menu`. One that sets things up
+names its `section`, title, glyph and group, and is listed in `main_containers/Settings`.
 
 **A bubble.** `<Subject>Bubble.qml`, a `pragma Singleton` `BubbleMenu`; `show(anchor)` from a gadget with
 `takesClick`.

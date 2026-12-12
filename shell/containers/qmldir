@@ -6,3 +6,4 @@ CenterMenu         1.0 CenterMenu.qml
 BubbleMenu         1.0 BubbleMenu.qml
 Carousel  1.0 Carousel.qml
 PageStack 1.0 PageStack.qml
+SettingsPanel      1.0 SettingsPanel.qml

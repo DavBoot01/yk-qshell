@@ -10,6 +10,14 @@ CenterMenu {
     id: root
 
     contentId: "updates"
+
+    section: "updates"
+
+    sectionTitle: "Updates"
+
+    sectionGlyph: "󰚰"
+
+    sectionGroup: "system"
     content: Component { UpdatesPanel {} }
 
     // "packages" | "news"

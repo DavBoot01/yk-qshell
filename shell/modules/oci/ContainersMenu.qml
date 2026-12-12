@@ -11,6 +11,14 @@ CenterMenu {
     id: root
 
     contentId: "containers"
+
+    section: "containers"
+
+    sectionTitle: "Containers"
+
+    sectionGlyph: "󰡨"
+
+    sectionGroup: "system"
     content: Component { ContainersPanel {} }
 
     // "containers" | "images"

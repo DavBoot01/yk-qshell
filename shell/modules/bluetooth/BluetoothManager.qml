@@ -22,6 +22,14 @@ CenterMenu {
     }
 
     contentId: "bluetooth"
+
+    section: "bluetooth"
+
+    sectionTitle: "Bluetooth"
+
+    sectionGlyph: "󰂯"
+
+    sectionGroup: "connections"
     content: Component { ManagerPanel {} }
 
     // The view shown: "devices" | "nearby" | "files" | "adapter"; kept between openings.

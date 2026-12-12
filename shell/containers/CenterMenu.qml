@@ -18,6 +18,10 @@ import qs.services
 // `open(screen, view, detail)` shows the panel on `screen`, else on the focused one. A `view` given becomes
 // `view`; before the panel is asked for, `opening(view, detail)` is emitted, for a menu keeping its view, or
 // more, elsewhere.
+//
+// A manager that sets things up names its `section`: it is then shown in the settings, beside the others
+// (PanelManager.sections), under `sectionTitle`, `sectionGlyph` and `sectionGroup` — and `opened` tells
+// whether its section is the one shown.
 Singleton {
     id: root
 
@@ -27,7 +31,15 @@ Singleton {
     // The view the panel shows, for a panel with several; "" for one with none.
     property string view: ""
 
-    readonly property bool opened: PanelManager.isOpen("center-overlay", root.contentId)
+    // Its section in the settings, "" for a manager on its own.
+    property string section: ""
+    property string sectionTitle: ""
+    property string sectionGlyph: ""
+    // "connections" | "devices" | "system" | "appearance"
+    property string sectionGroup: ""
+    readonly property bool opened: root.section !== ""
+        ? PanelManager.isOpen("center-overlay", "settings") && PanelManager.section === root.section
+        : PanelManager.isOpen("center-overlay", root.contentId)
 
     signal opening(string view, var detail)
 
@@ -48,7 +60,13 @@ Singleton {
         if (view)
             root.view = view
         root.opening(view ?? "", detail)
-        PanelManager.open("center-overlay", root.contentId, root.content, screen ?? root.focusedScreen())
+        const on = screen ?? (PanelManager.isOpen("center-overlay", "settings") ? PanelManager.activeScreen : root.focusedScreen())
+        if (root.section !== "" && PanelManager.settingsContent !== null) {
+            PanelManager.section = root.section
+            PanelManager.open("center-overlay", "settings", PanelManager.settingsContent, on)
+        } else {
+            PanelManager.open("center-overlay", root.contentId, root.content, on)
+        }
     }
 
     function focusedScreen(): var {

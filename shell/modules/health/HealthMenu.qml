@@ -12,6 +12,14 @@ CenterMenu {
     id: root
 
     contentId: "health"
+
+    section: "health"
+
+    sectionTitle: "Health"
+
+    sectionGlyph: "󰓙"
+
+    sectionGroup: "system"
     content: Component { HealthPanel {} }
 
     // "services" | "logs"
