@@ -6,7 +6,8 @@ import QtQuick.Shapes
 import qs.themes
 
 // Ring — a share as an arc round a faint track, from the top, clockwise: a gauge small enough for a line
-// of text.
+// of text. As glass has it (Theme.glass), a GlowArc: the meter's gradient and glow, unless `color` is a
+// warning's.
 //
 //   Ring { fraction: 0.63; color: Theme.colors.primary }
 Item {
@@ -24,7 +25,21 @@ Item {
     implicitWidth:  root.size
     implicitHeight: root.size
 
+    readonly property bool _alarm: Qt.colorEqual(root.color, Theme.widget.colorWarn)
+        || Qt.colorEqual(root.color, Theme.widget.colorCritical)
+
+    GlowArc {
+        visible: Theme.glass.enabled
+        anchors.fill: parent
+        value: root._fraction
+        thickness: root.thickness
+        glow: root.size >= 18
+        from: root._alarm ? root.color : Theme.glass.meterFrom
+        to: root._alarm ? root.color : Theme.glass.meterTo
+    }
+
     Shape {
+        visible: !Theme.glass.enabled
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
 

@@ -64,7 +64,7 @@ Row {
             const v = root.history ?? []
             return Math.max(10, ...v.slice(-root.span)) * 1.15
         }
-        color: Theme.glass.cyan
+        meter: true
         grid: false
         fillAlpha: 0
         lineWidth: 1.6

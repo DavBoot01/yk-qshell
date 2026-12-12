@@ -8,7 +8,9 @@ import qs.themes
 //
 // Props: values (an array, the oldest first; read, never copied), span (the readings across the width),
 //        max (the top), color (one colour; unset, the gradient), grid, revision (bump it to repaint),
-//        fillAlpha (how opaque the area is; 0, the line alone), lineWidth
+//        fillAlpha (how opaque the area is; 0, the line alone), lineWidth,
+//        meter (as glass has it, Theme.glass: the meter's gradient from the bottom up, meterFrom to
+//        meterTo, the line with its glow; `meterFrom`, `meterTo`, `meterGlow` give others)
 Canvas {
     id: g
 
@@ -20,6 +22,12 @@ Canvas {
     property int revision: 0
     property real fillAlpha: 0.35
     property real lineWidth: 1.3
+    property bool meter: false
+    property color meterFrom: Theme.glass.meterFrom
+    property color meterTo: Theme.glass.meterTo
+    property color meterGlow: Theme.glass.meterGlow
+    onMeterFromChanged: requestPaint()
+    onMeterToChanged: requestPaint()
 
     onRevisionChanged: requestPaint()
     onSpanChanged: requestPaint()
@@ -29,6 +37,13 @@ Canvas {
     onHeightChanged: requestPaint()
 
     function _fill(ctx: var, alpha: real): var {
+        if (g.meter) {
+            const m = ctx.createLinearGradient(0, g.height, 0, 0)
+            const from = g.meterFrom, to = g.meterTo
+            m.addColorStop(0, Qt.rgba(from.r, from.g, from.b, alpha))
+            m.addColorStop(1, Qt.rgba(to.r, to.g, to.b, alpha))
+            return m
+        }
         if (g.color.a > 0)
             return Qt.rgba(g.color.r, g.color.g, g.color.b, alpha)
         const grad = ctx.createLinearGradient(0, g.height, 0, 0)
@@ -79,6 +94,10 @@ Canvas {
         for (let i = first + 1; i < n; i++)
             ctx.lineTo(x(i), y(i))
         ctx.strokeStyle = g._fill(ctx, 0.95)
+        if (g.meter) {
+            ctx.shadowColor = g.meterGlow
+            ctx.shadowBlur = 8
+        }
         ctx.lineWidth = g.lineWidth
         ctx.lineJoin = "round"
         ctx.stroke()

@@ -80,22 +80,15 @@ Column {
                     width: (cores.width - (SystemStats.coreCount - 1) * cores.gap) / Math.max(1, SystemStats.coreCount)
                     height: cores.height
 
-                    Rectangle {
-                        id: track
+                    GlowBar {
+                        vertical: true
                         width: parent.width
                         height: parent.height - number.height - 4
-                        radius: Math.min(4, width / 2)
-                        color: Theme.colors.outline
-                        opacity: 0.5
-                    }
-                    Rectangle {
-                        anchors.bottom: track.bottom
-                        width: parent.width
-                        height: Math.max(width > 8 ? 6 : 3, track.height * Math.min(1, core.modelData / 100))
-                        radius: track.radius
-                        color: root._ink(core.modelData)
-                        Behavior on height { NumberAnimation { duration: Theme.animation.duration } }
-                        Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
+                        value: core.modelData / 100
+                        minimum: 6
+                        readonly property bool alarm: core.modelData >= 70
+                        from: alarm ? root._ink(core.modelData) : Theme.glass.meterFrom
+                        to: alarm ? root._ink(core.modelData) : Theme.glass.meterTo
                     }
                     Text {
                         id: number

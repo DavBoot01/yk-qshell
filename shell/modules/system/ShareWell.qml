@@ -7,6 +7,8 @@ import qs.widgets
 
 // ShareWell — a share over the last minute as glass has it (Theme.glass), a card sunk into the panel (Well):
 // its label, its share now, its graph from 0 to 100 %, and a line below (SystemWells: the memory, the swap).
+// The graph is the meter's (HistoryGraph `meter`); past a warning (a warning's `ink`) the share takes its
+// colour, and the graph turns from blue and violet to orange and red.
 Well {
     id: root
 
@@ -17,6 +19,9 @@ Well {
     property int revision: 0
     property color ink: Theme.colors.primary
     property string detail: ""
+
+    readonly property bool _alarm: Qt.colorEqual(root.ink, Theme.widget.colorWarn)
+        || Qt.colorEqual(root.ink, Theme.widget.colorCritical)
 
     height: 150
 
@@ -34,7 +39,7 @@ Well {
         anchors.rightMargin: 16
         y: 12
         text: root.percent + "%"
-        color: root.ink
+        color: root._alarm ? root.ink : Theme.widget.textColor
         font.family: Theme.glass.mono
         font.pixelSize: 20
         font.bold: true
@@ -48,9 +53,13 @@ Well {
         span: 60
         revision: root.revision
         max: 100
-        color: root.ink
+        meter: true
+        meterFrom: root._alarm ? Theme.glass.meterHot : Theme.glass.meterFrom
+        meterTo: root._alarm ? Theme.widget.colorCritical : Theme.glass.meterTo
+        meterGlow: root._alarm ? Qt.rgba(Theme.widget.colorCritical.r, Theme.widget.colorCritical.g, Theme.widget.colorCritical.b, 0.5)
+                               : Theme.glass.meterGlow
         grid: false
-        fillAlpha: 0.10
+        fillAlpha: 0.22
         lineWidth: 2
     }
     Text {

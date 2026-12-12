@@ -556,6 +556,7 @@ A module may use another module: the clock page shows `WeatherStrip` and `Notifi
 | `ViewTabs` | A manager's views, as pills |
 | `Meter` | A share as a thin bar, coloured past `warn` / `critical` |
 | `CircularGauge` | A ring that fills |
+| `GlowBar`, `GlowArc` | As glass has it: a bar (across or upright) and an arc, their fill a gradient along the whole track (`meterFrom` → `meterTo`, → `meterHot` for a temperature) with a glow; drawn by `Meter`, `Ring`, `CircularGauge`, `VolumeSlider`, the temperature in the bar and the cores |
 | `HistoryGraph` | A figure over time, as btop draws it |
 | `GlyphLabel` | A glyph and, smaller, a figure or a word (most gadgets) |
 | `Banner` | One line across a manager: what failed, what to heed |
@@ -654,7 +655,7 @@ The widgets: `GlassPanel` (the surface), `Well` (a card sunk into it), `Card` (a
 `Well` with its padding as glass has it, nothing of its own otherwise), `Chip` (a small button: active,
 occupied, empty), `Ring` (a share as an arc). The shared controls draw themselves as glass too:
 `ViewTabs` in a sunken tray, the view shown filled with the accent; `PillButton` sunk, lit ones tinted;
-`Segments` the chosen one filled; `CircularGauge` a card; `HistoryGraph` takes a fill and a line width. A temperature's colour is `Theme.glass.heat()`: cyan below
+`Segments` the chosen one filled; `CircularGauge` a card with a `GlowArc` (`hot` for a temperature); `Meter`, `Ring`, `VolumeSlider` their glow; `HistoryGraph` takes a fill and a line width, and with `meter` the meter's gradient and glow (the memory, the swap, the CPU in the bar). A temperature's colour is `Theme.glass.heat()`: cyan below
 `heatWarm` (50 °C), the accent below `heatHot` (65 °C), `hot` from there. The rest of the shell follows the palette and the values `glass.json`
 sets. The blur behind is Hyprland's; `glass` wants a lower `ignore_alpha` and a stronger blur (README,
 Blur).

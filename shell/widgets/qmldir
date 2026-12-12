@@ -20,3 +20,5 @@ Well 1.0 Well.qml
 Chip 1.0 Chip.qml
 Ring 1.0 Ring.qml
 Card 1.0 Card.qml
+GlowBar      1.0 GlowBar.qml
+GlowArc      1.0 GlowArc.qml
