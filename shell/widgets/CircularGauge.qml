@@ -12,7 +12,8 @@ import qs.themes
 //
 // As glass has it (Theme.glass): a card sunk into the glass (Well), the ring larger and open at the bottom
 // (three quarters, from the lower left), the value in it, the label in bold, the sublabel in the
-// monospace font; selected, the card is rimmed with the accent.
+// monospace font; selected, the card is rimmed with the accent. Its arc is a GlowArc: the meter's gradient,
+// on to its hot end where `hot` (a temperature), and its glow; a warning's `color` fills it plain.
 Item {
     id: root
 
@@ -24,6 +25,8 @@ Item {
     property real size: 56
     property real thickness: 5
     property bool selected: false
+    // Glass: the arc's gradient runs on to the meter's hot colour (a temperature).
+    property bool hot: false
 
     signal clicked()
 
@@ -71,7 +74,23 @@ Item {
         height: root._size
         anchors.horizontalCenter: parent.horizontalCenter
 
+        readonly property bool alarm: Qt.colorEqual(root.color, Theme.widget.colorWarn)
+            || Qt.colorEqual(root.color, Theme.widget.colorCritical)
+
+        GlowArc {
+            visible: root._glass
+            anchors.fill: parent
+            value: root._fraction
+            start: root._arcStart
+            sweep: root._arcSweep
+            thickness: root._thickness
+            from: ring.alarm ? root.color : Theme.glass.meterFrom
+            to: ring.alarm ? root.color : Theme.glass.meterTo
+            hot: root.hot && !ring.alarm ? Theme.glass.meterHot : "transparent"
+        }
+
         Shape {
+            visible: !root._glass
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
 

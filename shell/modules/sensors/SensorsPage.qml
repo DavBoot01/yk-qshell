@@ -274,6 +274,7 @@ Item {
                         readonly property real _limit: modelData.critical || modelData.high || 100
 
                         fraction: modelData.value / _limit
+                        hot: true
                         color:    Theme.glass.enabled
                             ? Theme.glass.heat(modelData.value, Theme.colors.primary, Theme.widget.colorCritical, modelData.level)
                             : root._levelColor(modelData.level)

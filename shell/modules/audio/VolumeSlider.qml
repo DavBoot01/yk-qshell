@@ -3,12 +3,16 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.themes
+import qs.widgets
 
 // VolumeSlider — a press-and-drag volume track over [0, max], with a mark at 100 where overdrive begins.
 // The wheel over it steps by `step`, never past 100 by stepping.
 //
 // Props: value, muted, max (150), step (5)
 // Emits: moved(value) for every position asked
+//
+// As glass has it (Theme.glass): the track and fill a GlowBar (plain warn past 100, dim while muted), the
+// handle light, with a glow.
 Item {
     id: root
 
@@ -24,9 +28,23 @@ Item {
     readonly property real _ratio: Math.max(0, Math.min(1, root.value / root.max))
     readonly property color _tint: root.muted ? Theme.widget.textColorDim : Theme.colors.primary
 
+    readonly property bool _glass: Theme.glass.enabled
+    readonly property bool _over: root.value > 100 && !root.muted
+
+    GlowBar {
+        visible: root._glass
+        anchors.fill: rail
+        value: root._ratio
+        glow: !root.muted
+        opacity: root.muted ? 0.5 : 1
+        from: root._over ? Theme.widget.colorWarn : root.muted ? Theme.widget.textColorDim : Theme.glass.meterFrom
+        to: root._over ? Theme.widget.colorWarn : root.muted ? Theme.widget.textColorDim : Theme.glass.meterTo
+    }
+
     // Track background
     Rectangle {
-        id: track
+        id: rail
+        visible: !root._glass
         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
         height: 6
         radius: height / 2
@@ -35,10 +53,11 @@ Item {
 
     // Fill up to the value
     Rectangle {
-        anchors { left: track.left; verticalCenter: track.verticalCenter }
-        width:  Math.max(track.height, root._ratio * track.width)
-        height: track.height
-        radius: track.radius
+        visible: !root._glass
+        anchors { left: rail.left; verticalCenter: rail.verticalCenter }
+        width:  Math.max(rail.height, root._ratio * rail.width)
+        height: rail.height
+        radius: rail.radius
         color:  root.value > 100 && !root.muted ? Theme.widget.colorWarn : root._tint
         opacity: root.muted ? 0.5 : 1
 
@@ -48,22 +67,25 @@ Item {
     // 100 %: past it is overdrive
     Rectangle {
         visible: root.max > 100
-        x:       track.width * (100 / root.max)
+        x:       rail.width * (100 / root.max)
         width:   1
-        height:  track.height + 6
-        anchors.verticalCenter: track.verticalCenter
+        height:  rail.height + 6
+        anchors.verticalCenter: rail.verticalCenter
         color:   Theme.widget.textColorDim
         opacity: 0.6
     }
 
     // Handle
     Rectangle {
-        x:      root._ratio * (track.width - width)
-        anchors.verticalCenter: track.verticalCenter
+        x:      root._ratio * (rail.width - width)
+        anchors.verticalCenter: rail.verticalCenter
         width:  14
         height: 14
         radius: 7
-        color:  root.value > 100 && !root.muted ? Theme.widget.colorWarn : root._tint
+        color:  root._glass ? (root.muted ? Theme.widget.textColorDim : "#f2f3f7")
+              : root.value > 100 && !root.muted ? Theme.widget.colorWarn : root._tint
+        border.width: root._glass ? 3 : 0
+        border.color: root._over ? Theme.widget.colorWarn : Theme.glass.meterTo
         scale:  drag.pressed || drag.containsMouse ? 1.15 : 1
 
         Behavior on color { ColorAnimation { duration: Theme.animation.duration } }
@@ -79,7 +101,7 @@ Item {
         preventStealing: true
 
         function _setFromX(mx: real): void {
-            const ratio = Math.max(0, Math.min(1, (mx - 6) / track.width))
+            const ratio = Math.max(0, Math.min(1, (mx - 6) / rail.width))
             root.moved(Math.round(ratio * root.max))
         }
 

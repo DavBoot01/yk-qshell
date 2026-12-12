@@ -67,6 +67,16 @@ QtObject {
     property color selectBorder: Qt.rgba(90 / 255, 216 / 255, 1, 0.22)
     property color selectText:   "#bfefff"
 
+    // ── Meters ────────────────────────────────────────────────────────────────
+    // A bar, a ring, a gauge, a slider (GlowBar, GlowArc): its track, and its fill a gradient along the
+    // whole track from meterFrom to meterTo — and on to meterHot for a temperature — with a glow of
+    // meterGlow about it.
+    property color meterTrack: Qt.rgba(1, 1, 1, 0.07)
+    property color meterFrom:  "#5b8cff"
+    property color meterTo:    "#9b7bff"
+    property color meterHot:   "#ff8a3d"
+    property color meterGlow:  Qt.rgba(110 / 255, 120 / 255, 1, 0.55)
+
     // ── Heat ──────────────────────────────────────────────────────────────────
     // A temperature's colour: cyan below heatWarm, the accent below heatHot, `hot` from there; the
     // critical colour where the sensor says it is critical.
