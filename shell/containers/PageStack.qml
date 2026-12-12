@@ -18,7 +18,7 @@ import qs.services
 //
 // A page may ask for another of the panel's with an `opened(page)` signal (the control centre, for its
 // Wi-Fi…): it is shown, and a line above it leads back (PanelManager.backPage), named by the page left's
-// `title` in `pages`.
+// `title` in `pages`. A page's `settingsAsked()` opens the settings in their place.
 Item {
     id: root
 
@@ -115,6 +115,7 @@ Item {
                     ignoreUnknownSignals: true
                     function onDone(): void { PanelManager.close() }
                     function onOpened(page: string): void { PanelManager.drill(page) }
+                    function onSettingsAsked(): void { PanelManager.openSettings("", PanelManager.activeScreen) }
                 }
             }
         }

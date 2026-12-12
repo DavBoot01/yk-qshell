@@ -47,7 +47,7 @@ Item {
     Text {
         anchors.centerIn: parent
         text: root.glyph
-        color: root.lit || root.danger ? root.ink : Theme.glass.textSoft
+        color: root.lit || root.danger ? root.ink : (Theme.glass.enabled ? Theme.glass.textSoft : Theme.widget.textColor)
         font.family: Theme.widget.fontFamily
         font.pixelSize: 18
     }

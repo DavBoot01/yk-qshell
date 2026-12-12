@@ -11,6 +11,14 @@ CenterMenu {
     id: root
 
     contentId: "display"
+
+    section: "display"
+
+    sectionTitle: "Display"
+
+    sectionGlyph: "󰍹"
+
+    sectionGroup: "devices"
     content: Component { DisplayPanel {} }
 
     // "monitors" | "night" | "idle" | "keyboard"

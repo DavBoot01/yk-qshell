@@ -22,7 +22,7 @@ Item {
         width: Math.min(implicitWidth, parent.width - share.width - 12)
         elide: Text.ElideRight
         text: head.label
-        color: headMouse.containsMouse ? Theme.widget.textColor : Theme.glass.textSoft
+        color: headMouse.containsMouse ? Theme.widget.textColor : (Theme.glass.enabled ? Theme.glass.textSoft : Theme.widget.textColor)
         font.family: Theme.glass.enabled ? Theme.glass.sans : Theme.widget.fontFamily
         font.pixelSize: Theme.widget.fontSize
         font.underline: headMouse.containsMouse
@@ -38,7 +38,7 @@ Item {
         id: share
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
         text: head.value
-        color: Theme.glass.textSoft
+        color: (Theme.glass.enabled ? Theme.glass.textSoft : Theme.widget.textColor)
         font.family: Theme.glass.mono
         font.pixelSize: Theme.widget.fontSize
     }

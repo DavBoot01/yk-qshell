@@ -10,6 +10,14 @@ CenterMenu {
     id: root
 
     contentId: "printers"
+
+    section: "printers"
+
+    sectionTitle: "Printers"
+
+    sectionGlyph: "󰐪"
+
+    sectionGroup: "devices"
     content: Component { PrintersPanel {} }
 
     // "printers" | "jobs"

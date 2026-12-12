@@ -12,3 +12,4 @@ ScreenOverlay      1.0 ScreenOverlay.qml
 SessionLock        1.0 SessionLock.qml
 BarZone            1.0 BarZone.qml
 singleton BarOverflow 1.0 BarOverflow.qml
+Settings           1.0 Settings.qml

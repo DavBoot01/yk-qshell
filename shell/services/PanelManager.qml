@@ -120,6 +120,31 @@ Singleton {
         return true
     }
 
+    // ── The settings ──────────────────────────────────────────────────────────
+    // One panel in the middle of the screen (contentId "settings") holds the managers that set things up:
+    // a list of sections beside the one shown. A manager with a `section` (CenterMenu) is one of them,
+    // and opening it shows the settings on its section; `sections` lists them in order, as the shell
+    // registers them with the panel's content (main_containers/Settings).
+    property var sections: []
+    property Component settingsContent: null
+    property string section: ""
+
+    function registerSections(list: var, content: Component): void {
+        root.sections = list
+        root.settingsContent = content
+        if (root.section === "" && list.length > 0)
+            root.section = list[0].section
+    }
+
+    // The settings, on `section` (the last shown where "").
+    function openSettings(section: string, screen): void {
+        if (section !== "")
+            root.section = section
+        const menu = root.sections.find(m => m.section === root.section)
+        if (menu)
+            menu.open(screen)
+    }
+
     // ── From one page to another ──────────────────────────────────────────────
     // A page may open another of its panel's (the control centre its Wi-Fi, its sound…: PageStack hears it
     // ask): the one it left is `backPage`, which back() returns to; "" where the page was opened by itself.

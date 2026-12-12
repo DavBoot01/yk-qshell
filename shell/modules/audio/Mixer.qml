@@ -21,6 +21,14 @@ CenterMenu {
     }
 
     contentId: "mixer"
+
+    section: "sound"
+
+    sectionTitle: "Sound"
+
+    sectionGlyph: "󰕾"
+
+    sectionGroup: "devices"
     content: Component { MixerPanel {} }
 
     // The view shown: "playback" | "recording" | "outputs" | "inputs" | "cards"; kept between openings.

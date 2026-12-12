@@ -8,12 +8,12 @@ import qs.services
 import qs.widgets
 import qs.modules.audio
 import qs.modules.display
-import qs.modules.barconfig
 
 // ControlCentre — the control centre, a page of the right panel opened by the bar's status group: what is
 // switched on and off at once, the sound and the light, and the session.
 //
-//   Header     the account and its desktop, since when the session runs, the battery; the settings, the lock
+//   Header     the account and its desktop, since when the session runs, the battery; the settings (on
+//              the section last shown), the lock
 //   Switches   Wi-Fi, Bluetooth, do not disturb, the night light (ControlTile): a click switches, the arrow
 //              opens what each leads to — the Wi-Fi page, the Bluetooth page, the notifications (the clock's
 //              page), the night light in the display manager
@@ -32,6 +32,8 @@ Item {
     signal done()
     // Another of the panel's pages, asked for.
     signal opened(string page)
+    // The settings asked for, on their last section.
+    signal settingsAsked()
 
     readonly property real preferredHeight: column.implicitHeight
 
@@ -126,7 +128,7 @@ Item {
                     implicitHeight: 44
                     radius: 12
                     glyph: "󰒓"
-                    onClicked: { root.done(); BarSettings.open(BarSettings.focusedScreen()) }
+                    onClicked: root.settingsAsked()
                 }
                 ControlButton {
                     implicitWidth: 44

@@ -12,5 +12,13 @@ CenterMenu {
     id: root
 
     contentId: "bar"
+
+    section: "bar"
+
+    sectionTitle: "Bar"
+
+    sectionGlyph: "󰕮"
+
+    sectionGroup: "appearance"
     content: Component { BarSettingsPanel {} }
 }

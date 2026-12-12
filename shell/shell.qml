@@ -68,6 +68,9 @@ ShellRoot {
         ScreenOverlay { name: "overview"; screen: Overview.screen; content: Overview.view }
         ScreenOverlay { name: "screen-editor"; content: ScreenEditor.view }
 
+        // The managers that are sections of the settings, in their order
+        Settings {}
+
         // The session's lock, drawn over every monitor while LockService.locked
         SessionLock { content: Component { LockView {} } }
 
