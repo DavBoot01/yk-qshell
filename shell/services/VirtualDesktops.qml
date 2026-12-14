@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // The virtual desktops of hyprland-vdm, from the unit desktops of the shell's application (the Plugin
 // io.github.davboot01.hyprland-vdm): its stream desktops.status, the whole record at every change, joined to
@@ -57,8 +58,11 @@ import Quickshell
 //                                    following ones are renumbered
 //   forgetPlaces()                 — drop the places still waiting for their window (session.pending to 0)
 //   editLayout() / cancelLayout()  — start arranging the monitors by hand, or stop and go back to the profile
-//   setProperties(desktop, props)  — set properties of a desktop until the next reload (hyprland-vdm 0.9), as
-//                                    vdm.desktop takes them, e.g. { layout: "master" }
+//   setProperties(desktop, props)  — set properties of a desktop over the configuration (hyprland-vdm 0.9), as
+//                                    vdm.desktop takes them, e.g. { layout: "master" }; they outlast a reload,
+//                                    and a restart where hyprland-vdm keeps a session
+//   layoutOf(desktop)              — the layout a desktop arranges its windows with: its own, else Hyprland's
+//   cycleLayout(desktop, step)     — the next (step 1) or previous (-1) of `layouts` on a desktop
 //   resetProperties(desktop, fields) — drop the fields set at runtime; all of them with []
 //   toggleScratchpad(name)         — summon the current desktop's scratchpad on the focused monitor, or
 //                                    dismiss it (hyprland-vdm 0.10)
@@ -178,6 +182,34 @@ Singleton {
     function forgetPlaces(): void { _command("desktops.session", { "action": "forget" }) }
     function editLayout(): void { _command("desktops.layout", { "action": "edit" }) }
     function cancelLayout(): void { _command("desktops.layout", { "action": "cancel" }) }
+    // ── Layouts ───────────────────────────────────────────────────────────────
+    // Those a desktop can be given, in the order cycleLayout() goes through them.
+    readonly property var layouts: ["dwindle", "master", "scrolling", "monocle"]
+    // Hyprland's own layout (general:layout), what a desktop with none of its own uses; read once.
+    property string baseLayout: "dwindle"
+    Process {
+        running: true
+        command: ["hyprctl", "-j", "getoption", "general:layout"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const v = Yoke.json(this.text);
+                if (v && typeof v.str === "string" && v.str !== "")
+                    root.baseLayout = v.str;
+            }
+        }
+    }
+    function layoutOf(desktop: int): string {
+        const d = root.desktops.find(e => e.index === desktop);
+        return d?.properties?.layout || root.baseLayout;
+    }
+    function cycleLayout(desktop: int, step: int): void {
+        if (desktop < 1)
+            return;
+        const i = root.layouts.indexOf(root.layoutOf(desktop));
+        const n = root.layouts.length;
+        root.setProperties(desktop, { "layout": root.layouts[((i < 0 ? 0 : i + step) % n + n) % n] });
+    }
+
     function setProperties(desktop: int, props: var): void {
         _command("desktops.properties.set", { "desktop": desktop, "properties": props })
     }

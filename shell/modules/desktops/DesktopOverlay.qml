@@ -46,6 +46,19 @@ Singleton {
         hideTimer.restart()
     }
 
+    // A layout changed on the desktop shown (a key, the options): the card says the new one. Not at the
+    // first record, nor when the desktop shown changes, which shows the card by itself.
+    readonly property string _layoutKey: VirtualDesktops.available && VirtualDesktops.active > 0
+        ? VirtualDesktops.active + ":" + VirtualDesktops.layoutOf(VirtualDesktops.active) : ""
+    property string _lastLayoutKey: ""
+    on_LayoutKeyChanged: {
+        const was = root._lastLayoutKey
+        root._lastLayoutKey = root._layoutKey
+        if (was !== "" && root._layoutKey !== "" && was.split(":")[0] === root._layoutKey.split(":")[0]
+                && root._mode !== "identify")
+            root._show("osd", root.osdDuration * 2)
+    }
+
     Timer {
         id: hideTimer
         onTriggered: root._mode = ""
@@ -185,12 +198,22 @@ Singleton {
                         font.pixelSize: 40
                         font.bold:      true
                     }
-                    Text {
+                    Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: win.slot && win.slot.desktop > 0 ? root._desktopName(win.slot.desktop) : ""
-                        color: Theme.widget.textColor
-                        font.family:    Theme.widget.fontFamily
-                        font.pixelSize: 22
+                        spacing: 2
+                        Text {
+                            text: win.slot && win.slot.desktop > 0 ? root._desktopName(win.slot.desktop) : ""
+                            color: Theme.widget.textColor
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: 22
+                        }
+                        // How it arranges its windows.
+                        Text {
+                            text: win.slot && win.slot.desktop > 0 ? VirtualDesktops.layoutOf(win.slot.desktop) : ""
+                            color: Theme.widget.textColorDim
+                            font.family:    Theme.widget.fontFamily
+                            font.pixelSize: Theme.widget.fontSizeSmall
+                        }
                     }
                 }
             }

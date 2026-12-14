@@ -29,7 +29,7 @@ import qs.containers
 // hyprland.lua, and *Cancel* puts the monitors back. The bubble stays open.
 // After a restart it says how many reopened windows still wait to go back to
 // their place, and can forget them (closes the bubble).
-// It picks the desktop's layout until the next reload (hyprland-vdm 0.9), and
+// It picks the desktop's layout over the configuration (hyprland-vdm 0.9; it outlasts a reload), and
 // puts back what the configuration says; the bubble stays open.
 // Everything else goes through VirtualDesktops.
 //
@@ -248,7 +248,7 @@ BubbleMenu {
                 OptionNote {
                     text: Translation.tr("Layout") + ": "
                         + (layoutPick.layout !== "" ? layoutPick.layout : Translation.tr("Hyprland's"))
-                        + (layoutPick.runtime.length > 0 ? " · " + Translation.tr("until the next reload") : "")
+                        + (layoutPick.runtime.includes("layout") ? " · " + Translation.tr("set here") : "")
                 }
 
                 Flow {
