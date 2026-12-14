@@ -56,6 +56,8 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         width: 44
         height: 5
+        // Read every second: drawn at once, not animated a frame at a time.
+        animated: false
         value: root.celsius / root.limit
         readonly property bool critical: root.level === "critical"
         from: critical ? Theme.widget.colorCritical : Theme.glass.meterFrom
