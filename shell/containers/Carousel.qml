@@ -16,6 +16,7 @@ import qs.services
 //   • Dot indicators at the bottom call PanelManager.open with the target contentId.
 //   • Horizontal drag snaps to the next/previous page when released past 25% threshold.
 //     Rubber-band resistance is applied when dragging past the first/last page.
+//   • Scrolling sideways (a touchpad's swipe, a tilted wheel) turns one page per gesture.
 //
 // ── Loading ───────────────────────────────────────────────────────────────────
 //   Pages are lazy-loaded: a page is only instantiated when first needed.
@@ -184,6 +185,47 @@ Item {
             if (newX < minX)      newX = minX + (newX - minX) * 0.3
             else if (newX > maxX) newX = newX * 0.3
             pagesRow.x = newX
+        }
+    }
+
+    // ── Horizontal scrolling ──────────────────────────────────────────────────
+    // A touchpad's sideways swipe, or a wheel's tilt, turns one page per gesture: the deltas add up to a
+    // notch, the page turns, and the rest of the gesture is passed over until it pauses. Leftwards, as a
+    // horizontal Flickable reads it, is the next page. A vertical scroll is a page's own, and a page that
+    // takes a sideways one keeps it: only what it leaves comes here.
+    property real _wheelSum: 0
+    property bool _wheelSpent: false
+
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        orientation:     Qt.Horizontal
+        target:          null
+        onWheel: event => {
+            const dx = event.angleDelta.x
+            if (dx === 0 || Math.abs(dx) < Math.abs(event.angleDelta.y))
+                return
+            wheelPause.restart()
+            if (root._wheelSpent)
+                return
+            root._wheelSum += dx
+            if (Math.abs(root._wheelSum) < 120)
+                return
+            const cur  = root._targetPage
+            const next = root._wheelSum < 0 ? Math.min(root._pageCount - 1, cur + 1) : Math.max(0, cur - 1)
+            root._wheelSum = 0
+            root._wheelSpent = true
+            if (next !== cur)
+                PanelManager.open(root.panelId, root.pages[next].id, PanelManager.activeContent,
+                                  PanelManager.activeScreen)
+        }
+    }
+    // The gesture is over once the deltas stop for a moment: the next one turns a page again.
+    Timer {
+        id: wheelPause
+        interval: 250
+        onTriggered: {
+            root._wheelSum = 0
+            root._wheelSpent = false
         }
     }
 
