@@ -11,7 +11,7 @@ import qs.widgets
 // and name, when it came, its summary and body, its actions, and a close button.
 //
 // A click on the card answers it with its own action where it offers one; a button answers it with that
-// action; × dismisses it. One that takes a reply — a chat's message — has a Reply button that opens a
+// action; × dismisses it, and so does a swipe to the left. One that takes a reply — a chat's message — has a Reply button that opens a
 // field: Enter sends the text, Esc closes it. All go to the Plugin, which tells the application.
 Item {
     id: card
@@ -33,6 +33,78 @@ Item {
     readonly property bool hovered: hover.hovered
 
     implicitHeight: content.implicitHeight + 24
+
+    // ── Swipe to the left: dismissed ──────────────────────────────────────────
+    // The card follows the pointer leftwards (a little resistance rightwards); let go past a third of its
+    // width, or flung, it slides out and is dismissed as × does; short of it, it comes back. Not while a
+    // reply is written, whose field takes the drags.
+    property real _dx: 0
+    transform: Translate { x: card._dx }
+    // Let go now, it would be dismissed.
+    readonly property bool _past: card._dx < -card.width / 3
+
+    // "Remove" where the card was, as the bar's power button has it: tinted with the critical colour,
+    // stronger once letting go would dismiss. It stays put while the card slides (it is moved back by the
+    // card's own shift), and shows as the card leaves its place.
+    Rectangle {
+        id: removeBadge
+        z: 10
+        visible: card._dx < -4
+        readonly property color ink: Theme.widget.colorCritical
+        x: card.width - width - 10 - card._dx
+        anchors.verticalCenter: parent.verticalCenter
+        width: removeLabel.implicitWidth + 22
+        height: 30
+        radius: Theme.glass.radiusGroup
+        color: Qt.rgba(ink.r, ink.g, ink.b, card._past ? 0.22 : 0.10)
+        border.width: 1
+        border.color: Qt.rgba(ink.r, ink.g, ink.b, card._past ? 0.45 : 0.25)
+        opacity: Math.min(1, -card._dx / (width + 10))
+        Behavior on color { ColorAnimation { duration: 120 } }
+        Text {
+            id: removeLabel
+            anchors.centerIn: parent
+            text: "󰆴  " + Translation.tr("Remove")
+            color: removeBadge.ink
+            font.family: Theme.widget.fontFamily
+            font.pixelSize: Theme.widget.fontSizeSmall
+            font.bold: card._past
+        }
+    }
+
+    DragHandler {
+        id: swipe
+        target: null
+        enabled: !card.replying
+        xAxis.enabled: true
+        yAxis.enabled: false
+        onTranslationChanged: {
+            if (active)
+                card._dx = translation.x < 0 ? translation.x : translation.x * 0.2
+        }
+        onActiveChanged: {
+            if (active)
+                return
+            if (card._past || (card._dx < -24 && centroid.velocity.x < -600))
+                swipeOut.start()
+            else
+                swipeBack.start()
+        }
+    }
+    NumberAnimation {
+        id: swipeBack
+        target: card; property: "_dx"; to: 0
+        duration: Theme.animation.duration; easing.type: Easing.OutCubic
+    }
+    NumberAnimation {
+        id: swipeOut
+        target: card; property: "_dx"; to: -card.width
+        duration: Theme.animation.duration; easing.type: Easing.InCubic
+        onFinished: {
+            Notifications.dismiss(card.n.id);
+            card.acted();
+        }
+    }
 
     // The application's own picture, then its icon, then its desktop entry's, then a bell.
     readonly property string _iconSource: {
