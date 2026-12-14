@@ -22,6 +22,9 @@ Item {
     property color hot: "transparent"
     property color track: Theme.glass.meterTrack
     property bool glow: true
+    // Whether a new value is reached in a short animation: each of its frames is the canvas painted again,
+    // its glow blurred, on the GUI thread; off for a gauge read every second, as the bar's are.
+    property bool animated: true
 
     readonly property real _value: Math.max(0, Math.min(1, root.value))
     // Room for the glow beyond the square.
@@ -31,7 +34,7 @@ Item {
     implicitHeight: 72
 
     property real _shown: root._value
-    Behavior on _shown { NumberAnimation { duration: Theme.animation.duration } }
+    Behavior on _shown { enabled: root.animated; NumberAnimation { duration: Theme.animation.duration } }
 
     on_ShownChanged: canvas.requestPaint()
     onFromChanged: canvas.requestPaint()

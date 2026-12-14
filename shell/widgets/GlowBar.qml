@@ -23,6 +23,9 @@ Item {
     property color hot: "transparent"
     property color track: Theme.glass.meterTrack
     property bool glow: true
+    // Whether the fill reaches a new value in a short animation: each frame is the glow drawn again; off
+    // for a meter read every second, as the bar's are.
+    property bool animated: true
     // The least the fill shows while the value is above naught.
     property real minimum: Math.min(6, root.vertical ? root.width : root.height)
 
@@ -51,9 +54,9 @@ Item {
         width: root.vertical ? root.width : root._fill
         height: root.vertical ? root._fill : root.height
         radius: Math.min(root._radius, 6)
-        Behavior on width { enabled: !root.vertical; NumberAnimation { duration: Theme.animation.duration } }
-        Behavior on height { enabled: root.vertical; NumberAnimation { duration: Theme.animation.duration } }
-        Behavior on y { NumberAnimation { duration: Theme.animation.duration } }
+        Behavior on width { enabled: root.animated && !root.vertical; NumberAnimation { duration: Theme.animation.duration } }
+        Behavior on height { enabled: root.animated && root.vertical; NumberAnimation { duration: Theme.animation.duration } }
+        Behavior on y { enabled: root.animated; NumberAnimation { duration: Theme.animation.duration } }
 
         gradient: Gradient {
             orientation: root.vertical ? Gradient.Vertical : Gradient.Horizontal

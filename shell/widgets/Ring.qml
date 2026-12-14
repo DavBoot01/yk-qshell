@@ -34,6 +34,8 @@ Item {
         value: root._fraction
         thickness: root.thickness
         glow: root.size >= 18
+        // A gauge of a line of text, read every second: each new value drawn at once.
+        animated: false
         from: root._alarm ? root.color : Theme.glass.meterFrom
         to: root._alarm ? root.color : Theme.glass.meterTo
     }
@@ -63,7 +65,7 @@ Item {
                 radiusX: root._r; radiusY: root._r
                 startAngle: -90
                 sweepAngle: Math.max(0.5, root._fraction * 360)
-                Behavior on sweepAngle { NumberAnimation { duration: Theme.animation.duration } }
+                Behavior on sweepAngle { enabled: false; NumberAnimation { duration: Theme.animation.duration } }
             }
         }
     }
