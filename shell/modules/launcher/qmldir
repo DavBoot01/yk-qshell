@@ -4,5 +4,6 @@ singleton LauncherTools 1.0 LauncherTools.qml
 AppLauncherPanel 1.0 AppLauncherPanel.qml
 FavoritesPanel   1.0 FavoritesPanel.qml
 AppTile          1.0 AppTile.qml
+AppGrid          1.0 AppGrid.qml
 AppMenu          1.0 AppMenu.qml
 LauncherGadget 1.0 LauncherGadget.qml

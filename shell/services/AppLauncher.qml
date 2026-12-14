@@ -12,7 +12,8 @@ import Quickshell.Io
 // The launcher (modules/launcher, Launcher) shows them in the middle of the
 // screen, from the bar's logo or over IPC (`qs ipc call launcher toggle`):
 // first the favourites, the applications pinned, in the order they were
-// pinned, then the most used; every application once something is typed.
+// pinned, then the recent ones; every application once something is typed.
+// clearHistory() forgets every launch: the recent ones, not the pinned ones.
 // What is pinned and how often each application was started is kept, by
 // desktop entry id, in $XDG_STATE_HOME/yk-qshell/launcher.json:
 //   { "pinned": ["firefox", …], "launches": { "firefox": { "count": 12, "last": <ms> }, … } }
@@ -76,6 +77,21 @@ Singleton {
             })
             .sort((a, b) => b.score - a.score || b.last - a.last)
             .map(r => r.entry)
+    }
+
+    // The applications started and not pinned, the last started first.
+    readonly property var recent: {
+        const byId = root._byId
+        const launches = root._launches
+        const pinned = new Set(root._pinnedIds)
+        return Object.keys(launches)
+            .filter(id => byId[id] !== undefined && !pinned.has(id) && launches[id].count > 0)
+            .sort((a, b) => (launches[b].last ?? 0) - (launches[a].last ?? 0))
+            .map(id => byId[id])
+    }
+    // Forgets every launch: nothing is recent, nothing most used; the pinned ones stay.
+    function clearHistory(): void {
+        stored.launches = {}
     }
 
     // At most `limit` applications for the favourites panel: the pinned ones,

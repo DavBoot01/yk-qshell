@@ -8,12 +8,14 @@ import qs.services
 // FavoritesPanel — the launcher's first face (Launcher, contentId "favorites"),
 // shown by CenterOverlay.
 //
-// The applications pinned, in the order they were pinned, then the most used
-// (AppLauncher.favorites), at most Theme.launcher.favoritesColumns ×
-// favoritesRows of them. The panel is as large as what it shows.
+// Two parts, a line between them: the favourites, the applications pinned in
+// the order they were pinned (at most Theme.launcher.favoritesColumns ×
+// favoritesRows), and the recent ones, those started and not pinned, the last
+// started first (at most favoritesColumns × recentRows), with a button that
+// clears their history. The panel is as large as what it shows.
 //   typing         goes on in every application (AppLauncherPanel), with what was typed
 //   Tab            every application
-//   ← → ↑ ↓        move the selection
+//   ← → ↑ ↓        move the selection, from one part to the other
 //   Enter          starts the selected application
 //   Esc            closes the panel (an open menu first)
 // A click on an application starts it, and closes the panel; a right click
@@ -27,19 +29,45 @@ FocusScope {
     focus: true
 
     readonly property int _columns: Math.max(1, Theme.launcher.favoritesColumns)
-    readonly property int _limit:   root._columns * Math.max(1, Theme.launcher.favoritesRows)
-    readonly property var apps:     AppLauncher.favorites(root._limit)
-    readonly property int _rows:    Math.max(1, Math.ceil(root.apps.length / root._columns))
+    readonly property var pinned: AppLauncher.pinned.slice(0, root._columns * Math.max(1, Theme.launcher.favoritesRows))
+    readonly property var recent: AppLauncher.recent.slice(0, root._columns * Math.max(1, Theme.launcher.recentRows))
+    readonly property int _pinnedRows: Math.max(1, Math.ceil(root.pinned.length / root._columns))
+    readonly property int _recentRows: Math.ceil(root.recent.length / root._columns)
+    readonly property bool _hasRecent: root.recent.length > 0
+
+    // The selection, across both parts: the pinned ones first, then the recent ones.
+    property int _sel: 0
+    readonly property var _all: root.pinned.concat(root.recent)
+    on_AllChanged: root._sel = Math.max(0, Math.min(root._sel, root._all.length - 1))
 
     // CenterOverlay's size for this content.
     readonly property real preferredWidth:  root._columns * Theme.launcher.favoritesCellWidth
-    readonly property real preferredHeight: title.height + 12
-        + (root.apps.length > 0 ? root._rows * Theme.launcher.cellHeight : Theme.launcher.cellHeight)
+    readonly property real preferredHeight: pinnedTitle.height + 12 + root._pinnedRows * Theme.launcher.cellHeight
+        + (root._hasRecent ? divider.anchors.topMargin + divider.height + 12 + recentHead.height + 12
+                             + root._recentRows * Theme.launcher.cellHeight : 0)
         + 8 + all.height
 
     function _start(entry): void {
         AppLauncher.run(entry)
         root.done()
+    }
+
+    // Up or down a row, in the same column; past the last row of a part, into the other.
+    function _vertical(by: int): void {
+        const p = root.pinned.length
+        const inPinned = root._sel < p
+        const i = inPinned ? root._sel : root._sel - p
+        const n = inPinned ? p : root.recent.length
+        const col = i % root._columns
+        const target = i + by * root._columns
+        if (target >= 0 && target < n) {
+            root._sel = (inPinned ? 0 : p) + target
+        } else if (target >= n && inPinned && root.recent.length > 0) {
+            root._sel = p + Math.min(col, root.recent.length - 1)
+        } else if (target < 0 && !inPinned && p > 0) {
+            const lastRow = Math.floor((p - 1) / root._columns) * root._columns
+            root._sel = Math.min(lastRow + col, p - 1)
+        }
     }
 
     Keys.onPressed: event => {
@@ -58,17 +86,17 @@ FocusScope {
             Launcher.showAll("")
             break
         case Qt.Key_Left:
-            grid.moveCurrentIndexLeft(); break
+            root._sel = Math.max(0, root._sel - 1); break
         case Qt.Key_Right:
-            grid.moveCurrentIndexRight(); break
+            root._sel = Math.min(root._all.length - 1, root._sel + 1); break
         case Qt.Key_Up:
-            grid.moveCurrentIndexUp(); break
+            root._vertical(-1); break
         case Qt.Key_Down:
-            grid.moveCurrentIndexDown(); break
+            root._vertical(1); break
         case Qt.Key_Return:
         case Qt.Key_Enter:
-            if (grid.currentIndex >= 0 && grid.currentIndex < root.apps.length)
-                root._start(root.apps[grid.currentIndex])
+            if (root._sel >= 0 && root._sel < root._all.length)
+                root._start(root._all[root._sel])
             break
         case Qt.Key_Escape:
             if (menu.opened) menu.close()
@@ -80,61 +108,103 @@ FocusScope {
         event.accepted = true
     }
 
+    // ── Favourites ────────────────────────────────────────────────────────────
     Text {
-        id: title
+        id: pinnedTitle
         anchors { top: parent.top; left: parent.left; leftMargin: 8 }
-        text:  Translation.tr("Favorites")
+        text: Translation.tr("Favorites")
         color: Theme.widget.textColorDim
         font.family:    Theme.widget.fontFamily
         font.pixelSize: Theme.widget.fontSize
         font.bold:      true
     }
 
-    GridView {
-        id: grid
-        anchors {
-            top: title.bottom; topMargin: 12
-            left: parent.left; right: parent.right; bottom: all.top; bottomMargin: 8
-        }
-        interactive: false
-        model: root.apps
-        cellWidth:  Math.floor(width / root._columns)
-        cellHeight: Theme.launcher.cellHeight
-        keyNavigationWraps: false
-        highlightFollowsCurrentItem: true
-        highlightMoveDuration: Theme.animation.duration
-        currentIndex: 0
-
-        highlight: Rectangle {
-            radius: Theme.rounding.button * 2
-            color:  Theme.widget.activeBackground
-        }
-
-        delegate: AppTile {
-            id: tile
-            required property var modelData
-            required property int index
-
-            entry:    tile.modelData
-            selected: grid.currentIndex === tile.index
-            width:    grid.cellWidth
-            height:   grid.cellHeight
-
-            onActivated: root._start(tile.modelData)
-            onMenuRequested: (x, y) => menu.openAt(tile.modelData, tile.mapToItem(menu, x, y))
-        }
+    AppGrid {
+        id: pinnedGrid
+        anchors { top: pinnedTitle.bottom; topMargin: 12; left: parent.left; right: parent.right }
+        height: root._pinnedRows * Theme.launcher.cellHeight
+        apps: root.pinned
+        columns: root._columns
+        selected: root._sel
+        onActivated: entry => root._start(entry)
+        onMenuRequested: (entry, tile, at) => menu.openAt(entry, tile.mapToItem(menu, at.x, at.y))
     }
 
     Text {
-        anchors.centerIn: grid
-        width: grid.width - 32
-        visible: root.apps.length === 0
+        anchors.centerIn: pinnedGrid
+        width: pinnedGrid.width - 32
+        visible: root.pinned.length === 0
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
-        text:    Translation.tr("Nothing here yet: type to search every application, and pin one with a right click")
+        text:    Translation.tr("Nothing pinned yet: pin an application with a right click, or type to search them all")
         color:   Theme.widget.textColorDim
         font.family:    Theme.widget.fontFamily
         font.pixelSize: Theme.widget.fontSize
+    }
+
+    // ── Recent ────────────────────────────────────────────────────────────────
+    Rectangle {
+        id: divider
+        visible: root._hasRecent
+        anchors { top: pinnedGrid.bottom; topMargin: 10; left: parent.left; right: parent.right; leftMargin: 8; rightMargin: 8 }
+        height: 1
+        color: Theme.colors.outline
+    }
+
+    Item {
+        id: recentHead
+        visible: root._hasRecent
+        anchors { top: divider.bottom; topMargin: 12; left: parent.left; right: parent.right; leftMargin: 8; rightMargin: 8 }
+        height: Math.max(recentTitle.implicitHeight, clear.height)
+
+        Text {
+            id: recentTitle
+            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+            text: Translation.tr("Recent")
+            color: Theme.widget.textColorDim
+            font.family:    Theme.widget.fontFamily
+            font.pixelSize: Theme.widget.fontSize
+            font.bold:      true
+        }
+
+        // Forgets the history of launches; the pinned applications stay.
+        Rectangle {
+            id: clear
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            width:  clearLabel.implicitWidth + 24
+            height: 26
+            radius: height / 2
+            color:  clearMouse.containsMouse ? Theme.widget.hoverBackground : "transparent"
+
+            Text {
+                id: clearLabel
+                anchors.centerIn: parent
+                text:  "󰃢  " + Translation.tr("Clear")
+                color: clearMouse.containsMouse ? Theme.widget.textColor : Theme.widget.textColorDim
+                font.family:    Theme.widget.fontFamily
+                font.pixelSize: Theme.widget.fontSizeSmall
+            }
+
+            MouseArea {
+                id: clearMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape:  Qt.PointingHandCursor
+                onClicked:    AppLauncher.clearHistory()
+            }
+        }
+    }
+
+    AppGrid {
+        id: recentGrid
+        visible: root._hasRecent
+        anchors { top: recentHead.bottom; topMargin: 12; left: parent.left; right: parent.right }
+        height: root._recentRows * Theme.launcher.cellHeight
+        apps: root.recent
+        columns: root._columns
+        selected: root._sel - root.pinned.length
+        onActivated: entry => root._start(entry)
+        onMenuRequested: (entry, tile, at) => menu.openAt(entry, tile.mapToItem(menu, at.x, at.y))
     }
 
     // ── Every application ─────────────────────────────────────────────────────
