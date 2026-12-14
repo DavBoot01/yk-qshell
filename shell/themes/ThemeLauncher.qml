@@ -43,8 +43,10 @@ QtObject {
 
     // ── Favourites ────────────────────────────────────────────────────────────
     // The favourites panel (FavoritesPanel): at most columns × rows
-    // applications, each cell this wide; the panel is as large as they are.
+    // applications pinned, then a line and at most columns × recentRows of the
+    // recent ones; each cell this wide, the panel as large as they are.
     property int   favoritesColumns:   6
     property int   favoritesRows:      2
+    property int   recentRows:         1
     property real  favoritesCellWidth: 112
 }
