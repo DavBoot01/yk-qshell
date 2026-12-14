@@ -118,10 +118,13 @@ Singleton {
     property bool _wanted: false
     property var _screen: null
 
+    // Only while open: the window switcher follows the windows too, with a binding of its own.
     Binding {
         target: DesktopWindows
         property: "wanted"
-        value: root._open
+        value: true
+        when: root._open
+        restoreMode: Binding.RestoreBindingOrValue
     }
     Binding {
         target: DesktopWindows

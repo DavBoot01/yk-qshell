@@ -8,6 +8,9 @@ import qs.services
 // DesktopsIpc — the desktops from a key or a script:
 //   qs ipc call desktops identify     a card on every monitor with its slot and its desktop, for a few seconds
 //   qs ipc call desktops overview     the desktops as miniatures, with their windows
+//   qs ipc call desktops windows next the desktop's windows to choose one, as ALT+TAB: each call the next
+//                                     ("prev" the previous one), letting go of ALT or SUPER focuses it;
+//                                     "toggle" opens it to stay, chosen with the arrows and Enter
 //   qs ipc call desktops layout next  the current desktop's next layout ("prev" the previous one; a name,
 //                                     dwindle, master, scrolling or monocle, that one; "reset" as configured)
 // Hyprland example binding (hyprland.lua):
@@ -16,6 +19,16 @@ IpcHandler {
     target: "desktops"
     function identify(): void { DesktopOverlay.identify() }
     function overview(): void { Overview.toggle() }
+    function windows(which: string): void {
+        if (which === "" || which === "next")
+            WindowSwitcher.next()
+        else if (which === "prev")
+            WindowSwitcher.prev()
+        else if (which === "toggle")
+            WindowSwitcher.toggle()
+        else
+            console.warn("[desktops] Unknown windows action:", which)
+    }
     function layout(which: string): void {
         const desktop = VirtualDesktops.active
         if (which === "" || which === "next")

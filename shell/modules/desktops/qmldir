@@ -2,6 +2,7 @@ module qs.modules.desktops
 singleton DesktopOptions 1.0 DesktopOptions.qml
 singleton DesktopOverlay 1.0 DesktopOverlay.qml
 singleton Overview 1.0 Overview.qml
+singleton WindowSwitcher 1.0 WindowSwitcher.qml
 singleton Wallpapers 1.0 Wallpapers.qml
 WindowThumb 1.0 WindowThumb.qml
 DesktopIndicator 1.0 DesktopIndicator.qml

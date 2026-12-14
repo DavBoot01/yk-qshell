@@ -66,6 +66,7 @@ ShellRoot {
 
         // Over a whole monitor: the desktops' overview, the screenshot's editor
         ScreenOverlay { name: "overview"; screen: Overview.screen; active: Overview.wanted; content: Overview.view }
+        ScreenOverlay { name: "window-switcher"; screen: WindowSwitcher.screen; active: WindowSwitcher.wanted; content: WindowSwitcher.view }
         ScreenOverlay { name: "screen-editor"; active: ScreenEditor.opened; content: ScreenEditor.view }
 
         // The managers that are sections of the settings, in their order
