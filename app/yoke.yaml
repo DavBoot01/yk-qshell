@@ -94,7 +94,7 @@ units:
     kind: plugin
     plugin: com.yoke.processes
     exec: components/plugins/processes
-    args: ["--command-lines", "--top", "30"]
+    args: ["--command-lines", "--top", "30", "--idle-interval-ms", "10000"]
     digest: sha256:7a1c9c66abe4abb0b79cb964b284394d7b9f8df2f252d6af480838abd16f9b78
   services:
     kind: plugin
