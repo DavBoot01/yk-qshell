@@ -9,11 +9,12 @@ import qs.services
 // ScreenOverlay — a window over a whole monitor, for what a module draws over everything and is used in
 // place: the desktops' overview, the screenshot's editor.
 //
-//   ScreenOverlay { name: "overview"; screen: Overview.screen; content: Overview.view }
+//   ScreenOverlay { name: "overview"; screen: Overview.screen; active: Overview.wanted; content: Overview.view }
 //
-// `content` is made once, filling the window: it shows while the content's `shown` is true (its closing
-// fade included), and has the keyboard to itself while its `wantsKeyboard` is. On `screen`, else on the
-// focused monitor.
+// `content` is made when `active` turns true, filling the window, and let go once `active` is false and
+// the content no longer `shown`, its closing fade over: what is not on the screen holds no memory. It
+// shows while the content's `shown` is true, and has the keyboard to itself while its `wantsKeyboard` is.
+// On `screen`, else on the focused monitor.
 PanelWindow {
     id: win
 
@@ -23,9 +24,26 @@ PanelWindow {
 
     screen: PanelManager.focusedScreen()
 
+    // Whether the content is wanted: made as it turns true, let go once false and no longer shown.
+    property bool active: true
+
     property Item item: null
-    Component.onCompleted: win.item = win.content.createObject(holder)
+    function _settle(): void {
+        if (win.active && !win.item)
+            win.item = win.content.createObject(holder)
+        else if (!win.active && win.item && !win.item.shown) {
+            const gone = win.item
+            win.item = null
+            gone.destroy()
+        }
+    }
+    onActiveChanged: win._settle()
+    Component.onCompleted: win._settle()
     Component.onDestruction: if (win.item) win.item.destroy()
+    Connections {
+        target: win.item
+        function onShownChanged(): void { win._settle() }
+    }
 
     WlrLayershell.namespace: "myshell:" + win.name
     WlrLayershell.layer: WlrLayer.Overlay

@@ -65,8 +65,8 @@ ShellRoot {
         EveryScreen { name: "desktops"; fill: false; content: DesktopOverlay.view }
 
         // Over a whole monitor: the desktops' overview, the screenshot's editor
-        ScreenOverlay { name: "overview"; screen: Overview.screen; content: Overview.view }
-        ScreenOverlay { name: "screen-editor"; content: ScreenEditor.view }
+        ScreenOverlay { name: "overview"; screen: Overview.screen; active: Overview.wanted; content: Overview.view }
+        ScreenOverlay { name: "screen-editor"; active: ScreenEditor.opened; content: ScreenEditor.view }
 
         // The managers that are sections of the settings, in their order
         Settings {}

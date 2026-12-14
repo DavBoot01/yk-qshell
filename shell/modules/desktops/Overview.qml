@@ -43,18 +43,23 @@ Singleton {
 
     // ── API ───────────────────────────────────────────────────────────────────
     readonly property bool opened: root._open
+    // Whether its view is wanted (ScreenOverlay's `active`): from a moment before it opens, so the view
+    // is made closed and fades in, until it is closed.
+    readonly property bool wanted: root._wanted || root._open
 
     function open(): void {
         if (!VirtualDesktops.available)
             return
         root._screen = Screens.focused()
-        root._open = true
+        root._wanted = true
+        Qt.callLater(() => { if (root._wanted) root._open = true })
     }
     function close(): void {
         root._query = ""
         root._pick = 0
         root._dragging = null
         root._menu = null
+        root._wanted = false
         root._open = false
     }
     function toggle(): void { root._open ? root.close() : root.open() }
@@ -110,6 +115,7 @@ Singleton {
 
     // ── State ─────────────────────────────────────────────────────────────────
     property bool _open: false
+    property bool _wanted: false
     property var _screen: null
 
     Binding {

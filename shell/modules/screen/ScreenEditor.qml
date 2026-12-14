@@ -106,7 +106,13 @@ Singleton {
             // For the module's keep(): the text being written, and the drawing over the still, written.
             function commitText(): void { editor.commitText() }
             function save(path: string): bool { return canvas.save(path) }
-            Component.onCompleted: root._view = win
+            // Made as the editor opens (ScreenOverlay), the still already named: loaded here, as a later
+            // path is by onPathChanged.
+            Component.onCompleted: {
+                root._view = win
+                editor.load()
+            }
+            Component.onDestruction: if (root._view === win) root._view = null
 
             Rectangle {
                 anchors.fill: parent
@@ -133,14 +139,16 @@ Singleton {
 
                 Connections {
                     target: root
-                    function onPathChanged(): void {
-                        if (root.path !== "") {
-                            canvas.loadImage("file://" + root.path)
-                            editor.forceActiveFocus()
-                        }
-                    }
+                    function onPathChanged(): void { editor.load() }
                     function onShapesChanged(): void { canvas.requestPaint() }
                     function onDrawingChanged(): void { canvas.requestPaint() }
+                }
+
+                function load(): void {
+                    if (root.path !== "") {
+                        canvas.loadImage("file://" + root.path)
+                        editor.forceActiveFocus()
+                    }
                 }
 
                 function commitText(): void {
