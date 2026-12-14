@@ -266,10 +266,13 @@ Item {
                 spacing: Theme.glass.enabled ? 10 : 8
                 visible: Sensors.temperatures.length > 0
 
+                // By count, not by the list: the list is a new one at each reading, and a Repeater given it
+                // would make every gauge again, each canvas blank until painted (a flicker every second).
                 Repeater {
-                    model: Sensors.temperatures
+                    model: Sensors.temperatures.length
                     delegate: CircularGauge {
-                        required property var modelData
+                        required property int index
+                        readonly property var modelData: Sensors.temperatures[index] ?? ({})
                         width: (content.width - 4 * parent.spacing) / 5
                         readonly property real _limit: modelData.critical || modelData.high || 100
 
@@ -300,10 +303,12 @@ Item {
                 spacing: Theme.glass.enabled ? 10 : 8
                 visible: root._rings.length > 0
 
+                // By count, as the temperatures are: the gauges are kept, their readings change.
                 Repeater {
-                    model: root._rings
+                    model: root._rings.length
                     delegate: CircularGauge {
-                        required property var modelData
+                        required property int index
+                        readonly property var modelData: root._rings[index] ?? ({})
                         width: (content.width - 4 * parent.spacing) / 5
 
                         fraction: (modelData.value || 0) / 100
