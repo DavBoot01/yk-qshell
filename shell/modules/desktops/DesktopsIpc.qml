@@ -8,6 +8,8 @@ import qs.services
 // DesktopsIpc — the desktops from a key or a script:
 //   qs ipc call desktops identify     a card on every monitor with its slot and its desktop, for a few seconds
 //   qs ipc call desktops overview     the desktops as miniatures, with their windows
+//   qs ipc call desktops pick next    the same, as SUPER+TAB: the next desktop chosen ("prev" the previous one),
+//                                     each call the next; letting go of SUPER goes there
 //   qs ipc call desktops windows next the desktop's windows to choose one, as ALT+TAB: each call the next
 //                                     ("prev" the previous one), letting go of ALT or SUPER focuses it;
 //                                     "toggle" opens it to stay, chosen with the arrows and Enter
@@ -19,6 +21,14 @@ IpcHandler {
     target: "desktops"
     function identify(): void { DesktopOverlay.identify() }
     function overview(): void { Overview.toggle() }
+    function pick(which: string): void {
+        if (which === "" || which === "next")
+            Overview.next()
+        else if (which === "prev")
+            Overview.prev()
+        else
+            console.warn("[desktops] Unknown pick action:", which)
+    }
     function windows(which: string): void {
         if (which === "" || which === "next")
             WindowSwitcher.next()

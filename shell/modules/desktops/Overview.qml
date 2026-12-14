@@ -12,6 +12,8 @@ import qs.services
 // Overview — the desktops of hyprland-vdm as miniatures, in a panel in the middle of the focused monitor.
 //
 //   Overview.open() / close() / toggle()
+//   Overview.next() / prev()   — as SUPER+TAB: opens with the next desktop (the previous one) chosen, then each
+//                                call chooses the next (previous); letting go of SUPER goes to the chosen one
 //
 // One card per desktop. In each, the desktop's slots are where their monitors are in the layout, at scale,
 // and the windows on them where they are, each a live picture of the window (ScreencopyView, the toplevel
@@ -33,6 +35,8 @@ import qs.services
 //   Typing                      → search the windows by title and class: those that do not match fade, the
 //                                 one picked is ringed; Tab / ↓ / → the next, Shift+Tab / ↑ / ← the one
 //                                 before, Enter focuses it and closes; Backspace takes a letter back
+//   Tab / → / ↓, Shift+Tab / ← / ↑, with nothing typed → choose the next desktop, the one before;
+//                                 Enter goes to the chosen desktop and closes
 //   Esc, or a click outside     → close (a menu first, then the search)
 //
 // The windows record flows only while the panel is open (DesktopWindows.wanted). A window, on a slot or in a
@@ -54,7 +58,12 @@ Singleton {
         root._wanted = true
         Qt.callLater(() => { if (root._wanted) root._open = true })
     }
+    function next(): void { root._step(1) }
+    function prev(): void { root._step(-1) }
     function close(): void {
+        root._hold = false
+        root._desk = -1
+        root._startDesk = 0
         root._query = ""
         root._pick = 0
         root._dragging = null
@@ -63,6 +72,56 @@ Singleton {
         root._open = false
     }
     function toggle(): void { root._open ? root.close() : root.open() }
+    // Goes to the chosen desktop, and closes.
+    function chooseDesktop(): void {
+        const d = root._desks[root._desk]
+        root.close()
+        if (d && !d.active)
+            VirtualDesktops.switchTo(d.index)
+    }
+
+    // ── The desktop chosen ────────────────────────────────────────────────────
+    // An index in DesktopWindows.desktops; -1: none (opened by open(), until Tab).
+    property int _desk: -1
+    // Opened by next()/prev(): letting go of SUPER chooses.
+    property bool _hold: false
+    // Where the choice starts once the desktops are known: 1 the one after the active, -1 the one before.
+    property int _startDesk: 0
+    readonly property var _desks: DesktopWindows.desktops
+    function _activeDesk(): int {
+        return Math.max(0, root._desks.findIndex(d => d.active))
+    }
+    function _step(by: int): void {
+        if (root._open || root._wanted) {
+            root._moveDesk(by)
+            return
+        }
+        root.open()
+        if (!root._wanted)
+            return
+        root._hold = true
+        root._startDesk = by
+        root._settleDesk()
+    }
+    function _moveDesk(by: int): void {
+        const n = root._desks.length
+        if (n === 0)
+            return
+        const from = root._desk >= 0 ? root._desk : root._activeDesk()
+        root._desk = ((from + by) % n + n) % n
+    }
+    function _settleDesk(): void {
+        if (root._startDesk === 0 || root._desks.length === 0)
+            return
+        root._desk = -1
+        root._moveDesk(root._startDesk)
+        root._startDesk = 0
+    }
+    on_DesksChanged: {
+        root._settleDesk()
+        if (root._desk >= root._desks.length)
+            root._desk = root._desks.length - 1
+    }
 
     // ── Search ────────────────────────────────────────────────────────────────
     property string _query: ""
@@ -94,6 +153,20 @@ Singleton {
 
     function _key(event: var): bool {
         const k = event.key
+        if (root._query === "") {
+            if (k === Qt.Key_Tab || k === Qt.Key_Right || k === Qt.Key_Down) {
+                root._moveDesk(1)
+                return true
+            }
+            if (k === Qt.Key_Backtab || k === Qt.Key_Left || k === Qt.Key_Up) {
+                root._moveDesk(-1)
+                return true
+            }
+            if ((k === Qt.Key_Return || k === Qt.Key_Enter) && root._desk >= 0) {
+                root.chooseDesktop()
+                return true
+            }
+        }
         if (k === Qt.Key_Backspace) {
             if (_query === "")
                 return false
@@ -190,6 +263,19 @@ Singleton {
                         root.close()
                 }
                 Keys.onPressed: event => { if (root._key(event)) event.accepted = true }
+                // Opened as SUPER+TAB: SUPER let go is the choice; once something is typed, it stays open.
+                Keys.onReleased: event => {
+                    if (!root._hold)
+                        return
+                    const k = event.key
+                    if (k === Qt.Key_Meta || k === Qt.Key_Super_L || k === Qt.Key_Super_R) {
+                        event.accepted = true
+                        if (root._query === "")
+                            root.chooseDesktop()
+                        else
+                            root._hold = false
+                    }
+                }
             }
 
             // ── The panel ─────────────────────────────────────────────────────────
@@ -267,7 +353,9 @@ Singleton {
                                 id: card
 
                                 required property var modelData
+                                required property int index
                                 readonly property var desktop: modelData
+                                readonly property bool chosen: root._desk === card.index
 
                                 // The box of the desktop's slots in the layout, and the scale that fits it.
                                 readonly property var box: {
@@ -286,9 +374,10 @@ Singleton {
                                 height: header.height + miniature.height + 24
                                     + (pads.visible ? pads.height + 8 : 0)
                                 radius: Theme.rounding.card
-                                color: cardMouse.containsMouse ? Theme.widget.hoverBackground : Theme.widget.subtleBackground
-                                border.width: card.desktop.active ? 2 : 1
-                                border.color: card.desktop.active ? Theme.colors.primary : Theme.colors.outline
+                                color: card.chosen ? Theme.widget.activeBackground
+                                     : cardMouse.containsMouse ? Theme.widget.hoverBackground : Theme.widget.subtleBackground
+                                border.width: card.chosen ? 3 : card.desktop.active ? 2 : 1
+                                border.color: card.chosen || card.desktop.active ? Theme.colors.primary : Theme.colors.outline
 
                                 MouseArea {
                                     id: cardMouse
