@@ -166,7 +166,8 @@ PanelWindow {
     WlrLayershell.keyboardFocus: win._opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     color:         "transparent"
-    exclusiveZone: 0
+    // -1: from the screen's edge, whatever the bar reserves, as the anchor's place is counted.
+    exclusiveZone: -1
     exclusionMode: ExclusionMode.Ignore
     visible:       win._opened || win._p > 0
 
