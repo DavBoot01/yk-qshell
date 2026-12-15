@@ -15,8 +15,6 @@ import qs.modules.audio
 //                and on, asleep and awake (DisplayService, from the Plugin display)
 //   Night light  on and off, its warmth, and when: by hand, between two times, or from sunset to sunrise at
 //                the weather's place (DisplayService)
-//   Idle         after how long the screen dims, the session locks, the screens sleep and the computer
-//                suspends (IdleService)
 //   Keyboard     the layouts given, the one in use, and others added from those XKB knows
 //                (KeyboardService, from the Plugin keyboard)
 //
@@ -36,7 +34,6 @@ FocusScope {
     readonly property var _views: [
         { "id": "monitors", "icon": "󰍹", "label": "Monitors", "count": DisplayService.monitors.filter(m => !m.disabled).length },
         { "id": "night", "icon": DisplayService.nightOn ? "󰖔" : "󰖙", "label": "Night light" },
-        { "id": "idle", "icon": "󰒲", "label": "Idle" },
         { "id": "keyboard", "icon": "󰌌", "label": "Keyboard", "count": KeyboardService.layouts.length }
     ]
 
@@ -212,69 +209,6 @@ FocusScope {
                         : Translation.tr("From sunset to sunrise at") + " " + WeatherService.place.name
                           + (night.sch.latitude !== undefined && night.sch.latitude !== WeatherService.place.latitude
                              ? " · " + Translation.tr("the schedule keeps an older place: choose it again") : "")
-                }
-            }
-
-            // ── Idle ──────────────────────────────────────────────────────────
-            Column {
-                id: idleCol
-                visible: DisplayMenu.view === "idle"
-                width: list.width
-                spacing: 14
-
-                readonly property var never: ({ "id": 0, "label": "Never" })
-                function minutes(list: var): var {
-                    return [never].concat(list.map(m => ({ "id": Math.round(m * 60), "label": m < 1 ? Math.round(m * 60) + " s" : m + " min" })))
-                }
-
-                Row {
-                    spacing: 12
-                    PillButton {
-                        glyph: IdleService.enabled ? "󰒲" : "󰒳"
-                        text: IdleService.enabled ? "On" : "Off"
-                        on: IdleService.enabled
-                        onClicked: IdleService.set("enabled", !IdleService.enabled)
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: SessionService.keepAwake ? Translation.tr("The computer is kept awake: nothing happens until that is let go")
-                            : IdleService.idle ? Translation.tr("Idle now") : Translation.tr("Applications that play a video or hold a call keep the screen on")
-                        color: Theme.widget.textColorDim
-                        font.family: Theme.widget.fontFamily
-                        font.pixelSize: Theme.widget.fontSizeSmall
-                    }
-                }
-                Setting {
-                    label: Translation.tr("Dim the screen after")
-                    Segments { options: idleCol.minutes([1, 2.5, 5, 10]); current: IdleService.dim; onChosen: id => IdleService.set("dim", id) }
-                }
-                Setting {
-                    label: Translation.tr("Lock after")
-                    Segments { options: idleCol.minutes([2, 5, 10, 15, 30]); current: IdleService.lock; onChosen: id => IdleService.set("lock", id) }
-                }
-                Setting {
-                    label: Translation.tr("Screens off after")
-                    Segments { options: idleCol.minutes([3, 5.5, 10, 15, 30]); current: IdleService.screenOff; onChosen: id => IdleService.set("screenOff", id) }
-                }
-                Setting {
-                    label: Translation.tr("Locked, screens off after")
-                    Segments { options: idleCol.minutes([0.25, 0.5, 1, 2]); current: IdleService.lockedScreenOff; onChosen: id => IdleService.set("lockedScreenOff", id) }
-                }
-                Setting {
-                    label: Translation.tr("Suspend after")
-                    Segments { options: idleCol.minutes([10, 15, 30, 60]); current: IdleService.suspend; onChosen: id => IdleService.set("suspend", id) }
-                }
-                Setting {
-                    label: Translation.tr("Suspend on mains too")
-                    PillButton {
-                        glyph: IdleService.suspendOnMains ? "󰚥" : "󰂃"
-                        text: IdleService.suspendOnMains ? "Yes" : "On battery only"
-                        on: IdleService.suspendOnMains
-                        onClicked: IdleService.set("suspendOnMains", !IdleService.suspendOnMains)
-                    }
-                }
-                Line {
-                    text: Translation.tr("The session locks before the computer sleeps, however it is put to sleep.")
                 }
             }
 

@@ -4,3 +4,8 @@ PowerPanel        1.0 PowerPanel.qml
 HistoryChart     1.0 HistoryChart.qml
 BatteryGadget 1.0 BatteryGadget.qml
 PowerIpc 1.0 PowerIpc.qml
+singleton PowerMenu 1.0 PowerMenu.qml
+PowerSettingsPanel 1.0 PowerSettingsPanel.qml
+PowerCard 1.0 PowerCard.qml
+PowerRow 1.0 PowerRow.qml
+PowerNote 1.0 PowerNote.qml

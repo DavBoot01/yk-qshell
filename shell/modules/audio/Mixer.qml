@@ -21,16 +21,12 @@ CenterMenu {
     }
 
     contentId: "mixer"
-
     section: "sound"
-
     sectionTitle: "Sound"
-
     sectionGlyph: "󰕾"
-
     sectionGroup: "devices"
-
     sectionAbout: "What plays and what records, and through which devices."
+
     content: Component { MixerPanel {} }
 
     // The view shown: "playback" | "recording" | "outputs" | "inputs" | "cards"; kept between openings.

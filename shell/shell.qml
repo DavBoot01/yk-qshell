@@ -65,9 +65,10 @@ ShellRoot {
         EveryScreen { name: "desktops"; fill: false; content: DesktopOverlay.view }
 
         // Over a whole monitor: the desktops' overview, the screenshot's editor
-        ScreenOverlay { name: "overview"; screen: Overview.screen; active: Overview.wanted; content: Overview.view }
-        ScreenOverlay { name: "window-switcher"; screen: WindowSwitcher.screen; active: WindowSwitcher.wanted; content: WindowSwitcher.view }
+        ScreenOverlay { name: "overview"; fullScreen: true; screen: Overview.screen; active: Overview.wanted; content: Overview.view }
+        ScreenOverlay { name: "window-switcher"; fullScreen: true; screen: WindowSwitcher.screen; active: WindowSwitcher.wanted; content: WindowSwitcher.view }
         ScreenOverlay { name: "screen-editor"; active: ScreenEditor.opened; content: ScreenEditor.view }
+        ScreenOverlay { name: "lock-preview"; fullScreen: true; screen: LockPreview.screen; active: LockPreview.wanted; content: LockPreview.view }
 
         // The managers that are sections of the settings, in their order
         Settings {}

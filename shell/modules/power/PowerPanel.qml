@@ -21,7 +21,7 @@ import qs.widgets
 //   Screen      the night light and idleness on and off, and the display manager (DisplayService,
 //               IdleService)
 //   Session     keep the host awake; lock, suspend, and the session menu (SessionService, from the Plugin
-//               session)
+//               session); the power's settings (PowerMenu)
 //
 // `preferredHeight` is the whole list: the panel fits it.
 //
@@ -432,6 +432,11 @@ Item {
                     glyph: "󰐥"
                     text: "More…"
                     onClicked: SessionMenu.open(SessionMenu.focusedScreen())
+                }
+                PillButton {
+                    glyph: "󰒓"
+                    text: "Power settings…"
+                    onClicked: PowerMenu.open(PowerMenu.focusedScreen())
                 }
             }
         }

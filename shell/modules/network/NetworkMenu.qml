@@ -21,16 +21,12 @@ CenterMenu {
     }
 
     contentId: "network"
-
     section: "network"
-
     sectionTitle: "Network"
-
     sectionGlyph: "󰛳"
-
     sectionGroup: "connections"
-
     sectionAbout: "The links of this host, the Wi-Fi around it, the saved profiles and the hotspot."
+
     content: Component { NetworkPanel {} }
 
     // A secured network to join, asked from the Wi-Fi page: the Wi-Fi view opens on its passphrase.

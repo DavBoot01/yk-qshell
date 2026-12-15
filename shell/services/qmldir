@@ -31,6 +31,7 @@ singleton CameraService 1.0 CameraService.qml
 singleton MediaService 1.0 MediaService.qml
 singleton ScreenService 1.0 ScreenService.qml
 singleton LockService  1.0 LockService.qml
+singleton LockSettings 1.0 LockSettings.qml
 singleton IdleService  1.0 IdleService.qml
 singleton DisplayService 1.0 DisplayService.qml
 singleton KeyboardService 1.0 KeyboardService.qml
@@ -39,3 +40,4 @@ singleton WeatherService 1.0 WeatherService.qml
 singleton PrintersService 1.0 PrintersService.qml
 singleton BarConfig 1.0 BarConfig.qml
 singleton Screens 1.0 Screens.qml
+singleton Appearance 1.0 Appearance.qml

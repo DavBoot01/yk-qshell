@@ -15,19 +15,23 @@ import qs.modules.updates
 import qs.modules.health
 import qs.modules.oci
 import qs.modules.barconfig
+import qs.modules.appearance
+import qs.modules.lock
+import qs.modules.power
 
 // Settings — which managers are sections of the settings (SettingsPanel, in CenterOverlay), in the order
 // they are listed: each names its own section, title, glyph and group (CenterMenu). One in shell.qml.
 //
 //   qs ipc call settings open <section>   the settings on a section ("" the last shown): network,
-//                                         bluetooth, display, sound, printers, updates, health, containers, bar
+//                                         bluetooth, display, sound, printers, power, updates, health,
+//                                         containers, appearance, lock, bar
 //   qs ipc call settings sections         the sections, one a line
 Scope {
     Component.onCompleted: PanelManager.registerSections([
         NetworkMenu, BluetoothManager,
         DisplayMenu, Mixer, PrintersMenu,
-        UpdatesMenu, HealthMenu, ContainersMenu,
-        BarSettings
+        PowerMenu, UpdatesMenu, HealthMenu, ContainersMenu,
+        AppearanceMenu, LockMenu, BarSettings
     ], panel)
 
     property Component panel: Component {
