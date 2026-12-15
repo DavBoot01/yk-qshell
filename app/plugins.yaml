@@ -20,12 +20,12 @@ plugins:
   - id: com.yoke.network
     unit: network
     source: https://github.com/yoke-project/yoke-plugin-network
-    tag: v0.7.0
-    commit: cbf8c981dbc8347e28a215da4b865a48d01f15f6
+    tag: v0.7.1
+    commit: 6a8fe684ccf7a761fd17c73b194e8d642fad707a
     clean: true
     arch: x86_64
-    digest: sha256:ac26dcaf78790ec46c8e4208cc4ee59dc7c43f3d11d5d8b2dd6e122dc2f59cb7
-    taken: 2026-12-12T09:09:01Z
+    digest: sha256:8d323313176dd04cc98d84c35d7e71f2dfc59177f79e5dcebb1aef511366db89
+    taken: 2026-12-15T11:06:24Z
   - id: com.yoke.bluetooth
     unit: bluetooth
     source: https://github.com/yoke-project/yoke-plugin-bluetooth
