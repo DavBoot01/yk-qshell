@@ -17,8 +17,10 @@ import qs.containers
 // lowest priority first — and among equals the one nearest the middle of the screen —, to a "…" chip on the
 // zone's inner side, which opens them in a bubble (BarOverflow). A gadget of priority 100 never gives way.
 // The "…" carries a dot where a gadget behind it has something to say (`alert()`: 1, 2 the louder).
-// Widths are those the gadgets ask for, laid out or not, so giving way does not change what is measured;
-// coming back wants a little more room than going, so a width that moves does not make the zone flicker.
+// A gadget's width is measured only while it is in the bar: hidden, its Row lays out nothing and asks for
+// next to no room, and taken at its word it would come back, not fit, and give way again, on and on. Out of
+// the bar it keeps the width it had last. Coming back wants a little more room than going, so a width that
+// moves does not make the zone flicker.
 //
 // ── Groups ────────────────────────────────────────────────────────────────────
 // As glass has it (Theme.glass), the gadgets of one `group` (BarConfig) shown next to one another are drawn
@@ -51,13 +53,14 @@ Row {
     // What each delegate says of itself, by id: shown (it has something to show, or `always`), its width.
     property var _shown: ({})
     property var _widths: ({})
+    // A width below 0: not measured (the gadget is not in the bar), the last one holds.
     function _report(id: string, shown: bool, width: real): void {
         if (_shown[id] !== shown) {
             const s = Object.assign({}, _shown)
             s[id] = shown
             _shown = s
         }
-        if (Math.abs((_widths[id] ?? -1) - width) >= 1) {
+        if (width >= 0 && Math.abs((_widths[id] ?? -1) - width) >= 1) {
             const w = Object.assign({}, _widths)
             w[id] = width
             _widths = w
@@ -243,8 +246,9 @@ Row {
                 when: gadget.item !== null && gadget.item.groupPage !== undefined
             }
 
-            function _say(): void { root._report(slot.entry.id, slot.shown, gadget.implicitWidth) }
+            function _say(): void { root._report(slot.entry.id, slot.shown, slot.visible ? gadget.implicitWidth : -1) }
             onShownChanged: _say()
+            onVisibleChanged: _say()
             Connections {
                 target: gadget
                 function onImplicitWidthChanged(): void { slot._say() }

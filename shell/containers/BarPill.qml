@@ -82,7 +82,13 @@ Item {
         onTriggered: root._held = root._natural
     }
 
-    width: Theme.bar.pill.holdWidth ? Math.max(root._held, root._natural) : root._natural
+    // Held within its room only: past it, it would lie over the next pill.
+    width: {
+        if (!Theme.bar.pill.holdWidth)
+            return root._natural
+        const held = root.maxWidth < 0 ? root._held : Math.min(root._held, root.maxWidth)
+        return Math.max(held, root._natural)
+    }
 
     Behavior on width {
         NumberAnimation {
