@@ -15,6 +15,8 @@ import qs.services
 // The window is as large as the content (its implicit size), shown while the content's `shown` is true,
 // and takes the keyboard on demand while its `wantsKeyboard` is (a reply typed in a notification). Below the
 // bar at the top, `margin` from the other edges.
+//
+// Drawn `_ui` times its size (Appearance.panelScale, its monitor's), the room to the edges with it.
 PanelWindow {
     id: win
 
@@ -29,6 +31,7 @@ PanelWindow {
     default property Item content
 
     screen: PanelManager.focusedScreen()
+    readonly property real _ui: Appearance.panelScale(win.screen)
 
     WlrLayershell.namespace: "myshell:" + win.name
     WlrLayershell.layer: WlrLayer.Overlay
@@ -44,18 +47,21 @@ PanelWindow {
         right:  win.horizontal === "right"
     }
     margins {
-        top:    win.vertical === "top" ? Theme.sizes.barHeight + win.margin : 0
-        bottom: win.vertical === "bottom" ? win.margin : 0
-        left:   win.horizontal === "left" ? win.margin : 0
-        right:  win.horizontal === "right" ? win.margin : 0
+        top:    win.vertical === "top" ? Math.round((Theme.sizes.barHeight + win.margin) * win._ui) : 0
+        bottom: win.vertical === "bottom" ? Math.round(win.margin * win._ui) : 0
+        left:   win.horizontal === "left" ? Math.round(win.margin * win._ui) : 0
+        right:  win.horizontal === "right" ? Math.round(win.margin * win._ui) : 0
     }
-    implicitWidth:  Math.max(1, win.content?.implicitWidth ?? 0)
-    implicitHeight: Math.max(1, win.content?.implicitHeight ?? 0)
+    implicitWidth:  Math.max(1, Math.ceil((win.content?.implicitWidth ?? 0) * win._ui))
+    implicitHeight: Math.max(1, Math.ceil((win.content?.implicitHeight ?? 0) * win._ui))
     visible: win.content?.shown ?? false
 
     Item {
         id: holder
-        anchors.fill: parent
+        width:  parent.width / win._ui
+        height: parent.height / win._ui
+        scale:  win._ui
+        transformOrigin: Item.TopLeft
     }
     onContentChanged: {
         if (!win.content)

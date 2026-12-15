@@ -254,7 +254,7 @@ Binding { target: AudioService; property: "mixerShown"; value: true; when: root.
 | `Translation` | — | The dictionaries, `tr()` (§13) |
 | `DateTime` | — | The time and the date, as properties |
 | `BarConfig` | — | The bar's layout, in `bar.json` (§8) |
-| `Appearance` | — | How the shell lays out what it shows (the workspaces per row), in `appearance.json` |
+| `Appearance` | — | How the shell lays out what it shows (the workspaces per row, the shell's scale on each monitor), in `appearance.json` |
 | `AppLauncher` | — | The applications (`DesktopEntries`), favourites and use, in `launcher.json` |
 | `TrayService` | — | Quickshell's `SystemTray` |
 | `LockService` | `session` | The lock the shell draws; the password, checked by PAM |
@@ -573,7 +573,7 @@ three and the theme's.
 
 | Target | Functions | Where |
 | --- | --- | --- |
-| `bar` | `toggle` `open` `close` `settings` `more <zone>` `mode <id> <mode>` `layout` | `Bar.qml` |
+| `bar` | `toggle` `open` `close` `settings` `more <zone>` `mode <id> <mode>` `layout` `scale <monitor> <by>` | `Bar.qml` |
 | `launcher` | `toggle` `open` `all` `query <text>` `close` | `Bar.qml` |
 | `panels` | `toggle <page>` `close` | `Bar.qml` |
 | `settings` | `open <section>` (`""` the last shown; again, it closes) `sections` | `Settings.qml` |
@@ -675,7 +675,7 @@ key. `translations/<locale>.json` holds each language (`it_IT.json`); `languageC
 | File | Kept by | What |
 | --- | --- | --- |
 | `~/.config/yk-qshell/bar.json` | `BarConfig` | The bar's layout |
-| `~/.config/yk-qshell/appearance.json` | `Appearance` | The choices of the section Appearance: `desktopsPerRow` |
+| `~/.config/yk-qshell/appearance.json` | `Appearance` | The choices of the section Appearance: `desktopsPerRow`, `scale` (by monitor, as Hyprland describes it: maker, model, serial number) |
 | `~/.config/yk-qshell/theme.json` | `Theme` | The theme chosen |
 | `~/.config/yk-qshell/themes/*.json` | the person | Their themes |
 | `~/.config/yk-qshell/calendars`, `credentials.json`, `clients.json` | the person, read by `run.sh` | Calendar sources and accounts |

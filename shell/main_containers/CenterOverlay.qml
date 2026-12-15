@@ -21,8 +21,6 @@ OverlayPanel {
     panelId: "center-overlay"
     placement: "center"
 
-    readonly property real _screenWidth:  overlay.screen ? overlay.screen.width  : 1280
-    readonly property real _screenHeight: overlay.screen ? overlay.screen.height : 800
 
     // A content that states `preferredWidth` and `preferredHeight` (the
     // favourites) gets a panel of that size, within the screen; any other
@@ -32,13 +30,13 @@ OverlayPanel {
         && overlay._wants.preferredWidth > 0 && overlay._wants.preferredHeight > 0
 
     panelWidth: overlay._sized
-        ? Math.round(Math.min(overlay._wants.preferredWidth + Theme.launcher.padding * 2, overlay._screenWidth - 40))
+        ? Math.round(Math.min(overlay._wants.preferredWidth + Theme.launcher.padding * 2, overlay.roomWidth - 40))
         : Math.round(Math.max(Theme.launcher.minWidth,
-            Math.min(Theme.launcher.maxWidth, overlay._screenWidth * Theme.launcher.widthFraction)))
+            Math.min(Theme.launcher.maxWidth, overlay.roomWidth * Theme.launcher.widthFraction)))
     panelHeight: overlay._sized
-        ? Math.round(Math.min(overlay._wants.preferredHeight + Theme.launcher.padding * 2, overlay._screenHeight - 40))
+        ? Math.round(Math.min(overlay._wants.preferredHeight + Theme.launcher.padding * 2, overlay.roomHeight - 40))
         : Math.round(Math.max(Theme.launcher.minHeight,
-            Math.min(Theme.launcher.maxHeight, overlay._screenHeight * Theme.launcher.heightFraction)))
+            Math.min(Theme.launcher.maxHeight, overlay.roomHeight * Theme.launcher.heightFraction)))
     scaleFrom: Theme.launcher.scaleFrom
 
     panelColor:        Theme.launcher.background

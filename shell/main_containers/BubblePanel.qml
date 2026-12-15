@@ -30,6 +30,10 @@ import qs.widgets
 //   takes the whole screen's input and the keyboard (Exclusive), so a text
 //   field in it gets the keys at once; while it closes, only the bubble's.
 //
+// ── Scale ─────────────────────────────────────────────────────────────────────
+//   Drawn `_ui` times its size (Appearance.panelScale, its monitor's): laid out in a scene of the screen's
+//   size divided by it, enlarged whole. The anchor's place is kept in the scene's pixels.
+//
 // ── Glass ─────────────────────────────────────────────────────────────────────
 //   With Theme.glass.enabled the body is a GlassPanel in place of the shape,
 //   with no tip (the theme gives it no height).
@@ -114,7 +118,9 @@ PanelWindow {
     property Item _anchor: null
     property real _p: 0                 // 0 hidden … 1 shown
 
-    // The anchor, on its screen: its centre's x, its top and bottom.
+    readonly property real _ui: Appearance.panelScale(win.screen)
+
+    // The anchor, on its screen, in the scene's pixels: its centre's x, its top and bottom.
     property real _ax: 0
     property real _aTop: 0
     property real _aBottom: 0
@@ -145,10 +151,11 @@ PanelWindow {
             win.screen = scr
         const r = a.QsWindow.itemRect(a)
         const o = win._origin(w, scr)
-        win._ax      = o.x + r.x + r.width / 2
-        win._aTop    = o.y + r.y
-        win._aBottom = o.y + r.y + r.height
-        win._below   = !scr || (win._aTop + win._aBottom) / 2 < scr.height / 2
+        const ui = Appearance.panelScale(scr)
+        win._ax      = (o.x + r.x + r.width / 2) / ui
+        win._aTop    = (o.y + r.y) / ui
+        win._aBottom = (o.y + r.y + r.height) / ui
+        win._below   = !scr || (win._aTop + win._aBottom) / 2 < scr.height / ui / 2
     }
 
     // ── Window ────────────────────────────────────────────────────────────────
@@ -187,7 +194,7 @@ PanelWindow {
     readonly property real _radius: Math.min(Theme.bubble.radius, win._bodyH / 2, win.bodyWidth / 2)
     readonly property real _bodyX: {
         const m = Theme.bubble.screenMargin
-        return Math.max(m, Math.min(win.width - win.bodyWidth - m, win._ax - win.bodyWidth / 2))
+        return Math.max(m, Math.min(win.width / win._ui - win.bodyWidth - m, win._ax - win.bodyWidth / 2))
     }
     // The tip's x, in the bubble.
     readonly property real _tipX: {
@@ -234,74 +241,82 @@ PanelWindow {
         }
 
         Item {
-            id: bubble
-
-            x: win._bodyX
-            y: win._below ? win._aBottom + Theme.bubble.gap
-                          : win._aTop - Theme.bubble.gap - height
-            width:  win.bodyWidth
-            height: win._tipH + win._bodyH
-
-            opacity: win._p
-            transform: [
-                Scale {
-                    origin.x: win._tipX
-                    origin.y: win._below ? 0 : bubble.height
-                    xScale: Theme.bubble.fromScale + (1 - Theme.bubble.fromScale) * win._p
-                    yScale: Theme.bubble.fromScale + (1 - Theme.bubble.fromScale) * win._p
-                },
-                Translate {
-                    y: (win._below ? -1 : 1) * Theme.bubble.rise * (1 - win._p)
-                }
-            ]
-
-            // Presses on the bubble stay in it.
-            MouseArea {
-                anchors.fill: parent
-                acceptedButtons: Qt.AllButtons
-            }
-
-            GlassPanel {
-                visible: Theme.glass.enabled
-                y:       win._below ? win._tipH : 0
-                width:   parent.width
-                height:  win._bodyH
-                radius:  win._radius
-            }
-            Shape {
-                anchors.fill: parent
-                visible: !Theme.glass.enabled
-                preferredRendererType: Shape.CurveRenderer
-
-                ShapePath {
-                    strokeColor: Theme.surface.rimColor
-                    strokeWidth: Theme.surface.rimColor.a > 0 ? Theme.surface.rimWidth : 0
-                    joinStyle:   ShapePath.RoundJoin
-
-                    // Relief (Theme.surface): a sheen from the body's top.
-                    fillGradient: LinearGradient {
-                        x1: 0; y1: win._below ? win._tipH : 0
-                        x2: 0; y2: (win._below ? win._tipH : 0) + win._bodyH
-                        GradientStop {
-                            position: 0
-                            color: {
-                                const c = Theme.bubble.background, k = Theme.surface.sheen
-                                return Qt.rgba(c.r + (1 - c.r) * k, c.g + (1 - c.g) * k, c.b + (1 - c.b) * k, c.a)
-                            }
-                        }
-                        GradientStop { position: 1; color: Theme.bubble.background }
-                    }
-
-                    PathSvg { path: win._path }
-                }
-            }
+            id: scene
+            width:  win.width / win._ui
+            height: win.height / win._ui
+            scale:  win._ui
+            transformOrigin: Item.TopLeft
 
             Item {
-                id: contentArea
-                x: win._pad
-                y: (win._below ? win._tipH : 0) + win._pad
-                width: win.bodyWidth - 2 * win._pad
-                height: childrenRect.height
+                id: bubble
+
+                x: win._bodyX
+                y: win._below ? win._aBottom + Theme.bubble.gap
+                              : win._aTop - Theme.bubble.gap - height
+                width:  win.bodyWidth
+                height: win._tipH + win._bodyH
+
+                opacity: win._p
+                transform: [
+                    Scale {
+                        origin.x: win._tipX
+                        origin.y: win._below ? 0 : bubble.height
+                        xScale: Theme.bubble.fromScale + (1 - Theme.bubble.fromScale) * win._p
+                        yScale: Theme.bubble.fromScale + (1 - Theme.bubble.fromScale) * win._p
+                    },
+                    Translate {
+                        y: (win._below ? -1 : 1) * Theme.bubble.rise * (1 - win._p)
+                    }
+                ]
+
+                // Presses on the bubble stay in it.
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.AllButtons
+                }
+
+                GlassPanel {
+                    visible: Theme.glass.enabled
+                    y:       win._below ? win._tipH : 0
+                    width:   parent.width
+                    height:  win._bodyH
+                    radius:  win._radius
+                }
+                Shape {
+                    anchors.fill: parent
+                    visible: !Theme.glass.enabled
+                    preferredRendererType: Shape.CurveRenderer
+
+                    ShapePath {
+                        strokeColor: Theme.surface.rimColor
+                        strokeWidth: Theme.surface.rimColor.a > 0 ? Theme.surface.rimWidth : 0
+                        joinStyle:   ShapePath.RoundJoin
+
+                        // Relief (Theme.surface): a sheen from the body's top.
+                        fillGradient: LinearGradient {
+                            x1: 0; y1: win._below ? win._tipH : 0
+                            x2: 0; y2: (win._below ? win._tipH : 0) + win._bodyH
+                            GradientStop {
+                                position: 0
+                                color: {
+                                    const c = Theme.bubble.background, k = Theme.surface.sheen
+                                    return Qt.rgba(c.r + (1 - c.r) * k, c.g + (1 - c.g) * k, c.b + (1 - c.b) * k, c.a)
+                                }
+                            }
+                            GradientStop { position: 1; color: Theme.bubble.background }
+                        }
+
+                        PathSvg { path: win._path }
+                    }
+                }
+
+                Item {
+                    id: contentArea
+                    x: win._pad
+                    y: (win._below ? win._tipH : 0) + win._pad
+                    width: win.bodyWidth - 2 * win._pad
+                    height: childrenRect.height
+                }
             }
         }
     }
