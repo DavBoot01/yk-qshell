@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Io
 
 import qs
@@ -69,6 +70,18 @@ BarContainer {
         // Its settings; the gadgets behind a zone's "…"; a gadget's way; the layout as BarConfig holds it.
         function settings(): void { BarSettings.toggle(Screens.focused()) }
         function more(zone: string): string { return BarOverflow.openOn(Screens.focused()?.name ?? "", zone) }
+        // How many times its size the shell is drawn on a monitor: "1.5"; "" only says it.
+        function scale(monitor: string, by: string): string {
+            const s = Quickshell.screens.find(x => x.name === monitor)
+            if (!s)
+                return "no such monitor; there are: " + Quickshell.screens.map(x => x.name).join(", ")
+            if (by !== "") {
+                if (!(Number(by) > 0))
+                    return "not a scale: " + by
+                Appearance.setScale(s, Number(by))
+            }
+            return monitor + ": " + Appearance.scale(s)
+        }
         function mode(id: string, mode: string): void { BarConfig.setMode(id, mode) }
         function layout(): string {
             return BarConfig.zones.map(z => z + ": " + BarConfig.layout[z]

@@ -36,6 +36,11 @@ import qs.widgets
 // floating below the edge; the space reserved ends `Theme.bar.pill.verticalMargin` below the islands, as it
 // starts above them.
 //
+// ── Scale ─────────────────────────────────────────────────────────────────────
+// Each monitor's bar is drawn `Appearance.scale` times its size: the strip is laid out at its own size, in
+// the screen's width divided by the scale, and enlarged whole. The window and the space it reserves are in
+// the screen's pixels.
+//
 // ── Blur ──────────────────────────────────────────────────────────────────────
 // The compositor's, by a layer rule on the namespace (README, Blur).
 Scope {
@@ -100,14 +105,15 @@ Scope {
             // ── Sizing ────────────────────────────────────────────────────────
 
             // Reserved screen edge height (strut) when the bar is shown.
-            readonly property real _reservedHeight: Theme.sizes.barHeight
+            readonly property real _scale: Appearance.scale(barWindow.modelData)
+            readonly property real _reservedHeight: Math.round(Theme.sizes.barHeight * barWindow._scale)
 
             implicitHeight: barWindow._reservedHeight
 
             // Exclusive zone: reserve screen space only while strip is visible; with glass, down to the
             // islands' bottom and as much again as above them.
             exclusiveZone: !barWindow._mustShow ? 0
-                : Theme.glass.enabled ? barWindow._reservedHeight - Theme.bar.pill.verticalMargin
+                : Theme.glass.enabled ? barWindow._reservedHeight - Math.round(Theme.bar.pill.verticalMargin * barWindow._scale)
                 : barWindow._reservedHeight
 
             // ── Input mask ────────────────────────────────────────────────────
@@ -123,7 +129,7 @@ Scope {
                 // Bottom edge tracks the bottom of barStrip in window coordinates.
                 // Math.max ensures the hover zone is never smaller than hoverRegionHeight.
                 height: Math.max(
-                    barStrip.y + barStrip.height,
+                    barStrip.y + barStrip.height * barStrip.scale,
                     Theme.bar.autoHide.hoverRegionHeight
                 )
             }
@@ -168,11 +174,13 @@ Scope {
             Item {
                 id: barStrip
 
-                width: parent.width
+                width: parent.width / barWindow._scale
                 height: Theme.sizes.barHeight
+                scale: barWindow._scale
+                transformOrigin: Item.TopLeft
 
                 // Shown at the edge; hidden, slid off it.
-                y: barWindow._mustShow ? 0 : -barStrip.height
+                y: barWindow._mustShow ? 0 : -barStrip.height * barStrip.scale
 
                 Behavior on y {
                     NumberAnimation {

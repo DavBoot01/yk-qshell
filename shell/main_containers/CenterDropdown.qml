@@ -38,11 +38,9 @@ OverlayPanel {
     property Component _sensors: Component { SensorsPage {} }
     property Component _network: Component { NetworkPage {} }
 
-    readonly property real _screenWidth:  dropdown.screen ? dropdown.screen.width  : 1280
-    readonly property real _screenHeight: dropdown.screen ? dropdown.screen.height : 800
     panelWidth: Math.round(Math.max(Theme.centerDropdown.minWidth,
-        Math.min(Theme.centerDropdown.maxWidth, dropdown._screenWidth * Theme.centerDropdown.widthFraction)))
-    panelHeight: Math.round(Math.min(dropdown._screenHeight * Theme.centerDropdown.heightFraction,
+        Math.min(Theme.centerDropdown.maxWidth, dropdown.roomWidth * Theme.centerDropdown.widthFraction)))
+    panelHeight: Math.round(Math.min(dropdown.roomHeight * Theme.centerDropdown.heightFraction,
         Theme.centerDropdown.maxHeight))
 
     panelColor:        Theme.centerDropdown.background

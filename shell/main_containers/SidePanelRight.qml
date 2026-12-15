@@ -52,12 +52,11 @@ OverlayPanel {
     property Component _power:     Component { PowerPanel {} }
     property Component _control:   Component { ControlCentre {} }
 
-    readonly property real _screenHeight: side.screen ? side.screen.height : 800
     readonly property real _fit: side.loadedContent && side.loadedContent.preferredHeight > 0
         ? side.loadedContent.preferredHeight + Theme.sidePanel.padding * 2 : 0
 
     panelWidth:  Theme.sidePanel.width
-    panelHeight: Math.round(Math.min(side._screenHeight * Theme.sidePanel.heightFraction,
+    panelHeight: Math.round(Math.min(side.roomHeight * Theme.sidePanel.heightFraction,
         Math.max(Theme.sidePanel.minHeight, side._fit)))
 
     panelColor:        Theme.sidePanel.background

@@ -20,6 +20,11 @@ import qs.widgets
 // (`loadedContent`), and a change of size while it is open is animated — a panel reshapes by itself; the
 // bar never does. On the screen PanelManager.activeScreen, where the chip was clicked.
 //
+// ── Scale ─────────────────────────────────────────────────────────────────────
+// The panel is drawn `uiScale` times its size (Appearance.panelScale, its monitor's), enlarged from where it
+// is anchored. Every size here is the panel's own, before it; a concrete panel that takes a share of the
+// screen takes it of `roomWidth × roomHeight`, the screen in the panel's own pixels.
+//
 // ── Opening ───────────────────────────────────────────────────────────────────
 // It grows out of where it is anchored — its top edge below the bar, its middle in the centre — from
 // `scaleFrom`, fading in; closing runs it backwards. One way for every panel, until the shell's motion is
@@ -89,6 +94,10 @@ PanelWindow {
 
     anchors { top: true; bottom: true; left: true; right: true }
 
+    readonly property real uiScale: Appearance.panelScale(win.screen)
+    readonly property real roomWidth:  (win.screen ? win.screen.width  : 1280) / win.uiScale
+    readonly property real roomHeight: (win.screen ? win.screen.height : 800) / win.uiScale
+
     readonly property bool _isTop: win.placement === "top"
 
     // 0 = hidden, 1 = shown. The animations drive this, never a coordinate: the window's size is not known
@@ -120,7 +129,7 @@ PanelWindow {
     // ── Input ─────────────────────────────────────────────────────────────────
     Item {
         id: _inputArea
-        y:      win._isTop ? win.topInset : 0
+        y:      win._isTop ? win.topInset * win.uiScale : 0
         width:  parent.width
         height: parent.height - y
     }
@@ -196,9 +205,9 @@ PanelWindow {
         height: win.panelHeight
 
         x: !win._isTop || win.align === "center" ? Math.round((win.width - width) / 2)
-         : win.align === "right" ? win.width - width - win.margin
-         : win.margin
-        y: win._isTop ? win.topInset : Math.round((win.height - height) / 2)
+         : win.align === "right" ? win.width - width - win.margin * win.uiScale
+         : win.margin * win.uiScale
+        y: win._isTop ? win.topInset * win.uiScale : Math.round((win.height - height) / 2)
 
         // A size that changes while it is open is the panel reshaping itself: animated. Opening keeps its
         // own animation.
@@ -213,7 +222,7 @@ PanelWindow {
 
         // Grows out of where it is anchored, fading in.
         opacity: win._progress
-        scale:   win.scaleFrom + (1 - win.scaleFrom) * win._progress
+        scale:   win.uiScale * (win.scaleFrom + (1 - win.scaleFrom) * win._progress)
         transformOrigin: !win._isTop ? Item.Center
                        : win.align === "right" ? Item.TopRight
                        : win.align === "left"  ? Item.TopLeft
@@ -261,6 +270,8 @@ PanelWindow {
         bottomRightRadius: win.bottomRightRadius
 
         layer.enabled: win.shadowEnabled && !Theme.glass.enabled
+        // Drawn as large as it is shown, not enlarged from its own size.
+        layer.textureSize: Qt.size(Math.ceil(panel.width * win.uiScale), Math.ceil(panel.height * win.uiScale))
         layer.effect: MultiEffect {
             shadowEnabled:          win.shadowEnabled
             shadowColor:            win.shadowColor

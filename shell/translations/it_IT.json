@@ -821,6 +821,8 @@
   "Which gadgets the bar shows, where, and how they give way.": "Quali gadget mostra la barra, dove, e come cedono il posto.",
   "At most so many in a row, the rest in the rows below; the squares shrink to fit the bar.": "Al massimo tanti in una riga, gli altri nelle righe sotto; i riquadri si rimpiccioliscono per stare nella barra.",
   "Workspaces per row": "Workspace per riga",
+  "Size on each monitor": "Dimensione su ogni monitor",
+  "The bar, the panels, the bubbles and the notifications: larger where they look small, as on a 4K monitor. A click on the figure: back to 100%.": "La barra, i pannelli, le bolle e le notifiche: più grandi dove sembrano piccoli, come su un monitor 4K. Un clic sul valore: torna al 100%.",
   "How the shell lays out what it shows.": "Come la shell dispone ciò che mostra.",
   "Nothing dims, locks or sleeps by itself while it is on.": "Finché è attivo, niente si attenua, si blocca o si sospende da solo.",
   "Nothing holds the host back now.": "Al momento niente trattiene l'host.",
