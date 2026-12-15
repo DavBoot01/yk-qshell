@@ -22,16 +22,12 @@ CenterMenu {
     }
 
     contentId: "bluetooth"
-
     section: "bluetooth"
-
     sectionTitle: "Bluetooth"
-
     sectionGlyph: "󰂯"
-
     sectionGroup: "connections"
-
     sectionAbout: "The adapter, the devices paired and those in range, and the files they send."
+
     content: Component { ManagerPanel {} }
 
     // The view shown: "devices" | "nearby" | "files" | "adapter"; kept between openings.

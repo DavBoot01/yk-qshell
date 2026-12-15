@@ -11,16 +11,12 @@ CenterMenu {
     id: root
 
     contentId: "containers"
-
     section: "containers"
-
     sectionTitle: "Containers"
-
     sectionGlyph: "󰡨"
-
     sectionGroup: "system"
-
     sectionAbout: "The containers and images of this host, Docker's and Podman's."
+
     content: Component { ContainersPanel {} }
 
     // "containers" | "images"

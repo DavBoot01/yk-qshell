@@ -81,7 +81,9 @@ PanelWindow {
     WlrLayershell.keyboardFocus: win.keyboardFocus
 
     color:         "transparent"
-    exclusiveZone: 0
+    // A panel in the middle covers the whole screen, the bar too, and dims all of it (-1: no zone of
+    // another surface is kept clear); one below the bar starts under the bar's zone, which stays usable.
+    exclusiveZone: win._isTop ? 0 : -1
     exclusionMode: ExclusionMode.Ignore
     visible:       false
 

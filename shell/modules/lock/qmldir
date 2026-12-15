@@ -1,2 +1,6 @@
 module qs.modules.lock
 LockView 1.0 LockView.qml
+singleton LockMenu 1.0 LockMenu.qml
+LockSettingsPanel 1.0 LockSettingsPanel.qml
+WallpaperChoice 1.0 WallpaperChoice.qml
+singleton LockPreview 1.0 LockPreview.qml

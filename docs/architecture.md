@@ -254,6 +254,7 @@ Binding { target: AudioService; property: "mixerShown"; value: true; when: root.
 | `Translation` | — | The dictionaries, `tr()` (§13) |
 | `DateTime` | — | The time and the date, as properties |
 | `BarConfig` | — | The bar's layout, in `bar.json` (§8) |
+| `Appearance` | — | How the shell lays out what it shows (the workspaces per row), in `appearance.json` |
 | `AppLauncher` | — | The applications (`DesktopEntries`), favourites and use, in `launcher.json` |
 | `TrayService` | — | Quickshell's `SystemTray` |
 | `LockService` | `session` | The lock the shell draws; the password, checked by PAM |
@@ -409,7 +410,8 @@ own: `open()` shows the settings (`SettingsPanel`, contentId `"settings"`) on it
 in a column, and `opened` tells whether its section is the one shown. Its callers do not change.
 `main_containers/Settings` lists the sections in their order (`PanelManager.registerSections`) and holds the
 IPC; `PanelManager.openSettings(section, screen)` opens them on a section, or the last shown with `""`.
-Today: network, bluetooth, display, sound (`Mixer`), printers, updates, health, containers, bar. The
+Today: network, bluetooth, display, sound (`Mixer`), printers, power, updates, health, containers, appearance,
+bar. The
 launcher, the clipboard, the camera, storage, processes, the weather and the session menu stay their own.
 
 **A bubble** pointing at an item. A module's singleton built on `BubbleMenu`:
@@ -495,6 +497,7 @@ Each module is one subject. Its usual parts, by name:
 | Module | Services | Gadget | Page | Manager / bubble | Other | IPC |
 | --- | --- | --- | --- | --- | --- | --- |
 | `audio` | `AudioService` | `AudioGadget` | `AudioPanel` (`audio`) | `Mixer` → `MixerPanel` | items, `VolumeSlider`, `MuteButton`, `LevelMeter`, `AudioGlyphs` | `mixer` |
+| `appearance` | `Appearance` | — | — | `AppearanceMenu` → `AppearancePanel` (a section of the settings) | | (in `settings`) |
 | `barconfig` | `BarConfig` | — | — | `BarSettings` → `BarSettingsPanel` | | (in `bar`) |
 | `bluetooth` | `BluetoothService` | `BluetoothGadget` | `BluetoothPanel` (`bluetooth`) | `BluetoothManager` → `ManagerPanel` | `TransferPopups`, cards, `SignalBars` | `bluetooth` |
 | `camera` | `CameraService` | `CameraGadget` | — | `CameraMenu` → `CameraPanel`; `CameraBubble` | `CapturePage`, `ProfilesPage`, `ControlRow`, `RangeSlider` | `camera` |
@@ -511,7 +514,7 @@ Each module is one subject. Its usual parts, by name:
 | `network` | `Network`, `NetworkSettings`, `WiFiService` | `NetworkGadget`, `WifiGadget` | `WiFiPanel` (`wifi`), `NetworkPage` (`network`) | `NetworkMenu` → `NetworkPanel` | views, `Glyphs` | `network` |
 | `notifications` | `Notifications` | — | — | — | `NotificationPopups`, `NotificationList`, `NotificationCard`, `NotificationView` | — |
 | `oci` | `ContainersService` | `ContainersGadget` | — | `ContainersMenu` → `ContainersPanel` | rows | `containers` |
-| `power` | `Battery`, `Brightness`, `SessionService` | `BatteryGadget` | `PowerPanel` (`power`) | — | `BatteryIndicator`, `HistoryChart` | `power` |
+| `power` | `Battery`, `Brightness`, `SessionService`, `IdleService` | `BatteryGadget` | `PowerPanel` (`power`) | `PowerMenu` → `PowerSettingsPanel` (a section of the settings: idleness, keep awake, the battery's profile and limit) | `BatteryIndicator`, `HistoryChart`, `PowerCard`, `PowerRow`, `PowerNote` | `power` |
 | `printers` | `PrintersService` | `PrintersGadget` | — | `PrintersMenu` → `PrintersPanel` | | `printers` |
 | `processes` | `ProcessesService`, `SystemStats` | — | — | `ProcessesMenu` → `ProcessesPanel` | `HostGlance`, `ProcessRow`, `TrendBox` | `processes` |
 | `screen` | `ScreenService` | `ScreenGadget` | — | `ScreenBubble` | `ScreenEditor` (screen view) | `screen` |
@@ -580,7 +583,7 @@ three and the theme's.
 | `bluetooth` | `toggle` `open <view>` `close` `send <address>` | `bluetooth` |
 | `power` | `profile <name>` `cycle` `get` | `power` |
 | `brightness` | `up` `down` `set <0-100>` `get` `keyboardUp` `keyboardDown` | `display` |
-| `display` | `open [view]` `night` `sleep` `wake` `idle` | `display` |
+| `display` | `open [view]` (`idle`: the power's settings) `night` `sleep` `wake` `idle` | `display` |
 | `keyboard` | `next` `previous` | `display` |
 | `network` | `manager` `wifi` `vpn [name]` | `network` |
 | `clipboard` | `menu` `pause` | `clipboard` |
@@ -672,6 +675,7 @@ key. `translations/<locale>.json` holds each language (`it_IT.json`); `languageC
 | File | Kept by | What |
 | --- | --- | --- |
 | `~/.config/yk-qshell/bar.json` | `BarConfig` | The bar's layout |
+| `~/.config/yk-qshell/appearance.json` | `Appearance` | The choices of the section Appearance: `desktopsPerRow` |
 | `~/.config/yk-qshell/theme.json` | `Theme` | The theme chosen |
 | `~/.config/yk-qshell/themes/*.json` | the person | Their themes |
 | `~/.config/yk-qshell/calendars`, `credentials.json`, `clients.json` | the person, read by `run.sh` | Calendar sources and accounts |

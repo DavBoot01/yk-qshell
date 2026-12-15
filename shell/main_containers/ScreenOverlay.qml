@@ -26,6 +26,8 @@ PanelWindow {
 
     // Whether the content is wanted: made as it turns true, let go once false and no longer shown.
     property bool active: true
+    // Over the whole monitor, the bar too (the lock's preview); else beneath the bar.
+    property bool fullScreen: false
 
     property Item item: null
     function _settle(): void {
@@ -48,7 +50,8 @@ PanelWindow {
     WlrLayershell.namespace: "myshell:" + win.name
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: win.item?.wantsKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    exclusiveZone: 0
+    // -1: the other surfaces' zones are not kept clear of, the window reaches every edge.
+    exclusiveZone: win.fullScreen ? -1 : 0
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     anchors { top: true; bottom: true; left: true; right: true }

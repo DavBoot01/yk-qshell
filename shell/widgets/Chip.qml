@@ -21,6 +21,10 @@ Item {
     // The width it takes when active and otherwise; at least as wide as its text.
     property real activeWidth: 44
     property real restWidth:   32
+    // Its height, its text's size, and the room beside the text.
+    property real chipHeight:  32
+    property real fontSize:    13
+    property real padding:     16
 
     signal clicked()
     signal rightClicked()
@@ -28,8 +32,8 @@ Item {
     readonly property bool _active: root.mode === "active"
     readonly property bool _empty:  root.mode === "empty"
 
-    implicitHeight: 32
-    implicitWidth:  Math.max(root._active ? root.activeWidth : root.restWidth, label.implicitWidth + 16)
+    implicitHeight: root.chipHeight
+    implicitWidth:  Math.max(root._active ? root.activeWidth : root.restWidth, label.implicitWidth + root.padding)
 
     Behavior on implicitWidth { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
@@ -74,7 +78,7 @@ Item {
         anchors.centerIn: parent
         text: root.text
         font.family: Theme.glass.mono
-        font.pixelSize: 13
+        font.pixelSize: root.fontSize
         font.weight: root._active ? Font.Bold : Font.Medium
         color: root._active ? Theme.glass.selectText
              : root._empty  ? Theme.glass.textMuted

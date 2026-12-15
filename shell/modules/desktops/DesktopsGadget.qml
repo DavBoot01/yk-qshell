@@ -10,6 +10,7 @@ BarChip {
     content: Component {
         DesktopIndicator {
             desktops: VirtualDesktops.available ? VirtualDesktops.desktops : []
+            perRow: Appearance.desktopsPerRow
             onSwitchTo: desktop => VirtualDesktops.switchTo(desktop)
             onStep: by => by > 0 ? VirtualDesktops.next() : VirtualDesktops.prev()
             onOptionsRequested: (desktop, anchor) => DesktopOptions.open(anchor, desktop)

@@ -1,0 +1,3 @@
+module qs.modules.appearance
+singleton AppearanceMenu 1.0 AppearanceMenu.qml
+AppearancePanel 1.0 AppearancePanel.qml

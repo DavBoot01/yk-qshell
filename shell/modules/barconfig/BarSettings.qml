@@ -12,15 +12,11 @@ CenterMenu {
     id: root
 
     contentId: "bar"
-
     section: "bar"
-
     sectionTitle: "Bar"
-
     sectionGlyph: "󰕮"
-
     sectionGroup: "appearance"
-
     sectionAbout: "Which gadgets the bar shows, where, and how they give way."
+
     content: Component { BarSettingsPanel {} }
 }

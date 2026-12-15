@@ -11,18 +11,14 @@ CenterMenu {
     id: root
 
     contentId: "display"
-
     section: "display"
-
     sectionTitle: "Display"
-
     sectionGlyph: "󰍹"
-
     sectionGroup: "devices"
+    sectionAbout: "The monitors, the night light and the keyboard."
 
-    sectionAbout: "The monitors, the night light, when the screen goes idle, and the keyboard."
     content: Component { DisplayPanel {} }
 
-    // "monitors" | "night" | "idle" | "keyboard"
+    // "monitors" | "night" | "keyboard" (idleness is the power's: PowerMenu)
     view: "monitors"
 }

@@ -8,16 +8,19 @@ import qs.themes
 import qs.services
 import qs.modules.desktops
 
-// LockView — the lock on one monitor: the monitor's wallpaper blurred and darkened, the time and the
-// date, who is locked out, and the password; below, the battery, the keyboard's layout and what plays.
+// LockView — the lock on one monitor: the wallpaper chosen in the settings (LockSettings), else the
+// monitor's, blurred and darkened; the time and the date, who is locked out, and the password; below, the
+// battery, the keyboard's layout and what plays.
 // Enter checks the password (LockService.submit), Esc empties it. The time it was locked, how many tries
 // failed, and what PAM says are shown under the field.
 //
 // What it draws, not its surface: shell.qml puts it in a SessionLock, which gives it its monitor (`screen`).
+// `preview`: drawn to be looked at (LockPreview, from the settings), the password field closed to typing.
 Item {
     id: surface
 
     property var screen: null
+    property bool preview: false
 
     Rectangle {
         anchors.fill: parent
@@ -25,14 +28,19 @@ Item {
     }
 
     readonly property var slot: VirtualDesktops.slots.find(s => s.connector === surface.screen?.name) ?? null
-    readonly property string wallpaper: slot && slot.wallpaper ? Wallpapers._url(slot.wallpaper) : ""
+    // The image chosen in the settings (LockSettings), else the wallpaper of the desktop the monitor shows.
+    readonly property string wallpaper: LockSettings.wallpaper !== "" ? Wallpapers._url(LockSettings.wallpaper)
+        : slot && slot.wallpaper ? Wallpapers._url(slot.wallpaper) : ""
 
     Image {
         id: picture
         anchors.fill: parent
-        source: surface.wallpaper
+        // Decoded at the monitor's size, not the file's (a 4K picture takes 32 MB): read only once the size is
+        // known, since a sourceSize of 0 is the file's own.
+        source: surface.width > 0 && surface.height > 0 ? surface.wallpaper : ""
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
+        sourceSize: Qt.size(surface.width, surface.height)
         visible: false
     }
     MultiEffect {
@@ -138,10 +146,10 @@ Item {
             TextInput {
                 id: input
                 anchors { left: parent.left; right: glyph.left; leftMargin: 18; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                focus: true
+                focus: !surface.preview
                 echoMode: TextInput.Password
                 passwordCharacter: "●"
-                enabled: !LockService.checking
+                enabled: !LockService.checking && !surface.preview
                 color: "white"
                 font.family: Theme.widget.fontFamily
                 font.pixelSize: 16
@@ -191,7 +199,7 @@ Item {
             text: LockService.checking ? Translation.tr("Checking…")
                 : LockService.message !== "" ? LockService.message
                   + (LockService.failures > 1 ? "  ·  " + LockService.failures + " " + Translation.tr("tries") : "")
-                : Translation.tr("Locked at") + " " + Qt.formatTime(new Date(LockService.since), "HH:mm")
+                : Translation.tr("Locked at") + " " + Qt.formatTime(new Date(surface.preview ? DateTime.now : LockService.since), "HH:mm")
             color: LockService.failed ? Theme.widget.colorCritical : Qt.rgba(1, 1, 1, 0.6)
             font.family: Theme.widget.fontFamily
             font.pixelSize: 13

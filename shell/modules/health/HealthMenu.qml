@@ -12,16 +12,12 @@ CenterMenu {
     id: root
 
     contentId: "health"
-
     section: "health"
-
     sectionTitle: "Health"
-
     sectionGlyph: "󰓙"
-
     sectionGroup: "system"
-
     sectionAbout: "The services of this host, the failed ones first, and its journal."
+
     content: Component { HealthPanel {} }
 
     // "services" | "logs"
