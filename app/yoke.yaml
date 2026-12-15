@@ -18,7 +18,7 @@ units:
     kind: plugin
     plugin: com.yoke.network
     exec: components/plugins/network
-    digest: sha256:ac26dcaf78790ec46c8e4208cc4ee59dc7c43f3d11d5d8b2dd6e122dc2f59cb7
+    digest: sha256:8d323313176dd04cc98d84c35d7e71f2dfc59177f79e5dcebb1aef511366db89
   bluetooth:
     kind: plugin
     plugin: com.yoke.bluetooth
