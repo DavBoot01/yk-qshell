@@ -70,7 +70,7 @@ PanelWindow {
     property real  shadowOffsetX:  0
     property real  shadowOffsetY:  4
 
-    // Dim layer behind the panel (0 = none); below the bar for a "top" panel.
+    // Dim layer behind the panel (0 = none), over the whole screen.
     property real  dimOpacity: 0
     property color dimColor:   "#000000"
 
@@ -86,9 +86,9 @@ PanelWindow {
     WlrLayershell.keyboardFocus: win.keyboardFocus
 
     color:         "transparent"
-    // A panel in the middle covers the whole screen, the bar too, and dims all of it (-1: no zone of
-    // another surface is kept clear); one below the bar starts under the bar's zone, which stays usable.
-    exclusiveZone: win._isTop ? 0 : -1
+    // The whole screen, the bar too, and all of it dimmed (-1: no zone of another surface is kept clear).
+    // Below the bar, the panel leaves the bar out of its input (the mask), not out of its dim.
+    exclusiveZone: -1
     exclusionMode: ExclusionMode.Ignore
     visible:       false
 
@@ -191,7 +191,7 @@ PanelWindow {
 
     // ── Dim ───────────────────────────────────────────────────────────────────
     Rectangle {
-        anchors.fill: _inputArea
+        anchors.fill: parent
         visible: win.dimOpacity > 0
         color:   win.dimColor
         opacity: win.visible ? win._progress * win.dimOpacity : 0
