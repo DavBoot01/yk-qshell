@@ -102,6 +102,16 @@ Singleton {
         }
     }
 
+    // The manager closed for a minute, the lists are let go; opened again, the streams state them anew.
+    Timer {
+        interval: 60000
+        running: !root.wanted && (root.containers.length > 0 || root.images.length > 0)
+        onTriggered: {
+            root.containers = []
+            root.images = []
+        }
+    }
+
     StreamJoin {
         id: join
         unit: root.unit

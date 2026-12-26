@@ -90,6 +90,19 @@ Singleton {
         })
     }
 
+    // Not shown for a minute, the services and the journal are let go: thousands of fields nobody reads.
+    // Opened again, the panel reads them anew.
+    Timer {
+        interval: 60000
+        running: !root.servicesWanted && root.services.length > 0
+        onTriggered: root.services = []
+    }
+    Timer {
+        interval: 60000
+        running: !root.logsWanted && root.entries.length > 0
+        onTriggered: root.entries = []
+    }
+
     onServicesWantedChanged: if (root.servicesWanted) { root.readServices(); root._readPermissions() }
     onScopeChanged: { root.services = []; root.readServices() }
 

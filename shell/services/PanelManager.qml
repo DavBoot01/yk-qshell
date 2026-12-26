@@ -58,6 +58,14 @@ Singleton {
             activeScreen = Quickshell.screens[0] ?? null
     }
 
+    // Every panel closed for a while, past the minute the services keep a panel's data: what it leaves is
+    // collected now, rather than when the engine next fills its heap, which at rest takes hours.
+    Timer {
+        interval: 75000
+        running: root.activePanelId === ""
+        onTriggered: gc()
+    }
+
     // The speech bubble's (BubblePanel, panel "bubble"): what it points at, and its body's width.
     property Item bubbleAnchor: null
     property real bubbleWidth:  280

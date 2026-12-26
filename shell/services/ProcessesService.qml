@@ -205,6 +205,16 @@ Singleton {
         onTriggered: root.refresh()
     }
 
+    // The manager closed for a minute, the list is let go; opened again, it is read anew.
+    Timer {
+        interval: 60000
+        running: !root.wanted && (root.list.length > 0 || root._top !== null)
+        onTriggered: {
+            root.list = []
+            root._top = null
+        }
+    }
+
     StreamJoin {
         id: join
 

@@ -82,6 +82,11 @@ Singleton {
                 sourceSize.height: win.height
                 opacity: win._front === index && status === Image.Ready ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: root.fadeDuration } }
+                // Faded out, it lets its picture go: a screen's worth of pixels, 32 MB at 4K.
+                onOpacityChanged: {
+                    if (opacity === 0 && win._front !== index && source.toString() !== win.source)
+                        source = ""
+                }
                 onStatusChanged: {
                     if (status === Image.Ready && source.toString() === win.source)
                         win._front = index

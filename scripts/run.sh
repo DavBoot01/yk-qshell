@@ -85,4 +85,9 @@ for unit in $(awk '$1 == "unit:" {print $2}' "$app/plugins.yaml"); do
 done
 
 echo "run.sh: $instance runs; the shell attaches to its channel shell" >&2
+# The shell asks the Core from threads that live for one call, and jemalloc, which Quickshell is built on,
+# spreads them over four arenas a CPU, each with huge pages of its own that nothing gives back once its
+# thread is gone: hundreds of MB held for a tenth as many used, more as the day goes. Four arenas hold them
+# all, and jemalloc's own thread returns what is free without waiting for the next allocation.
+export MALLOC_CONF="${MALLOC_CONF:-narenas:4,background_thread:true,dirty_decay_ms:2000,thp:never}"
 QML_IMPORT_PATH="$imports${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}" qs -p "$root/shell"
