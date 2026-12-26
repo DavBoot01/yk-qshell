@@ -31,6 +31,9 @@ import Quickshell.Io
 //   session     — hyprland-vdm's session (0.7): { file, pending }, pending the windows reopened after a restart
 //                 that still wait to go back to their place; null before 0.7 or with sessions off
 //   pending     — session.pending, 0 without a session
+//   lid         — the laptop's lid (hyprland-vdm 0.6): { output, closed, source }, closed whether hyprland-vdm
+//                 counts it closed, source "device" (the lid switch), "acpi" (read at load) or "manual"
+//                 (setLid()); null without an output declared with lid = true
 //   editing     — the monitors are being arranged by hand (hyprland-vdm 0.8, editLayout()): hyprland-vdm applies
 //                 no profile until the configuration is reloaded or cancelLayout(); false before 0.8
 //   slots       — the monitors hyprland-vdm manages, in slot order:
@@ -57,6 +60,7 @@ import Quickshell.Io
 //   destroyDesktop(desktop)        — remove a desktop: its windows go to the previous one, and the
 //                                    following ones are renumbered
 //   forgetPlaces()                 — drop the places still waiting for their window (session.pending to 0)
+//   setLid(state)                  — "closed" or "open" overrides the lid, "auto" follows the lid switch again
 //   editLayout() / cancelLayout()  — start arranging the monitors by hand, or stop and go back to the profile
 //   setProperties(desktop, props)  — set properties of a desktop over the configuration (hyprland-vdm 0.9), as
 //                                    vdm.desktop takes them, e.g. { layout: "master" }; they outlast a reload,
@@ -131,6 +135,7 @@ Singleton {
     readonly property bool canDestroy: available && dynamic === null && count > min
     readonly property var session: available && _record.session ? _record.session : null
     readonly property int pending: session ? (session.pending || 0) : 0
+    readonly property var lid: available && _record.lid ? _record.lid : null
     readonly property bool editing: available && _record.editing === true
     readonly property var slots: {
         if (!available)
@@ -180,6 +185,7 @@ Singleton {
     function createDesktop(name: string): void { _command("desktops.create", name !== "" ? { "name": name } : {}) }
     function destroyDesktop(desktop: int): void { _command("desktops.destroy", { "desktop": desktop }) }
     function forgetPlaces(): void { _command("desktops.session", { "action": "forget" }) }
+    function setLid(state: string): void { _command("desktops.lid", { "state": state }) }
     function editLayout(): void { _command("desktops.layout", { "action": "edit" }) }
     function cancelLayout(): void { _command("desktops.layout", { "action": "cancel" }) }
     // ── Layouts ───────────────────────────────────────────────────────────────
