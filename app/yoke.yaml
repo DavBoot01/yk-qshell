@@ -63,7 +63,7 @@ units:
     kind: plugin
     plugin: io.github.davboot01.hyprland-vdm
     exec: components/plugins/desktops
-    digest: sha256:9119c8bb3e6938ad26f112c5968673abd9ccc9aed5d97554b052856a2ef6ec0e
+    digest: sha256:accc5b93409641e13ec00a4c43ce1d8030f46275b159493094f2c4ce640626d5
   files:
     kind: plugin
     plugin: com.yoke.files

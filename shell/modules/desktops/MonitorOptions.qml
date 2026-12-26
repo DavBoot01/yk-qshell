@@ -9,7 +9,9 @@ import qs.services
 // MonitorOptions — the monitors in the desktop's options (DesktopOptions): the monitor profile (automatic,
 // or one that applies to the monitors), and arranging them by hand (hyprland-vdm 0.8): *Arrange monitors*
 // stops hyprland-vdm's profiles and opens wdisplays, *Copy profile* puts the profile for the monitors as
-// they are on the clipboard, *Cancel* puts them back. A choice that closes the bubble emits done().
+// they are on the clipboard, *Cancel* puts them back. The laptop's lid (hyprland-vdm 0.6), where an output
+// is declared with lid = true: closed or open by hand, or following the lid switch. A choice that closes
+// the bubble emits done().
 Column {
     id: root
 
@@ -76,6 +78,49 @@ Column {
                         root.done()
                     }
                 }
+            }
+        }
+    }
+
+    // ── Laptop lid ────────────────────────────────────────────────────
+    // What hyprland-vdm counts the lid as, for choosing the profile: the
+    // lid switch, or closed or open by hand until set back to automatic.
+    Column {
+        id: lidSection
+        width: parent.width
+        spacing: 4
+        visible: VirtualDesktops.lid !== null
+
+        readonly property bool closed: VirtualDesktops.lid?.closed === true
+        readonly property bool manual: VirtualDesktops.lid?.source === "manual"
+
+        OptionNote {
+            text: Translation.tr("Laptop lid") + ": "
+                + Translation.tr(lidSection.closed ? "closed" : "open") + " ("
+                + Translation.tr(lidSection.manual ? "forced" : "automatic") + ")"
+            color: lidSection.manual ? Theme.colors.primary : Theme.widget.textColorDim
+        }
+
+        Flow {
+            width: parent.width
+            spacing: 6
+
+            OptionButton {
+                text: Translation.tr("Automatic")
+                selected: !lidSection.manual
+                onClicked: VirtualDesktops.setLid("auto")
+            }
+
+            OptionButton {
+                text: Translation.tr("Lid closed")
+                selected: lidSection.manual && lidSection.closed
+                onClicked: VirtualDesktops.setLid("closed")
+            }
+
+            OptionButton {
+                text: Translation.tr("Lid open")
+                selected: lidSection.manual && !lidSection.closed
+                onClicked: VirtualDesktops.setLid("open")
             }
         }
     }
