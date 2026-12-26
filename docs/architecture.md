@@ -698,6 +698,8 @@ What a Plugin keeps (the weather's place, the notifications) is the Plugin's, in
 - **`scripts/i18n.py [--prune]`** — the dictionaries against the QML.
 - **`scripts/run.sh <QML import path>`** — builds what `app/plugins.yaml` records, installs the instance
   `yk-qshell` with the person's calendars, grants each Plugin its Manifest, starts it and the shell.
+  It sets `MALLOC_CONF` for the shell, where it is not set: four jemalloc arenas, not four a CPU, given
+  back in the background. Without it the threads of the calls to the Core leave hundreds of MB held unused.
 
 ## 16. Recipes
 
